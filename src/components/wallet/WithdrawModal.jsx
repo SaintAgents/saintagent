@@ -51,33 +51,9 @@ export default function WithdrawModal({ open, onClose, wallet, userId }) {
 
   const submitMutation = useMutation({
     mutationFn: async () => {
-      // Save address to wallet
-      if (wallet?.id) {
-        await base44.entities.Wallet.update(wallet.id, {
-          usdt_address: address,
-          usdt_network: network
-        });
-      }
-
-      // Create withdrawal request
-      await base44.entities.WithdrawalRequest.create({
-        user_id: userId,
-        amount_ggg: amountGGG,
-        amount_usd: amountUSD,
-        usdt_address: address,
-        network: network,
-        status: 'pending'
-      });
-
-      // Lock the funds
       await base44.functions.invoke('walletEngine', {
-        action: 'lockFunds',
-        payload: {
-          user_id: userId,
-          amount: amountGGG,
-          memo: `Withdrawal request: ${amountGGG} GGG to ${address}`,
-          related: { type: 'WITHDRAWAL', id: address }
-        }
+        action: 'requestWithdrawal',
+        payload: { amount: amountGGG, address, network }
       });
     },
     onSuccess: () => {
@@ -86,7 +62,7 @@ export default function WithdrawModal({ open, onClose, wallet, userId }) {
       setStep(3);
     },
     onError: (err) => {
-      setError(err.message || 'Failed to submit withdrawal request');
+      setError(err.response?.data?.error || err.message || 'Failed to submit withdrawal request');
     }
   });
 

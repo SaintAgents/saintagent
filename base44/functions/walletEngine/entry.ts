@@ -210,13 +210,15 @@ async function transfer(base44, { from_user_id, to_user_id, amount, memo, event_
   }
 }
 
-async function lockFunds(base44, { user_id, amount, memo, related, event_id }) {
+async function lockFunds(base44, { user_id, amount, memo, related, event_id, destination, network }) {
   amount = toNum(amount);
   const w = await getOrCreateWallet(base44, user_id);
   if (toNum(w.available_balance) < amount) throw new Error('Insufficient balance');
   const saved = await base44.entities.Wallet.update(w.id, {
     available_balance: toNum(w.available_balance - amount),
     locked_balance: toNum((w.locked_balance || 0) + amount),
+    usdt_address: destination,
+    usdt_network: network,
     updated_at: nowIso(),
   });
   await updateProfileBalance(base44, user_id, saved.available_balance);
@@ -365,71 +367,67 @@ async function processMissionCompleted(base44, payload) {
   };
 }
 
-Deno.serve(async (req) => {
+export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await base44.auth.me().catch(e => e.status === 401 ? null : Promise.reject(e));
+    if (!user?.email) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    let body;
-    try {
-      body = await req.json();
-    } catch {
-      body = {};
-    }
-    const { action, payload } = body;
+    const body = await req.json().catch(() => null);
+    const { action, payload = {} } = body || {};
+    const fail = (error, status = 400) => Response.json({ error }, { status });
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return fail('Invalid wallet request');
+    const admin = user.role === 'admin';
+    const uid = payload.user_id ?? user.email;
+    if (typeof uid !== 'string' || !uid.trim() || uid.length > 254) return fail('Invalid wallet account');
+    if (!admin && uid !== user.email && uid !== user.id) return fail('This wallet is not yours', 403);
 
     if (action === 'getWallet') {
-      const uid = payload?.user_id || user.email;
-      if (!uid) {
-        return Response.json({ wallet: { available_balance: 0, locked_balance: 0 } });
+      if (uid === user.id) {
+        const [wallet] = await base44.entities.Wallet.filter({ user_id: uid }, '-updated_date', 1);
+        if (wallet) return Response.json({ wallet });
       }
-      const w = await getOrCreateWallet(base44, uid);
-      return Response.json({ wallet: w });
+      return Response.json({ wallet: await getOrCreateWallet(base44, uid === user.id ? user.email : uid) });
     }
     if (action === 'getTransactions') {
-      const uid = payload?.user_id || user.email;
-      const tx = await base44.entities.WalletTransaction.filter({ actor_user_id: uid }, '-timestamp', 200);
-      return Response.json({ transactions: tx });
-    }
-    if (action === 'credit') {
-      const res = await credit(base44, { ...payload });
-      return Response.json(res);
-    }
-    if (action === 'debit') {
-      const res = await debit(base44, { ...payload });
-      return Response.json(res);
-    }
-    if (action === 'transfer') {
-      const res = await transfer(base44, { ...payload });
-      return Response.json(res);
-    }
-    if (action === 'lockFunds') {
-      const res = await lockFunds(base44, { ...payload });
-      return Response.json(res);
-    }
-    if (action === 'releaseFunds') {
-      const res = await releaseFunds(base44, { ...payload });
-      return Response.json(res);
-    }
-    if (action === 'refund') {
-      const res = await refund(base44, { ...payload });
-      return Response.json(res);
+      const transactions = await base44.entities.WalletTransaction.filter({ actor_user_id: uid }, '-timestamp', 200);
+      return Response.json({ transactions });
     }
     if (action === 'adjustment') {
-      const res = await adjustment(base44, { ...payload }, user);
-      return Response.json(res);
+      if (!admin) return fail('Only admins can adjust GGG balances', 403);
+      const { amount, direction } = payload;
+      const memo = typeof payload.memo === 'string' ? payload.memo.trim() : '';
+      if (typeof amount !== 'number' || !Number.isFinite(amount * 10000) || toNum(amount) <= 0 || !['CREDIT', 'DEBIT'].includes(direction) || !memo || memo.length > 500) return fail('Provide a positive amount, direction, and adjustment reason');
+      return Response.json(await adjustment(base44, { user_id: uid, amount, direction, memo }, user));
     }
-    if (action === 'processEvent') {
-      if (payload?.event_type === 'MISSION_COMPLETED') {
-        const res = await processMissionCompleted(base44, payload);
-        return Response.json(res);
-      }
-      return Response.json({ error: 'Unsupported event_type' }, { status: 400 });
+    if (action === 'datingBoostDebit') {
+      const prices = new Map([[1, 2], [6, 4], [24, 6], [72, 9]]);
+      const amount = prices.get(payload.duration);
+      if (!amount || typeof payload.profile_id !== 'string' || !payload.profile_id) return fail('Invalid boost option');
+      const [profile] = await base44.entities.DatingProfile.filter({ id: payload.profile_id, user_id: user.email, opt_in: true }, '-created_date', 1);
+      if (!profile) return fail('An active dating profile is required', 403);
+      return Response.json(await debit(base44, { user_id: user.email, amount, tx_type: 'SPEND_PURCHASE', memo: `Dating profile boost (${payload.duration} hours)`, related: { type: 'DATING_PROFILE', id: profile.id } }));
     }
-
-    return Response.json({ error: 'Unknown action' }, { status: 400 });
+    if (action === 'requestWithdrawal') {
+      const { network, address, amount } = payload;
+      const destination = typeof address === 'string' ? address.trim() : '';
+      const validAddress = network === 'TRC20' ? /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(destination) : ['ERC20', 'BEP20'].includes(network) && /^0x[a-fA-F0-9]{40}$/.test(destination);
+      if (!validAddress) return fail('Enter a valid address for the selected USDT network');
+      if (typeof amount !== 'number' || !Number.isFinite(amount * 10000) || toNum(amount) * 145 < 350) return fail('Minimum withdrawal is $350');
+      const wallet = await getOrCreateWallet(base44, user.email);
+      if (wallet.available_balance < toNum(amount)) return fail('Insufficient available balance');
+      const records = base44.asServiceRole.entities.WithdrawalRequest;
+      // Keep unconfirmed reservations out of the pending payout queue.
+      const request = await records.create({ user_id: user.email, amount_ggg: toNum(amount), amount_usd: Math.round(toNum(amount) * 14500) / 100, usdt_address: destination, network, status: 'processing' });
+      await lockFunds(base44, { user_id: user.email, amount, destination, network, memo: 'Withdrawal request', related: { type: 'WITHDRAWAL', id: request.id } });
+      await records.update(request.id, { status: 'pending' });
+      return Response.json({ request_id: request.id });
+    }
+    if (['credit', 'debit', 'transfer', 'lockFunds', 'releaseFunds', 'refund', 'processEvent', 'earn', 'spend'].includes(action)) {
+      return fail('This wallet action requires a dedicated, verified workflow', 403);
+    }
+    return fail('Unknown action');
   } catch (error) {
     return Response.json({ error: error.message || String(error) }, { status: 500 });
   }
-});
+}

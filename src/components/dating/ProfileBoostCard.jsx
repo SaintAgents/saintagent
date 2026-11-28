@@ -58,15 +58,9 @@ export default function ProfileBoostCard({ datingProfile, userProfile, walletBal
       const option = BOOST_OPTIONS.find(o => o.duration === parseInt(selectedDuration));
       if (!option) throw new Error('Invalid option');
       
-      // Deduct GGG
       await base44.functions.invoke('walletEngine', {
-        action: 'debit',
-        payload: {
-          user_id: userProfile.user_id,
-          amount: option.cost,
-          reason: `Profile boost for ${option.label}`,
-          source_type: 'boost'
-        }
+        action: 'datingBoostDebit',
+        payload: { profile_id: datingProfile.id, duration: option.duration }
       });
 
       // Update dating profile with boost

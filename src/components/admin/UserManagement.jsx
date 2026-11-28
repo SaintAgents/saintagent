@@ -143,17 +143,13 @@ export default function UserManagement({ viewerRole = 'admin' }) {
   const handleAdjustGGG = async (profile, amount) => {
     const direction = amount >= 0 ? 'CREDIT' : 'DEBIT';
     const absAmount = Math.abs(amount);
+    const reason = window.prompt('Reason for this GGG adjustment (required):')?.trim();
+    if (!reason) return;
     try {
       const { data } = await base44.functions.invoke('walletEngine', {
         action: 'adjustment',
-        payload: { user_id: profile.user_id, amount: absAmount, direction, memo: 'Admin adjustment' }
+        payload: { user_id: profile.user_id, amount: absAmount, direction, memo: reason }
       });
-      // Update the UserProfile.ggg_balance to stay in sync
-      if (data?.wallet?.available_balance !== undefined) {
-        await base44.entities.UserProfile.update(profile.id, { 
-          ggg_balance: data.wallet.available_balance 
-        });
-      }
       await queryClient.invalidateQueries({ queryKey: ['allProfiles'] });
       await queryClient.invalidateQueries({ queryKey: ['wallet', profile.user_id] });
       // Update selectedUser state to reflect change immediately
