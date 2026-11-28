@@ -256,6 +256,7 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    const { preview = false } = (await req.json().catch(() => null)) || {};
 
     // Current user profile
     const myProfiles = await base44.entities.UserProfile.filter({ user_id: user.email });
@@ -502,6 +503,13 @@ Deno.serve(async (req) => {
     // Upsert into Match entity
     const existing = await base44.entities.Match.filter({ user_id: user.email, target_type: 'person' }, '-updated_date', 1000);
     const map = new Map(existing.map(m => [m.target_id, m]));
+    if (preview === true) {
+      const visible = scored.filter(({target}) => {
+        const match = map.get(target.user_id);
+        return !match || (!match.is_blocked && match.status === 'active');
+      });
+      return Response.json({ ok:true, total:visible.length, suggestions:visible.slice(0,3).map(({target,score}) => ({ name:target.display_name || target.handle || 'SaintAgent member', score })) });
+    }
 
     let created = 0, updated = 0;
     for (const item of scored) {

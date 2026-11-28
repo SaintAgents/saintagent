@@ -920,7 +920,7 @@ export default function CommandDeck({ theme, onThemeToggle }) {
           <div data-deck-tour="header" className="relative flex flex-wrap items-center justify-between gap-2 mb-6 p-4 rounded-2xl overflow-hidden bg-white/80 dark:bg-gray-800/50 backdrop-blur-sm border border-slate-200 dark:border-slate-700/50" style={{ marginTop: '-44px' }}>
             <div className="absolute inset-0 rounded-2xl pointer-events-none z-0" />
             <div className="relative z-10 flex min-w-0 items-center gap-1 sm:gap-3">
-              <Button asChild variant="ghost" size="icon" className="size-11 shrink-0 p-0 sm:size-12">
+              <Button asChild variant="ghost" size="icon" className="size-[5.5rem] shrink-0 p-0 sm:size-24">
                 <Link to="/MyCommandCenter" title={t('My Command Center')} aria-label={t('My Command Center')}>
                   <img src="https://base44.app/api/apps/694f3e0401b05e6e8a042002/files/mp/public/694f3e0401b05e6e8a042002/2cca7fae9d5dccdbc519a9f175871f79_my-command-center-icon.png" alt="" className="size-full object-contain" />
                 </Link>

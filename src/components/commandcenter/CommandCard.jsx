@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Pin, Sparkles } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, Microscope, Pin, RefreshCw, Sparkles } from 'lucide-react';
 import { commandDate } from '@/components/commandcenter/useCommandOverview';
 import { openDeepDive } from '@/components/deepdive/deepDive';
 import { commandGuideSnapshot } from '@/components/commandcenter/commandGuideContext';
@@ -8,7 +8,7 @@ export default function CommandCard({ source, result, card, expanded, onDragStar
   const rows = result.data?.rows;
   const span = [4,6,12].includes(card?.span) ? card.span : expanded ? 12 : 6;
   return <article className="cc-panel cc-card" data-tone={source.tone} style={{ '--cc-span':span }} onDragOver={e => { if (e.dataTransfer.types.includes('application/x-command-card')) e.preventDefault(); }} onDrop={onDrop}>
-    <div className="cc-card-tools"><div className="cc-kicker" draggable onDragStart={onDragStart} title="Drag to reorder; keyboard controls are in Customize cards">⠿ {source.metric || 'MEMBER INTELLIGENCE'} {card?.pinned && <Pin size={13} aria-label="Pinned" />}</div><div className="cc-actions"><button className="cc-control" type="button" onClick={() => result.refetch()} disabled={result.isFetching}>Refresh</button><button className="cc-control" type="button" onClick={onCollapse} aria-expanded={!card?.collapsed}>{card?.collapsed ? 'Expand' : 'Collapse'}</button></div></div>
+    <div className="cc-card-tools"><div className="cc-kicker" draggable onDragStart={onDragStart} title="Drag to reorder; keyboard controls are in Customize cards">⠿ {source.metric || 'MEMBER INTELLIGENCE'} {card?.pinned && <Pin size={13} aria-label="Pinned" />}</div><div className="cc-actions"><button className="cc-control cc-card-button" type="button" onClick={() => result.refetch()} disabled={result.isFetching} title="Refresh card" aria-label="Refresh card"><RefreshCw size={15} /><span>Refresh</span></button><button className="cc-control cc-card-button" type="button" onClick={onCollapse} aria-expanded={!card?.collapsed} title={card?.collapsed ? 'Expand card' : 'Collapse card'} aria-label={card?.collapsed ? 'Expand card' : 'Collapse card'}>{card?.collapsed ? <ChevronDown size={15} /> : <ChevronUp size={15} />}<span>{card?.collapsed ? 'Expand' : 'Collapse'}</span></button></div></div>
     <h3><Icon size={19} />{source.label}</h3>
     {!card?.collapsed && <>
       <p>{source.source}</p>
@@ -21,9 +21,9 @@ export default function CommandCard({ source, result, card, expanded, onDragStar
       {rows?.length > 0 && (result.data.more || rows.length > (expanded ? 8 : 3)) && <p><small>Open the workspace for more.</small></p>}
       {result.dataUpdatedAt > 0 && rows && <p><small>Checked {commandDate(new Date(result.dataUpdatedAt).toISOString())}</small></p>}
     </>}
-    <div className="cc-actions"><Link className="cc-action" to={source.path}>Open workspace <ArrowUpRight size={15} /></Link>
-      {source.id === 'research' && !card?.collapsed && <button className="cc-control" type="button" onClick={() => { if (document.fullscreenElement?.matches('[data-command-center]')) document.exitFullscreen().then(() => openDeepDive()); else openDeepDive(); }}>Start Deep Dive</button>}
-      {!card?.collapsed && (result.isPending ? <button className="cc-action" type="button" disabled><Sparkles size={15} /> Ask My Guide</button> : <Link className="cc-action" to="/MyGuide" state={{ commandQuestion:`Review ${source.label} and help me decide what to do next.`, commandReview:[commandGuideSnapshot(source, result)] }}><Sparkles size={15} /> Ask My Guide</Link>)}
+    <div className="cc-actions"><Link className="cc-action cc-card-button" to={source.path} title="Open workspace" aria-label="Open workspace"><span>Open workspace</span><ArrowUpRight size={15} /></Link>
+      {source.id === 'research' && !card?.collapsed && <button className="cc-control cc-card-button" type="button" title="Start Deep Dive" aria-label="Start Deep Dive" onClick={() => { if (document.fullscreenElement?.matches('[data-command-center]')) document.exitFullscreen().then(() => openDeepDive()); else openDeepDive(); }}><Microscope size={15}/><span>Start Deep Dive</span></button>}
+      {!card?.collapsed && (result.isPending ? <button className="cc-action cc-card-button" type="button" disabled title="Ask My Guide · loading records" aria-label="Ask My Guide"><Sparkles size={15} /><span>Ask My Guide</span></button> : <Link className="cc-action cc-card-button" to="/MyGuide" title="Ask My Guide" aria-label={`Ask My Guide about ${source.label}`} state={{ commandQuestion:`Review ${source.label} and help me decide what to do next.`, commandReview:[commandGuideSnapshot(source, result)] }}><Sparkles size={15} /><span>Ask My Guide</span></Link>)}
     </div>
   </article>;
 }

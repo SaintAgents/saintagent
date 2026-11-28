@@ -119,4 +119,22 @@ html body [data-command-center] .cc-radar-field > div { background:transparent !
 @media(max-width:1023px) { .cc-lower { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:767px) { .cc-top,.cc-console,.cc-console[data-radar='false'] { grid-template-columns:minmax(0,1fr); } .cc-radar { grid-row:auto; } .cc-card { grid-column:1/-1; } .cc-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } .cc-strip a:nth-child(even) { border-right-width:0 !important; } .cc-strip a:nth-child(n+5):nth-child(-n+6) { border-bottom-width:1px !important; } .cc-header { gap:.6rem; } .cc-header .cc-actions { width:100%; } }
 @media(max-width:767px),(pointer:coarse) { html body [data-command-center] :is(.cc-action,.cc-control) { min-height:44px; } }
+.cc-suggestions { margin-bottom:.75rem; }
+.cc-suggestion-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.85rem; }
+.cc-suggestion-grid h3 { font-weight:700; }
+.cc-suggestion-grid p,.cc-suggestion-grid ul,.cc-suggestion-grid ol { margin:.25rem 0; }
+.cc-suggestion-grid div { min-width:0; overflow-wrap:anywhere; }
+.cc-identity .cc-avatar img { border:0 !important; }
+[data-compact='true'] :is(.cc-card,.cc-briefing) { padding:.55rem .65rem; }
+[data-compact='true'] .cc-card h3 { font-size:.94rem; margin-top:.22rem; }
+[data-compact='true'] .cc-card :is(p,ul) { margin:.2rem 0; }
+[data-compact='true'] .cc-card ul { gap:.18rem; }
+[data-compact='true'] .cc-card li { padding-top:.2rem; }
+[data-compact='true'] .cc-card-button span { display:none; }
+[data-compact='true'] .cc-panel-head { padding:.5rem .65rem; }
+[data-compact='true'] .cc-rows li { padding:.32rem .5rem; margin:.2rem 0; gap:.14rem; }
+@media (min-width:768px) and (pointer:fine) {
+  html body [data-command-center][data-compact='true'] .cc-card-button { width:1.8rem; min-height:1.65rem; padding:.15rem; justify-content:center; }
+}
+@media (max-width:767px) { .cc-suggestion-grid { grid-template-columns:minmax(0,1fr); } }
 @media(prefers-reduced-motion:reduce) { .cc-loading { animation:none; } }

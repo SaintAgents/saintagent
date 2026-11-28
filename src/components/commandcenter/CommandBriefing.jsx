@@ -17,6 +17,6 @@ export default function CommandBriefing({ now, data, profile }) {
       <p>Primary intention: {profile.isPending ? 'Loading…' : profile.isError ? 'Unavailable' : intention || <Link className="cc-record" to="/Profile">Set an intention</Link>}</p>
       <p aria-live="polite">{briefing}</p>
       <p>Up next: {next ? <Link className="cc-record" to="/Meetings">{next.label} · {commandDate(next.date)}</Link> : data.schedule.isPending ? 'Loading…' : !data.schedule.data?.rows ? 'Schedule unavailable' : 'No upcoming confirmed meeting in this view'}</p>
-      {counts.some(([id]) => data[id].isPending) ? <button className="cc-action cc-primary" type="button" disabled><Sparkles size={16} /> Ask My Guide</button> : <Link className="cc-action cc-primary" to="/MyGuide" state={{ commandQuestion:guideQuestion, commandReview }}><Sparkles size={16} /> Ask My Guide <ArrowUpRight size={15} /></Link>}
+      {counts.some(([id]) => data[id].isPending) ? <button className="cc-action cc-primary cc-card-button" type="button" title="Ask My Guide" aria-label="Ask My Guide" disabled><Sparkles size={16} /><span>Ask My Guide</span></button> : <Link className="cc-action cc-primary cc-card-button" to="/MyGuide" title="Ask My Guide" aria-label="Ask My Guide about today’s briefing" state={{ commandQuestion:guideQuestion, commandReview }}><Sparkles size={16} /><span>Ask My Guide <ArrowUpRight className="inline" size={15} /></span></Link>}
   </section>;
 }
