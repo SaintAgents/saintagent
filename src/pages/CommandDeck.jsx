@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '@/components/language/LanguageProvider';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { isMobileDevice, DATA_LIMITS } from '@/components/services/dataService';
@@ -917,9 +917,14 @@ export default function CommandDeck({ theme, onThemeToggle }) {
     )}>
       {/* Page Header */}
       <div className="px-0 md:px-6 pt-6 pb-4 w-full" style={{ marginTop: '48px' }}>
-          <div data-deck-tour="header" className="relative flex items-start justify-between mb-6 p-4 rounded-2xl overflow-hidden bg-white/80 dark:bg-gray-800/50 backdrop-blur-sm border border-slate-200 dark:border-slate-700/50" style={{ marginTop: '-44px' }}>
+          <div data-deck-tour="header" className="relative flex flex-wrap items-center justify-between gap-2 mb-6 p-4 rounded-2xl overflow-hidden bg-white/80 dark:bg-gray-800/50 backdrop-blur-sm border border-slate-200 dark:border-slate-700/50" style={{ marginTop: '-44px' }}>
             <div className="absolute inset-0 rounded-2xl pointer-events-none z-0" />
-            <div className="relative z-10 flex items-center gap-3">
+            <div className="relative z-10 flex min-w-0 items-center gap-1 sm:gap-3">
+              <Button asChild variant="ghost" size="icon" className="size-11 shrink-0 p-0 sm:size-12">
+                <Link to="/MyCommandCenter" title={t('My Command Center')} aria-label={t('My Command Center')}>
+                  <img src="https://base44.app/api/apps/694f3e0401b05e6e8a042002/files/mp/public/694f3e0401b05e6e8a042002/2cca7fae9d5dccdbc519a9f175871f79_my-command-center-icon.png" alt="" className="size-full object-contain" />
+                </Link>
+              </Button>
               <div>
                 <h1 className="text-lg md:text-2xl font-bold text-slate-900 dark:text-white dark:drop-shadow-[0_0_10px_rgba(0,255,136,0.5)]">{t('Command Deck')}</h1>
                 <p className="text-teal-500 dark:text-[#00ff88] mt-1">{t('Your mission control center')}</p>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Pin, Sparkles } from 'lucide-react';
 import { commandDate } from '@/components/commandcenter/useCommandOverview';
 import { openDeepDive } from '@/components/deepdive/deepDive';
+import { commandGuideSnapshot } from '@/components/commandcenter/commandGuideContext';
 export default function CommandCard({ source, result, card, expanded, onDragStart, onDrop, onCollapse }) {
   const { Icon } = source;
   const rows = result.data?.rows;
@@ -22,7 +23,7 @@ export default function CommandCard({ source, result, card, expanded, onDragStar
     </>}
     <div className="cc-actions"><Link className="cc-action" to={source.path}>Open workspace <ArrowUpRight size={15} /></Link>
       {source.id === 'research' && !card?.collapsed && <button className="cc-control" type="button" onClick={() => { if (document.fullscreenElement?.matches('[data-command-center]')) document.exitFullscreen().then(() => openDeepDive()); else openDeepDive(); }}>Start Deep Dive</button>}
-      {!card?.collapsed && <Link className="cc-action" to="/MyGuide" state={{ commandQuestion:`Help me review ${source.label.toLowerCase()} in My Command Center (${source.source.toLowerCase()}). ${result.data?.total == null ? '' : `The overview shows ${result.data.total} ${source.metric?.toLowerCase() || 'items'}. `}Suggest a next step for me to review.` }}><Sparkles size={15} /> Ask My Guide</Link>}
+      {!card?.collapsed && (result.isPending ? <button className="cc-action" type="button" disabled><Sparkles size={15} /> Ask My Guide</button> : <Link className="cc-action" to="/MyGuide" state={{ commandQuestion:`Review ${source.label} and help me decide what to do next.`, commandReview:[commandGuideSnapshot(source, result)] }}><Sparkles size={15} /> Ask My Guide</Link>)}
     </div>
   </article>;
 }
