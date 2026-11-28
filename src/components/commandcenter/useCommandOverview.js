@@ -20,7 +20,7 @@ export function useCommandOverview(user) {
       const entity = base44.entities[source.entity], filter = source.list(user,d);
       const [page,count] = await Promise.allSettled([
         entity.filter(filter,{ sort:source.sort || '-created_date',limit:8 }),
-        source.metric || source.id === 'priorities' ? entity.count(source.count?.(user,d) || filter) : Promise.resolve(null),
+        source.metric || source.id === 'priorities' || source.unreadCount ? entity.count(source.unreadCount?.(user) || source.count?.(user,d) || filter) : Promise.resolve(null),
       ]);
       return { rows:page.status === 'fulfilled' ? (page.value.items || []).map(source.format) : null,
         total:count.status === 'fulfilled' && Number.isFinite(count.value) ? count.value : null, more:page.value?.has_more === true };

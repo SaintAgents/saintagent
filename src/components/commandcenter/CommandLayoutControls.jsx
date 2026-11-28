@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowDown, ArrowUp, SlidersHorizontal } from 'lucide-react';
 import { commandSources } from '@/components/commandcenter/commandSources';
 import { defaultCommandLayout } from '@/components/commandcenter/useCommandLayout';
+import CommandPresets from '@/components/commandcenter/CommandPresets';
 export default function CommandLayoutControls({ settings }) {
   const [open,setOpen] = useState(false);
   const { layout, patch, move, status, commit, retry } = settings;
@@ -9,6 +10,7 @@ export default function CommandLayoutControls({ settings }) {
     <div className="cc-actions"><button type="button" className="cc-control" aria-expanded={open} aria-controls="cc-layout-controls" onClick={() => setOpen(!open)}><SlidersHorizontal size={16} /> Customize cards</button>
       <small role="status">{status}</small>{status === 'Layout could not be saved' && <button type="button" className="cc-control" onClick={retry}>Retry save</button>}</div>
     {open && <div id="cc-layout-controls">
+      <CommandPresets layout={layout} commit={commit} />
       <p>Pinned cards stay first and remain visible in Focus unless hidden. Layout changes save to your account.</p>
       {[...layout.order].sort((a,b) => Number(Boolean(layout.cards[b]?.pinned)) - Number(Boolean(layout.cards[a]?.pinned))).map(id => {
         const source = commandSources.find(s => s.id === id), card = layout.cards[id] || {};
@@ -28,7 +30,7 @@ export default function CommandLayoutControls({ settings }) {
           </div>
         </div>;
       })}
-      <button type="button" className="cc-control" onClick={() => commit({ ...defaultCommandLayout })}>Reset to defaults</button>
+      <button type="button" className="cc-control" onClick={() => commit(old => ({ ...defaultCommandLayout,saved:old.saved }))}>Reset to defaults</button>
     </div>}
   </div>;
 }

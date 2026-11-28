@@ -289,7 +289,10 @@ function AuthenticatedLayout({ children, currentPageName }) {
     document.addEventListener('openFloatingSidePanel', handleOpenFloatingSidePanel);
     document.addEventListener('openFullscreenMatches', handleOpenFullscreenMatches);
     document.addEventListener('openProjectDetail', handleOpenProjectDetail);
+    const openCommandSearch = (e) => { setCanopySearch(e.detail?.query || ''); setSearchOpen(true); };
+    if (currentPageName === 'MyCommandCenter') document.addEventListener('openCommandGlobalSearch', openCommandSearch);
     return () => {
+      document.removeEventListener('openCommandGlobalSearch', openCommandSearch);
       document.removeEventListener('click', handleProfileClick);
       document.removeEventListener('openProfile', handleOpenProfile);
       document.removeEventListener('openFloatingChat', handleOpenChat);

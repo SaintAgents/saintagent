@@ -3,11 +3,12 @@ import { base44 } from '@/api/base44Client';
 import { commandSources } from '@/components/commandcenter/commandSources';
 export const commandModes = ['Overview','Focus','Expanded'];
 const ids = commandSources.map(s => s.id);
-export const defaultCommandLayout = { mode:'Overview', order:ids, cards:{} };
+export const defaultCommandLayout = { mode:'Overview', order:ids, cards:{}, preset:'Executive', radar:true, saved:[] };
+export const commandPresets = { Executive:null, 'Mission Operations':['missions','projects','circles','priorities','schedule'], 'Relationship Command':['contacts','followups','circles','decisions'], 'Research Intelligence':['research','watch','opportunities'], 'Global Impact':['impact','contributions','projects','missions'], 'Personal Alignment':['priorities','schedule','research'] };
 const memory = new Map();
 function load(saved) {
   const order = Array.isArray(saved?.order) ? saved.order.filter(id => ids.includes(id)) : [];
-  return { mode:commandModes.includes(saved?.mode) ? saved.mode : 'Overview', order:[...new Set([...order,...ids])], cards:saved?.cards || {} };
+  return { mode:commandModes.includes(saved?.mode) ? saved.mode : 'Overview', order:[...new Set([...order,...ids])], cards:saved?.cards || {}, preset:Object.hasOwn(commandPresets,saved?.preset) ? saved.preset : 'Executive', radar:saved?.radar !== false, saved:Array.isArray(saved?.saved) ? saved.saved.slice(0,30) : [] };
 }
 export default function useCommandLayout(user) {
   const [layout,setLayout] = useState(() => load(memory.get(user.id) || user.command_center_preferences));

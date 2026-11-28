@@ -47,8 +47,8 @@ export default function SpinningGlobe({
       type: 'circle',
       id: c.id,
       name: c.name,
-      lat: c.latitude || (Math.random() * 180 - 90),
-      lng: c.longitude || (Math.random() * 360 - 180),
+      lat: c.latitude ?? (Math.random() * 180 - 90),
+      lng: c.longitude ?? (Math.random() * 360 - 180),
       color: '#f59e0b',
       size: 8 + Math.min(c.member_count || 0, 20),
       memberCount: c.member_count || 0,
@@ -287,8 +287,8 @@ export default function SpinningGlobe({
 
     // Check for hover
     const rect = canvasRef.current.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const mouseX = (e.clientX - rect.left) * size / rect.width;
+    const mouseY = (e.clientY - rect.top) * size / rect.height;
     const centerX = size / 2;
     const centerY = size / 2;
     const radius = size * 0.38;
