@@ -1,15 +1,9 @@
-import React, { useState } from 'react';
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Trophy, Gem, Users, TrendingUp, Shield, Scale, Link2, Globe,
-  Lock, Calendar, Clock, Wallet, ArrowRight, CheckCircle2,
-  Sparkles, ChevronDown, ExternalLink, ArrowLeft
-} from 'lucide-react';
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Trophy, Gem, Users, TrendingUp, Shield, Scale, Link2, Globe, CheckCircle2, ExternalLink, ArrowLeft } from 'lucide-react';
+import CryptoPreviewSection from '@/components/crypto/CryptoPreviewSection';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
@@ -25,14 +19,6 @@ const stats = [
   { icon: Gem, label: "Market Cap", value: "$2.4B", color: "text-purple-400" },
   { icon: Users, label: "Holders", value: "662", color: "text-blue-400" },
   { icon: TrendingUp, label: "Stability", value: "99.8%", color: "text-green-400" },
-];
-
-const stakingPools = [
-  { icon: "🔓", name: "Flexible", apy: "5%", lockPeriod: "Flexible", minStake: "10 GGG", totalStaked: "1.25M GGG" },
-  { icon: "📅", name: "30 Days", apy: "12%", lockPeriod: "30 days", minStake: "100 GGG", totalStaked: "3.50M GGG" },
-  { icon: "⏰", name: "90 Days", apy: "25%", lockPeriod: "90 days", minStake: "250 GGG", totalStaked: "7.80M GGG" },
-  { icon: "🔒", name: "180 Days", apy: "45%", lockPeriod: "180 days", minStake: "1,000 GGG", totalStaked: "15.20M GGG" },
-  { icon: "💎", name: "365 Days", apy: "80%", lockPeriod: "365 days", minStake: "2,500 GGG", totalStaked: "28.50M GGG" },
 ];
 
 const features = [
@@ -51,18 +37,7 @@ const roadmapItems = [
   { quarter: "Q4 2026", title: "Sovereign Infrastructure", items: ["Gaia Global Treasury Portal", "Institutional Asset Management", "Sovereign Banking Arm", "Heritage assets integration"] },
 ];
 
-const walletOptions = [
-  { name: "MetaMask", icon: "🦊", popular: true },
-  { name: "WalletConnect", icon: "🔗", popular: true },
-  { name: "Coinbase Wallet", icon: "💼", popular: false },
-  { name: "Trust Wallet", icon: "🛡️", popular: false },
-];
-
 export default function GGGCrypto() {
-  const [fromToken, setFromToken] = useState("ETH");
-  const [toToken, setToToken] = useState("GGG");
-  const [activeSection, setActiveSection] = useState("hero");
-
   const scrollToSection = (sectionId) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -96,14 +71,7 @@ export default function GGGCrypto() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" className="border-purple-500 text-purple-200 hover:bg-purple-800">
-              <Users className="w-4 h-4 mr-1" /> Sign In
-            </Button>
-            <Button size="sm" className="bg-yellow-500 hover:bg-yellow-600 text-black">
-              <Wallet className="w-4 h-4 mr-1" /> Connect Wallet
-            </Button>
-          </div>
+          <Badge className="border-yellow-500/50 bg-purple-900 text-yellow-300">Preview</Badge>
         </div>
       </nav>
 
@@ -116,20 +84,13 @@ export default function GGGCrypto() {
               <span className="text-yellow-400 block" style={{ fontVariant: 'small-caps' }}>Global</span>
               <span className="text-yellow-400 block" style={{ fontVariant: 'small-caps' }}>Gold</span>
             </h1>
-            <h2 className="text-2xl md:text-3xl text-yellow-300 mb-6">Finance. Reinvented. Realized.</h2>
+            <h2 className="text-2xl md:text-3xl text-yellow-300 mb-6">GGG Crypto Preview</h2>
             <p className="text-gray-300 text-lg mb-8 leading-relaxed">
-              Experience the future of stable cryptocurrency. Backed by 1.2 Trillion in gold (AU), 
-              secured through UCC1 filing, GGG represents the perfect fusion of traditional wealth 
-              and blockchain technology. The Gold-Backed Digital Asset for a New Era.
+              This is an informational preview, not a trading dashboard. You can’t buy, swap, stake, or connect a wallet here. Figures on this page are not verified live market data.
             </p>
-            <div className="flex gap-4">
-              <Button size="lg" className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-8">
-                Get GGG Now
-              </Button>
-              <Button size="lg" variant="outline" className="border-yellow-500 text-yellow-400 hover:bg-yellow-500/20">
-                Learn More
-              </Button>
-            </div>
+            <Button size="lg" variant="outline" className="border-yellow-500 text-yellow-400 hover:bg-yellow-500/20" onClick={() => scrollToSection('features')}>
+              Learn More
+            </Button>
           </div>
           <div className="flex justify-center">
             <img 
@@ -154,133 +115,13 @@ export default function GGGCrypto() {
         </div>
       </section>
 
-      {/* Swap Section */}
-      <section id="swap" className="py-16 px-4">
-        <div className="max-w-xl mx-auto">
-          <h2 className="text-3xl font-bold text-white text-center mb-2">Swap Tokens</h2>
-          <p className="text-gray-400 text-center mb-8">Exchange your tokens for GGG instantly</p>
-          
-          <Card className="bg-purple-800/50 border-purple-600">
-            <CardContent className="p-6">
-              <Tabs defaultValue="swap">
-                <TabsList className="w-full bg-purple-900/50 mb-6">
-                  <TabsTrigger value="swap" className="flex-1">Swap</TabsTrigger>
-                </TabsList>
-                <TabsContent value="swap" className="space-y-4">
-                  <div>
-                    <label className="text-sm text-gray-400 mb-2 block">From</label>
-                    <div className="flex gap-2">
-                      <Input placeholder="0.0" className="flex-1 bg-purple-900/50 border-purple-600 text-white" />
-                      <Select value={fromToken} onValueChange={setFromToken}>
-                        <SelectTrigger className="w-32 bg-purple-900/50 border-purple-600 text-white">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="ETH">ETH</SelectItem>
-                          <SelectItem value="USDT">USDT</SelectItem>
-                          <SelectItem value="USDC">USDC</SelectItem>
-                          <SelectItem value="DAI">DAI</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="flex justify-center">
-                    <div className="bg-purple-700 p-2 rounded-full">
-                      <ChevronDown className="w-5 h-5 text-yellow-400" />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-sm text-gray-400 mb-2 block">To</label>
-                    <div className="flex gap-2">
-                      <Input placeholder="0.0" className="flex-1 bg-purple-900/50 border-purple-600 text-white" />
-                      <Select value={toToken} onValueChange={setToToken}>
-                        <SelectTrigger className="w-32 bg-purple-900/50 border-purple-600 text-white">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="GGG">GGG</SelectItem>
-                          <SelectItem value="USDT">USDT</SelectItem>
-                          <SelectItem value="USDC">USDC</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="text-sm text-gray-400 flex justify-between">
-                    <span>Gas Price: 0 Gwei</span>
-                    <span>Est. Gas Fee: 0 ETH</span>
-                  </div>
-                  <Button className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-semibold">
-                    Connect Wallet First
-                  </Button>
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+      <CryptoPreviewSection id="swap" title="Swap Tokens">
+        Token swaps aren’t available in this preview.
+      </CryptoPreviewSection>
 
-      {/* Staking Section */}
-      <section id="staking" className="py-16 px-4 bg-purple-900/30">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-white text-center mb-2">Stake & Earn Rewards</h2>
-          <p className="text-gray-400 text-center mb-8">
-            Lock your GGG tokens to earn passive income. Choose from flexible to long-term staking pools with competitive APY rates.
-          </p>
-
-          {/* User Stats */}
-          <div className="grid md:grid-cols-3 gap-4 mb-8">
-            <Card className="bg-purple-800/50 border-purple-600">
-              <CardContent className="p-4 text-center">
-                <div className="text-sm text-gray-400">Your Total Staked</div>
-                <div className="text-2xl font-bold text-white">0 GGG</div>
-              </CardContent>
-            </Card>
-            <Card className="bg-purple-800/50 border-purple-600">
-              <CardContent className="p-4 text-center">
-                <div className="text-sm text-gray-400">Total Rewards</div>
-                <div className="text-2xl font-bold text-yellow-400">0.00 GGG</div>
-              </CardContent>
-            </Card>
-            <Card className="bg-purple-800/50 border-purple-600">
-              <CardContent className="p-4 text-center">
-                <div className="text-sm text-gray-400">Active Stakes</div>
-                <div className="text-2xl font-bold text-white">0</div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Staking Pools */}
-          <h3 className="text-xl font-semibold text-white mb-4">Available Staking Pools</h3>
-          <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {stakingPools.map((pool, i) => (
-              <Card key={i} className="bg-purple-800/50 border-purple-600 hover:border-yellow-500/50 transition-colors">
-                <CardContent className="p-4">
-                  <div className="text-3xl mb-2">{pool.icon}</div>
-                  <h4 className="font-semibold text-white mb-1">{pool.name}</h4>
-                  <div className="text-2xl font-bold text-yellow-400 mb-3">{pool.apy} APY</div>
-                  <div className="space-y-1 text-sm text-gray-400">
-                    <div className="flex justify-between">
-                      <span>Lock Period:</span>
-                      <span className="text-white">{pool.lockPeriod}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Min Stake:</span>
-                      <span className="text-white">{pool.minStake}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Total Staked:</span>
-                      <span className="text-white">{pool.totalStaked}</span>
-                    </div>
-                  </div>
-                  <Button className="w-full mt-4 bg-purple-700 hover:bg-purple-600 text-white" size="sm">
-                    Sign In Required
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+      <CryptoPreviewSection id="staking" title="Staking Pools">
+        Staking isn’t available in this preview.
+      </CryptoPreviewSection>
 
       {/* Features Section */}
       <section id="features" className="py-16 px-4">
@@ -383,38 +224,9 @@ export default function GGGCrypto() {
         </div>
       </section>
 
-      {/* Wallet Connect Section */}
-      <section id="wallet" className="py-16 px-4">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-white text-center mb-2">Connect Your Wallet</h2>
-          <p className="text-gray-400 text-center mb-8">
-            Get started with GGG Token in seconds. Connect your preferred wallet and complete KYC verification.
-          </p>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {walletOptions.map((wallet, i) => (
-              <Card key={i} className="bg-purple-800/50 border-purple-600 hover:border-yellow-500/50 transition-colors cursor-pointer">
-                <CardContent className="p-6 text-center">
-                  <div className="text-4xl mb-3">{wallet.icon}</div>
-                  <h3 className="font-semibold text-white mb-2">{wallet.name}</h3>
-                  {wallet.popular && <Badge className="bg-yellow-500/20 text-yellow-400 mb-3">Popular</Badge>}
-                  <Button variant="outline" size="sm" className="w-full border-purple-500 text-purple-200 hover:bg-purple-700">
-                    Connect Wallet
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-          <Card className="bg-gradient-to-r from-yellow-500/20 to-purple-500/20 border-yellow-500/50 mt-8">
-            <CardContent className="p-8 text-center">
-              <h3 className="text-xl font-semibold text-white mb-2">Ready to Get Started?</h3>
-              <p className="text-gray-300 mb-4">Join thousands of investors who trust GGG Token for stable, gold-backed cryptocurrency</p>
-              <Button size="lg" className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold">
-                <Wallet className="w-5 h-5 mr-2" /> Connect Wallet
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+      <CryptoPreviewSection id="wallet" title="Wallet Connection">
+        Wallet connection isn’t available on this page.
+      </CryptoPreviewSection>
 
       {/* Roadmap Section */}
       <section id="roadmap" className="py-16 px-4 bg-purple-900/30">
