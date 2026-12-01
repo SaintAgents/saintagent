@@ -594,14 +594,14 @@ function AuthenticatedLayout({ children, currentPageName }) {
     if ((onboardingRecords === undefined && !onboardingError) || (onboardingLoading && !onboardingError)) {
       if (obCompleteLS) {
         // Trust localStorage — redirect generic pages only
-        const genericPages = ['Home', 'home', 'Landing', 'Welcome', 'ActivityFeed'];
+        const genericPages = ['Home', 'home', 'Landing', 'Welcome'];
         if (genericPages.includes(currentPageName)) {
           hasRedirected.current = true;
           window.location.href = createPageUrl('CommandDeck');
         }
       } else if (onboardingTimeout) {
         // Only redirect to onboarding from generic landing pages, not from deep pages
-        const genericPages = ['Home', 'home', 'Landing', 'Welcome', 'ActivityFeed'];
+        const genericPages = ['Home', 'home', 'Landing', 'Welcome'];
         if (genericPages.includes(currentPageName)) {
           hasRedirected.current = true;
           window.location.href = createPageUrl('Onboarding');
@@ -624,7 +624,7 @@ function AuthenticatedLayout({ children, currentPageName }) {
     try { localStorage.setItem('onboardingComplete', '1'); } catch {}
 
     // Redirect generic pages to Command Deck
-    const genericPages = ['Home', 'home', 'Landing', 'Welcome', 'ActivityFeed'];
+    const genericPages = ['Home', 'home', 'Landing', 'Welcome'];
     if (genericPages.includes(currentPageName)) {
       hasRedirected.current = true;
       window.location.href = createPageUrl('CommandDeck');
