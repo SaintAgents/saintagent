@@ -39,7 +39,7 @@ export default function LiveActivity({ children, user, profile, profileReady, di
   };
   const dnd = profile?.status === 'dnd';
   const toastEvents = useMemo(() => demo ? signIns : [...signIns, ...history], [demo, signIns, history]);
-  const { visible, dismiss } = useEventToasts(user, toastEvents, !disabled && profileReady && configReady && (events.isSuccess || recentSignIns.isSuccess), config, disabled || dnd || prefs.suppress, demo);
+  const { visible, dismiss } = useEventToasts(user, toastEvents, !disabled && profileReady && configReady && (events.isSuccess || recentSignIns.isSuccess), config, disabled || dnd || prefs.suppress, demo, prefs);
   const pinned = page === 'ObservationDeck';
   const placement = pinned ? 'sidebar' : prefs.placement;
   const ticker = !closed && prefs.enabled && (!dnd || pinned);

@@ -77,6 +77,11 @@
     "is_demo": {
       "type": "boolean",
       "default": false
+    },
+    "source_key": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Opaque key to avoid repeating a project announcement"
     }
   },
   "required": [

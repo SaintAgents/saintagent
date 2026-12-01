@@ -8,7 +8,9 @@ export const categories = {
 };
 export const priorities = ['information', 'success', 'opportunity', 'ai_match', 'milestone', 'priority', 'major_event'];
 export const configDefaults = { enabled: true, intensity: 'balanced', position: 'top-right', max_visible: 1, stagger_ms: 4200, duration_ms: 30000, demo_mode: false, show_earnings: true, welcome_enabled: true, quiet_minutes: 30 };
-export const prefDefaults = { enabled: true, placement: 'bottom', showInCanopy: false, speed: 'normal', suppress: false, welcomeToast: true, memberSignInToasts: true, shareSignIn: true, demo: true, categories: [] };
+export const toastFrequencies = { live: ['As they happen', 0], balanced: ['Space out by at least 1 minute', 60000], quiet: ['Space out by at least 5 minutes', 300000] };
+export const activityToastInterval = frequency => toastFrequencies[frequency]?.[1] ?? 0;
+export const prefDefaults = { enabled: true, placement: 'bottom', showInCanopy: false, speed: 'normal', toastFrequency: 'live', suppress: false, welcomeToast: true, memberSignInToasts: true, shareSignIn: true, demo: true, categories: [] };
 export const categoryInfo = event => categories[event.category] || ['Welcome', Bell];
 export const safePath = path => typeof path === 'string' && /^\/(?![/\\])/.test(path) && !/[\\\s]/.test(path) ? path : null;
 export const actionable = event => !!(safePath(event.action_path) || event.category === 'signals' || (event.category === 'new_members' && event.profile_user_id));

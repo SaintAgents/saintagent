@@ -1,0 +1,41 @@
+{
+  "name": "Project Milestone Toasts",
+  "description": "Announces completed milestones to members without revealing project or milestone details.",
+  "trigger": {
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "ProjectMilestone",
+      "events": [
+        "create",
+        "update"
+      ]
+    },
+    "condition": "${ .trigger.data.status == \"completed\" and .trigger.old_data.status != \"completed\" }"
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "project_milestone_toasts",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "announce_milestone": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "announceProjectActivity",
+            "args": {
+              "kind": "milestone",
+              "id": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Announce completed milestone"
+          }
+        }
+      }
+    ]
+  }
+}

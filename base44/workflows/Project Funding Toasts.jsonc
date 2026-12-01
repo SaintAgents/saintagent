@@ -1,0 +1,41 @@
+{
+  "name": "Project Funding Toasts",
+  "description": "Announces newly funded projects to members without revealing project or financial details.",
+  "trigger": {
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "Project",
+      "events": [
+        "create",
+        "update"
+      ]
+    },
+    "condition": "${ .trigger.data.status == \"funded\" and .trigger.old_data.status != \"funded\" }"
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "project_funding_toasts",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "announce_funding": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "announceProjectActivity",
+            "args": {
+              "kind": "funding",
+              "id": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Announce project funding"
+          }
+        }
+      }
+    ]
+  }
+}

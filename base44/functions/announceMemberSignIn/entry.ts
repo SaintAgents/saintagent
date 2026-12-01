@@ -22,10 +22,14 @@ export default async function(req: Request): Promise<Response> {
     const name = [profile?.display_name, profile?.handle].find(value => typeof value === 'string' && value.trim() && !value.includes('@'))?.trim().slice(0, 140);
     const prefs = user.live_activity_preferences;
     const records = [{ category: 'sign_ins', audience: 'personal', recipient_id: user.id, metric: stamp, headline: event_type === 'signup' ? 'Welcome to SaintAgent!' : 'Welcome back to SaintAgent!', description: 'You’re signed in.' }];
-    if (name && ['public', 'members_only'].includes(profile.profile_visibility ?? 'public') && !['offline', 'dnd'].includes(profile.status) && prefs?.shareSignIn !== false) {
+    if (event_type === 'login' && name && ['public', 'members_only'].includes(profile.profile_visibility ?? 'public') && !['offline', 'dnd'].includes(profile.status) && prefs?.shareSignIn !== false) {
       records.push({ category: 'sign_ins', audience: 'members', profile_user_id: user.id, headline: `${name} just signed in` });
     }
-    await Promise.all(records.map(record => entities.LiveEvent.create(record)));
+    if (event_type === 'signup') {
+      // A new account may not have a profile yet. Never share its identity here.
+      records.push({ category: 'new_members', audience: 'members', priority: 'success', headline: 'A new member joined SaintAgent' });
+    }
+    await entities.LiveEvent.bulkCreate(records);
     return Response.json({ ok: true });
   } catch (error) {
     console.error('Sign-in announcement failed', error.status || 'unknown status');

@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { localRead, localWrite, toastEligible } from '@/components/live/activity';
+import { activityToastInterval, localRead, localWrite, toastEligible } from '@/components/live/activity';
 
 const freshSignIn = event => event.category === 'sign_ins' && Date.now() - Date.parse(event.created_date) < 120000;
 const personalSignIn = event => event.category === 'sign_ins' && event.audience === 'personal';
 
-export default function useEventToasts(user, events, ready, config, silenced, demo) {
+const freshActivity = event => (!event.source_key && event.category !== 'new_members') || Date.now() - Date.parse(event.created_date) < 600000;
+
+export default function useEventToasts(user, events, ready, config, silenced, demo, prefs) {
   const key = `live-toast-history:${user.id}`;
   const tracker = useRef(localRead(key, { seen: [] }));
   const cutoff = useRef(tracker.current.last);
-  const lastShown = useRef(0);
+  const interval = Math.max(config.stagger_ms, activityToastInterval(prefs.toastFrequency));
   const queue = useRef([]);
   const initialized = useRef(false);
   const known = useRef(new Set());
@@ -33,7 +35,7 @@ export default function useEventToasts(user, events, ready, config, silenced, de
       const personal = signIns.find(personalSignIn);
       if (personal) queue.current.unshift(personal);
       queue.current.push(...signIns.filter(event => !personalSignIn(event)).slice(0, 3));
-      const eligible = unseen.filter(event => event.category !== 'sign_ins' && toastEligible(event, config) && (initialized.current || !cutoff.current || Date.parse(event.created_date) > cutoff.current));
+      const eligible = unseen.filter(event => event.category !== 'sign_ins' && freshActivity(event) && toastEligible(event, config) && (initialized.current || !cutoff.current || Date.parse(event.created_date) > cutoff.current));
       if (!isNew) queue.current.push(...eligible.slice(0, initialized.current || cutoff.current ? 6 : 2).reverse());
     }
     queue.current = queue.current.slice(0, 12);
@@ -42,20 +44,19 @@ export default function useEventToasts(user, events, ready, config, silenced, de
   useEffect(() => {
     if (blocked) { queue.current = []; setVisible(previous => previous.length ? [] : previous); return; }
     if (!ready || active.length >= config.max_visible) return;
-    const activeIds = new Set(events.filter(event => event.category === 'sign_ins' ? freshSignIn(event) : !isNew && toastEligible(event, config)).map(event => event.id));
+    const activeIds = new Set(events.filter(event => event.category === 'sign_ins' ? freshSignIn(event) : !isNew && freshActivity(event) && toastEligible(event, config)).map(event => event.id));
     queue.current = queue.current.filter(event => activeIds.has(event.id));
-    const welcome = !demo && !queue.current.some(personalSignIn) && config.welcome_enabled && !tracker.current.welcome && Number.isFinite(joined) && clock >= joined + 900000 && clock < joined + 86400000;
+    const welcome = prefs.welcomeToast && !demo && !queue.current.some(personalSignIn) && config.welcome_enabled && !tracker.current.welcome && Number.isFinite(joined) && clock >= joined + 900000 && clock < joined + 86400000;
     if (!welcome && !queue.current.length) return;
     const timer = setTimeout(() => {
       const next = welcome ? { id:'welcome', headline:'Welcome to SaintAgent', description:'Live activity will help you keep up with what’s happening.' } : queue.current.shift();
-      if (!next) return;
-      lastShown.current = Date.now();
+      if (!next || (next.category === 'sign_ins' ? !freshSignIn(next) : !freshActivity(next))) return;
       const state = tracker.current;
-      tracker.current = { last: Math.max(state.last || 0, Date.parse(next.created_date) || 0), seen: [next.id, ...state.seen].slice(0, 250), welcome: state.welcome || welcome };
+      tracker.current = { shownAt: Date.now(), last: Math.max(state.last || 0, Date.parse(next.created_date) || 0), seen: [next.id, ...state.seen].slice(0, 250), welcome: state.welcome || welcome };
       localWrite(key, tracker.current);
       setVisible(list => [...list, next]);
-    }, lastShown.current ? Math.max(0, config.stagger_ms - (Date.now() - lastShown.current)) : 0);
+    }, Math.max(0, interval - (Date.now() - (tracker.current.shownAt || 0))));
     return () => clearTimeout(timer);
-  }, [blocked, ready, active.length, config, events, key, joined, clock, isNew, demo]);
+  }, [blocked, ready, active.length, config, events, key, joined, clock, isNew, demo, interval, prefs.welcomeToast]);
   return { visible: blocked ? [] : active.slice(0, config.max_visible), dismiss: id => setVisible(list => list.filter(event => event.id !== id)) };
 }

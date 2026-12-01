@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { categories } from '@/components/live/activity';
+import { categories, toastFrequencies } from '@/components/live/activity';
 
 const tickerSpeeds = ['slow', 'normal', 'fast'];
 
@@ -16,6 +16,11 @@ export default function LiveActivityPreferences({ prefs, preferences, onSaved, p
     <fieldset disabled={preferences.isPending} className="space-y-2">
       <legend className="mb-2 font-semibold">Toasts</legend>
       {check('Show live activity and achievement toasts', 'suppress', true)}
+      <label className="flex flex-wrap items-center justify-between gap-2">Live activity toast frequency
+        <select className="rounded border bg-background p-1" value={draft.toastFrequency} disabled={draft.suppress} onChange={e => update('toastFrequency', e.target.value)}>
+          {Object.entries(toastFrequencies).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
       {check('Show me a welcome toast when I sign in', 'welcomeToast', false, draft.suppress)}
       {check('Show me when other members sign in', 'memberSignInToasts', false, draft.suppress)}
       {check('Let other members see when I sign in', 'shareSignIn')}
