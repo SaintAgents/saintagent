@@ -43,5 +43,6 @@ export function dailyPreviewTargets(day, step, title, path) {
   return special[`${day}-${step}`] ?? [{ label: title, path, anchor: pageAnchors[path], ...(path === '/Settings' && { setup: { tab: 'live-activity' } }) }];
 }
 export function overviewPreviewTarget(label, anchor) {
+  if (anchor === '.dock-launcher') return { ...deck(label, anchor), view: 'dock' };
   return deck(label, anchor, anchor.startsWith('[data-tour-nav-group=') ? { group: anchor } : undefined);
 }

@@ -3,13 +3,17 @@ import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
-export default function QuickAccessSettings({ pages, pinned, ids, onSave, error, onClose }) {
+export default function QuickAccessSettings({ pages, pinned, ids, onSave, showTour, onToggleTour, error, onClose }) {
   const [selected, setSelected] = useState('');
   const available = pages.filter(({ page }) => !ids.includes(page)).sort((a, b) => a.label.localeCompare(b.label));
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
     <DialogContent data-readable-surface className="max-h-[85dvh] w-11/12 max-w-md overflow-y-auto rounded-xl [&[role=dialog][data-state=open]]:!z-[100001]" overlayClassName="z-[100000]">
       <DialogTitle>Quick access</DialogTitle>
-      <DialogDescription>Choose which page icons appear in your navigation bar.</DialogDescription>
+      <DialogDescription>Choose which shortcuts appear in your navigation bar.</DialogDescription>
+      <label className="flex cursor-pointer items-center justify-between gap-3 border-b pb-3 text-sm font-medium">
+        Show the pulsing orientation tour icon
+        <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={showTour} onChange={event => onToggleTour(event.target.checked)} />
+      </label>
       <form className="flex items-end gap-2" onSubmit={event => {
         event.preventDefault();
         if (!available.some(item => item.page === selected)) return;

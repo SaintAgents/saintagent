@@ -118,6 +118,7 @@ My Guide|Mi guía|Mon guide|Mein Leitfaden|Meu guia|マイガイド
 Global Impact Dashboard|Panel de impacto global|Tableau de bord de l’impact mondial|Übersicht zur globalen Wirkung|Painel de impacto global|グローバルインパクトダッシュボード
 Quick access|Acceso rápido|Accès rapide|Schnellzugriff|Acesso rápido|クイックアクセス
 Manage quick access|Gestionar el acceso rápido|Gérer l’accès rapide|Schnellzugriff verwalten|Gerenciar o acesso rápido|クイックアクセスを管理
+Start orientation tour|Iniciar el recorrido de orientación|Démarrer la visite guidée|Einführungstour starten|Iniciar o tour de orientação|オリエンテーションツアーを開始
 Member Profile|Perfil de miembro|Profil de membre|Mitgliederprofil|Perfil de membro|メンバープロフィール
 7-day welcome course|Curso de bienvenida de 7 días|Cours de bienvenue sur 7 jours|7-tägiger Einführungskurs|Curso de boas-vindas de 7 dias|7日間のウェルカムコース
 Command Deck Overview · Full screen|Vista general del centro de mando · Pantalla completa|Vue d’ensemble du centre de commande · Plein écran|Überblick über die Kommandozentrale · Vollbild|Visão geral da central de comando · Tela cheia|司令デッキの概要 · 全画面

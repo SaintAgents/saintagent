@@ -1014,3 +1014,11 @@ input, textarea, [contenteditable='true'] { -webkit-user-select: text; user-sele
   z-index: 40;
   pointer-events: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-orientation-compass] { animation: orientation-compass-pulse 3s ease-in-out infinite; }
+}
+@keyframes orientation-compass-pulse {
+  0%, 65%, 100% { transform: scale(1); }
+  80% { transform: scale(1.16); }
+}

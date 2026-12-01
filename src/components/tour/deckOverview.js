@@ -49,6 +49,9 @@ export const DECK_OVERVIEW = [
     stop('144K Leader Channel', 'The Leader Channel brings together leadership participation and related information.', 'Open it to review opportunities and any requirements that apply to your role.', card('leader')),
     stop('Daily Ops', 'Daily Ops is the working area for your schedule, tasks, and daily progress.', 'Check what’s due or blocked, then choose one actionable task to schedule.', card('dailyops')),
   ] },
+  { area: 'Dashboard tools', stops: [
+    stop('Dock Deck', 'Dock Deck keeps tools such as Quick Notes close at hand, even as you switch pages.', 'Open Dock Deck from its launcher. You can float a tool to keep it in view and return it to the dock when you’re done.', '.dock-launcher'),
+  ] },
   { area: 'Right side of the screen', stops: [
     stop('Right side panel', 'The side panel keeps shortcuts and selected dashboard information nearby. It can also hold cards you’ve moved off the main deck.', 'Open it using the edge handle when you want quick access or need to find a stored card.', '[data-side-panel-handle]'),
     stop('Help and chat', 'Help is for questions about how to use the current page. Chat is for conversations, not a substitute for the help guide.', 'Open My Assistant, select Saint Support, and ask about the exact action you’re trying to take, such as finding a stored card.', landmark('help')),
@@ -61,6 +64,7 @@ const overviewStop = title => DECK_STOPS.find(item => item.title === title);
 export const WELCOME_OVERVIEW = [
   { area: 'Find your way', stops: [
     stop('Start at the Command Deck', 'The Command Deck is your home base. The top toolbar takes you back here from across SaintAgent.', 'Look for the Command Deck icon in the toolbar whenever you want to get back to your dashboard.', '#app-topbar [data-tour-command-icon]'),
+    overviewStop('Top toolbar'),
     overviewStop('Navigation sidebar'),
     overviewStop('Your profile at a glance'),
   ] },
@@ -70,6 +74,9 @@ export const WELCOME_OVERVIEW = [
     overviewStop('Projects'),
   ] },
   { area: 'Keep exploring', stops: [
+    overviewStop('Right side panel'),
+    overviewStop('Dock Deck'),
+    overviewStop('Appearance toolbar'),
     stop('Help and more tours', 'The Getting Started Tours card has the full overview and topic tours, including the What’s New Walkthrough. They stay available after this welcome walkthrough.', 'Choose The Basics to practice, or open My Assistant and select Saint Support when you have a specific question.', card('dailyTours') + ' .collapsible-card-header'),
   ] },
 ];
