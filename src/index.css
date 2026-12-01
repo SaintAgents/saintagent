@@ -47,6 +47,7 @@
 
   .dark,
   html[data-theme='dark'] [data-dark-contrast],
+  html[data-theme='dark'] main[data-page='Watchlist'],
   html:is([data-theme='dark'], [data-theme='hacker']) #my-guide,
   html[data-theme='dark'] :is(main[data-page='Circles'], main[data-page='MissionDetail'], [data-group-contrast]) {
     --background: 222 47% 11%;
@@ -924,6 +925,15 @@ html[data-theme='light'] [data-research-library][data-intel-panel] > div:first-c
 html:root[data-theme='dark'] :is(main[data-page='Watchlist'], [data-watchlist-detail]) .text-muted-foreground {
   color: var(--text-primary, hsl(var(--sidebar-foreground))) !important;
   text-shadow: none !important;
+}
+
+/* Dark mode keeps the Refresh button's background dark even on hover. */
+html[data-theme='dark'] main[data-page='Watchlist'] [data-watchlist-refresh] {
+  color: hsl(var(--foreground));
+}
+html[data-theme='dark'] main[data-page='Watchlist'] [data-watchlist-refresh]:disabled {
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
 }
 
 /* Size tour columns to the card, including in narrow docks on wide screens. */
