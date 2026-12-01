@@ -7,6 +7,7 @@ import { base44 } from '@/api/base44Client';
 import CommandBriefing from '@/components/commandcenter/CommandBriefing';
 import CommandCard from '@/components/commandcenter/CommandCard';
 import CommandHeader from '@/components/commandcenter/CommandHeader';
+import CommandUnreadNotifications from '@/components/commandcenter/CommandUnreadNotifications';
 import CommandSuggestions from '@/components/commandcenter/CommandSuggestions';
 import useCommandRefresh from '@/components/commandcenter/useCommandRefresh';
 import CommandGuide from '@/components/commandcenter/CommandGuide';
@@ -36,13 +37,13 @@ function Overview({ user }) {
   const toggleRadar = () => compact ? setOverviewRadar(value => !value) : commit(old => ({ ...old,radar:!old.radar }));
   const allowed = commandPresets[preset], cards = visible.filter(id => !allowed || allowed.includes(id));
   const attention = () => root.current?.querySelector('#cc-attention')?.scrollIntoView({ block:'center' });
-  const [revealStream,setRevealStream] = useState(false);
-  useEffect(() => { if (revealStream && layout.mode !== 'Focus') { root.current?.querySelector('#cc-stream')?.scrollIntoView({ block:'start' }); setRevealStream(false); } },[revealStream,layout.mode]);
+  const [showUnread,setShowUnread] = useState(false);
   useEffect(() => { const key = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette(true); } }; window.addEventListener('keydown',key); return () => window.removeEventListener('keydown',key); },[]);
   const guide = () => navigate('/MyGuide',{ state:{ commandQuestion:'Help me prioritize my SaintAgent work today. Suggest next steps for me to review.' } });
   return <section data-command-center data-compact={compact} className="cc-wrap" ref={root}>
     <div className="cc-shell">
-      <CommandHeader user={user} profile={profile.data?.[0]} now={now} root={root} mode={layout.mode} setMode={setMode} unread={data.activity.data?.total} onSearch={() => setPalette(true)} onGuide={guide} onStream={() => { if (layout.mode === 'Focus') setMode('Overview'); setRevealStream(true); }} onRefresh={() => refresh.mutate()} refreshing={refresh.isPending} />
+      <CommandHeader user={user} profile={profile.data?.[0]} now={now} root={root} mode={layout.mode} setMode={setMode} unread={data.activity.data?.total} onSearch={() => setPalette(true)} onGuide={guide} unreadOpen={showUnread} onUnread={() => setShowUnread(open => !open)} onRefresh={() => refresh.mutate()} refreshing={refresh.isPending} />
+      {showUnread && <CommandUnreadNotifications user={user} />}
       <CommandSuggestions refresh={refresh} />
       <div className="cc-top"><CommandBriefing now={now} data={data} profile={profile} />
         <nav className="cc-panel cc-strip" aria-label="Executive telemetry">{telemetry.map(id => { const {metric,label,Icon,path,tone} = sourceById[id], result = data[id]; return <Link key={id} to={path} data-tone={tone}><span className="cc-readout-label"><Icon size={14} /><ArrowUpRight size={12} /></span><strong className={result.isPending ? 'cc-loading' : ''}>{result.data?.total ?? '—'}</strong><span>{metric || label}</span><small>{result.isPending ? 'Syncing' : result.data?.total == null ? 'Unavailable' : id === 'impact' ? 'Recorded output' : 'Current records'}</small></Link>; })}</nav>
