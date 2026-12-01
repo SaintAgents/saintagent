@@ -21,7 +21,7 @@ export default function WatchlistGroups({ items, counts, owner, email, editable 
       {editable && <Button type="button" variant="outline" size="sm" disabled={removal.isPending} onClick={() => removal.mutate(item)} aria-label={`Remove ${item.display_name}`}>Remove</Button>}
     </li>)}</ul>
   </section>)}
-  <Dialog open={!!selected} onOpenChange={open => { if (!open) setSelected(null); }}><DialogContent data-readable-surface className="max-h-[85dvh] overflow-y-auto">
+  <Dialog open={!!selected} onOpenChange={open => { if (!open) setSelected(null); }}><DialogContent data-readable-surface data-watchlist-detail className="max-h-[85dvh] overflow-y-auto">
     <DialogHeader><DialogTitle>{selected?.display_name}</DialogTitle><DialogDescription>What changed since you started watching</DialogDescription></DialogHeader>
     {selected && <WatchTimeline items={[selected]} {...{owner, email}} />}
     {selected && itemPath(selected) && <a href={itemPath(selected)} className="underline">Open record</a>}

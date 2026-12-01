@@ -920,6 +920,12 @@ html[data-theme='light'] [data-research-library][data-intel-panel] > div:first-c
   background-color: transparent !important;
 }
 
+/* Brighten secondary Watchlist copy on dark surfaces, including the detail dialog. */
+html:root[data-theme='dark'] :is(main[data-page='Watchlist'], [data-watchlist-detail]) .text-muted-foreground {
+  color: var(--text-primary, hsl(var(--sidebar-foreground))) !important;
+  text-shadow: none !important;
+}
+
 /* Size tour columns to the card, including in narrow docks on wide screens. */
 .daily-tours-library { container: daily-tours / inline-size; }
 @container daily-tours (min-width: 24rem) {
