@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronDown, ChevronUp, Microscope, Pin, RefreshCw, Spark
 import { commandDate } from '@/components/commandcenter/useCommandOverview';
 import { openDeepDive } from '@/components/deepdive/deepDive';
 import { commandGuideSnapshot } from '@/components/commandcenter/commandGuideContext';
+import CommandContactQueries from '@/components/commandcenter/CommandContactQueries';
 export default function CommandCard({ source, result, card, expanded, onDragStart, onDrop, onCollapse }) {
   const { Icon } = source;
   const rows = result.data?.rows;
@@ -20,6 +21,7 @@ export default function CommandCard({ source, result, card, expanded, onDragStar
       </ul>}
       {rows?.length > 0 && (result.data.more || rows.length > (expanded ? 8 : 3)) && <p><small>Open the workspace for more.</small></p>}
       {result.dataUpdatedAt > 0 && rows && <p><small>Checked {commandDate(new Date(result.dataUpdatedAt).toISOString())}</small></p>}
+      {source.id === 'contacts' && <CommandContactQueries />}
     </>}
     <div className="cc-actions"><Link className="cc-action cc-card-button" to={source.path} title="Open workspace" aria-label="Open workspace"><span>Open workspace</span><ArrowUpRight size={15} /></Link>
       {source.id === 'research' && !card?.collapsed && <button className="cc-control cc-card-button" type="button" title="Start Deep Dive" aria-label="Start Deep Dive" onClick={() => { if (document.fullscreenElement?.matches('[data-command-center]')) document.exitFullscreen().then(() => openDeepDive()); else openDeepDive(); }}><Microscope size={15}/><span>Start Deep Dive</span></button>}
