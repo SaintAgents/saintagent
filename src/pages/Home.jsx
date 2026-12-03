@@ -1,31 +1,13 @@
-import { createPageUrl } from '@/utils';
-import { base44 } from '@/api/base44Client';
-import { useEffect, useState } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '@/lib/AuthContext';
 
 export default function Home() {
-  const [checking, setChecking] = useState(true);
+  const { user, isLoadingAuth } = useAuth();
+  const { search, hash } = useLocation();
 
-  useEffect(() => {
-    const redirect = async () => {
-      try {
-        const isAuthenticated = await base44.auth.isAuthenticated();
-        const queryString = window.location.search;
-        
-        if (isAuthenticated) {
-          // Authenticated users go to Command Deck
-          window.location.replace(createPageUrl('CommandDeck') + queryString);
-        } else {
-          // Unauthenticated users go to Join page
-          window.location.replace(createPageUrl('Join') + queryString);
-        }
-      } catch {
-        // If check fails, default to Join page
-        const queryString = window.location.search;
-        window.location.replace(createPageUrl('Join') + queryString);
-      }
-    };
-    redirect();
-  }, []);
+  if (!isLoadingAuth) {
+    return <Navigate replace to={{ pathname: user ? '/CommandDeck' : '/Join', search, hash }} />;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-900">

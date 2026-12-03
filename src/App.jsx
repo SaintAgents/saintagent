@@ -79,12 +79,12 @@ const AuthenticatedApp = () => {
       return () => clearTimeout(t);
     }
 
-    if (!user) {
+    if (!user && authError?.type !== 'transient' && authError?.type !== 'user_not_registered') {
       const sharedCircle = /^\/circles\/?$/i.test(location.pathname) && new URLSearchParams(location.search).has('group');
       const commandCenter = /^\/mycommandcenter\/?$/i.test(location.pathname);
-      window.location.replace(sharedCircle || commandCenter ? `/login?${new URLSearchParams({ returnTo: location.pathname + location.search })}` : '/');
+      window.location.replace(sharedCircle || commandCenter ? `/login?${new URLSearchParams({ returnTo: location.pathname + location.search })}` : '/Join' + location.search);
     }
-  }, [isPublic, isLoadingAuth, user, location.pathname, location.search]);
+  }, [isPublic, isLoadingAuth, user, authError?.type, location.pathname, location.search]);
 
   // Public pages render immediately
   if (isPublic) {
@@ -96,13 +96,13 @@ const AuthenticatedApp = () => {
     return <LoadingSpinner />;
   }
 
-  if (isLoadingAuth && showFallback) {
+  if ((isLoadingAuth && showFallback) || authError?.type === 'transient') {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-white">
         <div className="text-center">
-          <p className="text-slate-600 mb-4">Taking longer than expected...</p>
+          <p className="text-slate-600 mb-4" role="status">{isLoadingAuth ? 'Taking longer than expected...' : 'Couldn’t confirm your session. Please retry.'}</p>
           <div className="flex gap-3 justify-center">
-            <button onClick={() => window.location.replace('/')} className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700">Go to Home</button>
+            <button onClick={() => window.location.replace('/Join')} className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700">Go to Home</button>
             <button onClick={() => window.location.reload()} className="px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-700">Retry</button>
           </div>
         </div>
