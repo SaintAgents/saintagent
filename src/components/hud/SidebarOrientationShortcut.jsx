@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Compass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/components/language/LanguageProvider';
-import DeckOverviewDialog from '@/components/tour/DeckOverviewDialog';
+
+// Tour content reads the sidebar catalog; defer it until the sidebar has initialized.
+const DeckOverviewDialog = lazy(() => import('@/components/tour/DeckOverviewDialog'));
 
 export default function SidebarOrientationShortcut() {
   const { t } = useLanguage();
@@ -15,9 +17,11 @@ export default function SidebarOrientationShortcut() {
       aria-label={label} aria-haspopup="dialog" onClick={() => setTour({ index: 0, showAll: false })}>
       <Compass data-orientation-compass aria-hidden="true" />
     </Button>
-    {tour && <DeckOverviewDialog firstVisit index={tour.index} showAll={tour.showAll}
-      onSelect={index => setTour(current => ({ ...current, index }))}
-      onToggleSections={() => setTour(current => ({ index: 0, showAll: !current.showAll }))}
-      onClose={close} returnFocus={() => trigger.current?.focus({ preventScroll: true })} />}
+    {tour && <Suspense fallback={<span role="status" className="sr-only">Loading orientation tour…</span>}>
+      <DeckOverviewDialog firstVisit index={tour.index} showAll={tour.showAll}
+        onSelect={index => setTour(current => ({ ...current, index }))}
+        onToggleSections={() => setTour(current => ({ index: 0, showAll: !current.showAll }))}
+        onClose={close} returnFocus={() => trigger.current?.focus({ preventScroll: true })} />
+    </Suspense>}
   </>;
 }
