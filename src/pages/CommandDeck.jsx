@@ -422,7 +422,7 @@ export default function CommandDeck({ theme, onThemeToggle }) {
   useEffect(() => {
     if (!currentUser?.email) return;
     const unsubscribe = base44.entities.UserProfile.subscribe((event) => {
-      if (event.type === 'update' && event.data?.user_id === currentUser.email) {
+      if (['create', 'update'].includes(event.type) && event.data?.user_id === currentUser.email) {
         queryClient.invalidateQueries({ queryKey: ['myProfile', currentUser.email] });
       }
     });
@@ -901,9 +901,10 @@ export default function CommandDeck({ theme, onThemeToggle }) {
   if (!profile) {
     return (
       <section data-readable-surface className="mx-auto mt-8 max-w-lg space-y-3 rounded-lg border p-6 text-center">
-        <h2 className="font-semibold">{profileError ? 'Couldn’t load your profile' : 'No profile found for this account'}</h2>
-        <p className="text-sm">Your avatar, GGG balance, and profile stats are unavailable until your profile loads.</p>
-        <Button variant="outline" onClick={() => reloadProfile()}>Retry</Button>
+        <h2 className="font-semibold">{profileError ? 'Your profile didn’t load' : 'Let’s finish setting up your profile'}</h2>
+        <p className="text-sm">{profileError ? 'Please try again. If your connection is slow, give it a moment first.' : 'Your account is signed in. Continue setup to open your Command Deck.'}</p>
+        {profileError ? <Button variant="outline" onClick={() => reloadProfile()}>Try again</Button>
+          : <Button asChild><Link to="/Onboarding">Continue setup</Link></Button>}
       </section>
     );
   }

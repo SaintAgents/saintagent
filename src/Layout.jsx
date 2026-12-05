@@ -613,8 +613,9 @@ function AuthenticatedLayout({ children, currentPageName }) {
     }
 
     // Redirect to onboarding if not complete
+    if (onboardingError && onboardingRecords === undefined) return;
     if (!onboarding || (onboarding.status !== 'complete' && onboarding.status !== 'skipped')) {
-      if (obCompleteLS) return; // Trust localStorage to prevent loops
+      if (obCompleteLS && !(profileReady && !profile)) return; // A saved browser flag cannot override a confirmed missing profile.
       hasRedirected.current = true;
       const returnTo = window.location.pathname + window.location.search;
       window.location.href = createPageUrl('Onboarding') + (isSharedCirclePost(returnTo) ? `?${new URLSearchParams({ returnTo })}` : '');
@@ -631,7 +632,7 @@ function AuthenticatedLayout({ children, currentPageName }) {
       window.location.href = createPageUrl('CommandDeck');
       return;
     }
-  }, [currentUser, onboardingRecords, onboardingLoading, onboarding, currentPageName, onboardingTimeout]);
+  }, [currentUser, onboardingRecords, onboardingLoading, onboardingError, onboarding, currentPageName, onboardingTimeout, profileReady, profile]);
 
   // If no user yet — still loading. App.jsx gates auth before rendering Layout,
   // so if we get here without a user, it's a brief loading state.

@@ -87,13 +87,15 @@ export default function Step1Identity({ data, onComplete, user }) {
 
   const [handleAvailable, setHandleAvailable] = useState(null);
   const [checkingHandle, setCheckingHandle] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileSaveError, setProfileSaveError] = useState(false);
 
   const checkHandle = async (handle) => {
     if (!handle || handle.length < 3) return;
     setCheckingHandle(true);
     try {
       const existing = await base44.entities.UserProfile.filter({ handle });
-      setHandleAvailable(existing.length === 0);
+      setHandleAvailable(existing.every(profile => profile.user_id === user?.email));
     } catch (error) {
       setHandleAvailable(false);
     }
@@ -102,7 +104,9 @@ export default function Step1Identity({ data, onComplete, user }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!handleAvailable) return;
+    if (!handleAvailable || savingProfile || checkingHandle) return;
+    setProfileSaveError(false);
+    setSavingProfile(true);
     
     // Prepare profile data with calculated mystical values
     const profileData = {
@@ -113,18 +117,19 @@ export default function Step1Identity({ data, onComplete, user }) {
       numerology_personality: calculatedPersonality
     };
     
-    // Update user profile
-    const profiles = await base44.entities.UserProfile.filter({ user_id: user.email });
-    if (profiles.length > 0) {
-      await base44.entities.UserProfile.update(profiles[0].id, profileData);
-    } else {
-      await base44.entities.UserProfile.create({
-        user_id: user.email,
-        ...profileData
-      });
+    try {
+      const [existingProfile] = await base44.entities.UserProfile.filter({ user_id: user.email }, '-updated_date', 1);
+      if (existingProfile) {
+        await base44.entities.UserProfile.update(existingProfile.id, profileData);
+      } else {
+        await base44.entities.UserProfile.create({ user_id: user.email, ...profileData });
+      }
+      await onComplete(profileData);
+    } catch {
+      setProfileSaveError(true);
+    } finally {
+      setSavingProfile(false);
     }
-    
-    onComplete(profileData);
   };
 
   return (
@@ -211,12 +216,13 @@ export default function Step1Identity({ data, onComplete, user }) {
         </div>
       </div>
 
+      {profileSaveError && <p role="alert" className="text-sm text-destructive">We couldn’t save your profile. Your entries are still here; select Continue to try again.</p>}
       <Button
         type="submit"
-        disabled={!formData.display_name || !formData.handle || !formData.birth_date || handleAvailable === false}
+        disabled={savingProfile || checkingHandle || !formData.display_name || !formData.handle || !formData.birth_date || handleAvailable === false}
         className="w-full bg-violet-600 hover:bg-violet-700"
       >
-        Continue
+        {savingProfile ? 'Saving profile…' : 'Continue'}
       </Button>
     </form>
   );

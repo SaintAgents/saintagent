@@ -11,6 +11,7 @@ import { ChevronRight, ChevronLeft, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import Step0Welcome from '@/components/onboarding/Step0Welcome';
+import { ensureOnboardingProfile } from '@/components/onboarding/ensureOnboardingProfile';
 import Step1Identity from '@/components/onboarding/Step1Identity';
 import StepMystical from '@/components/onboarding/StepMystical';
 import Step2Region from '@/components/onboarding/Step2Region';
@@ -77,6 +78,8 @@ export default function Onboarding() {
   const [stepData, setStepData] = useState({});
   const [hydrated, setHydrated] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [profileSetupError, setProfileSetupError] = useState(false);
+  const [profileSetupAttempt, setProfileSetupAttempt] = useState(0);
   const finishingOnboarding = useRef(false);
   const { user, isLoadingAuth, authError } = useAuth();
   const resumeRequested = new URLSearchParams(window.location.search).get('resume') === '1';
@@ -100,15 +103,24 @@ export default function Onboarding() {
   }, [hydrated, progress, progressRecords, shouldRedirect]);
 
   useEffect(() => {
-    if (!finishingOnboarding.current && shouldRedirect) {
+    if (!shouldRedirect || !user?.email || finishingOnboarding.current) return;
+    let active = true;
+    ensureOnboardingProfile(user).then(() => {
+      if (!active) return;
       try { localStorage.setItem('onboardingComplete', '1'); } catch {}
       window.location.href = nextPage;
-    }
-  }, [shouldRedirect, nextPage]);
+    }, () => {
+      if (active) setProfileSetupError(true);
+    });
+    return () => { active = false; };
+  }, [shouldRedirect, user, nextPage, profileSetupAttempt]);
 
   // Save progress mutation
   const saveProgressMutation = useMutation({
-    mutationFn: async ({ optOutDating, ...data }) => {
+    mutationFn: async ({ optOutDating, finishLater, ...data }) => {
+      if (data.status === 'complete' || finishLater) {
+        await ensureOnboardingProfile(user);
+      }
       if (optOutDating) {
         await base44.entities.DatingProfile.updateMany({ user_id: { $in: [user.email, user.id].filter(Boolean) }, opt_in: true }, { $set: { opt_in: false } });
         queryClient.invalidateQueries({ queryKey: ['myDatingProfile'] });
@@ -170,23 +182,6 @@ export default function Onboarding() {
               // Set up the member's profile and welcome notification.
               try {
             const subject = 'Welcome to Saint Agents – Your Mission Just Went Live';
-            const existingProfiles = await base44.entities.UserProfile.filter({ user_id: user.email });
-            if (!existingProfiles?.length) {
-              const baseHandle = (user.full_name?.split(' ')?.[0] || user.email.split('@')[0] || 'agent').toLowerCase().replace(/[^a-z0-9_]/g, '');
-              let handle = baseHandle || 'agent';
-              // Check for handle collision and keep adding random suffix until unique
-              let collision = await base44.entities.UserProfile.filter({ handle });
-              while (collision?.length) {
-                handle = `${baseHandle}${Math.floor(Math.random() * 10000)}`;
-                collision = await base44.entities.UserProfile.filter({ handle });
-              }
-              // Create profile WITHOUT sa_number - let assignSaNumber handle it
-              await base44.entities.UserProfile.create({
-                user_id: user.email,
-                display_name: user.full_name || handle,
-                handle
-              });
-            }
 
             // Use the proper incremental SA# assignment function
             try {
@@ -338,7 +333,14 @@ export default function Onboarding() {
       <Button className="mt-3" onClick={() => retryProgress()}>Retry</Button>
     </div>;
   }
-  if (!hydrated || shouldRedirect) return <p className="p-8 text-center" role="status">Loading onboarding…</p>;
+  if (shouldRedirect) return <div className="space-y-3 p-8 text-center">
+    <p role="status">{profileSetupError ? 'We couldn’t finish setting up your profile. Your onboarding progress is saved.' : 'Getting your profile ready…'}</p>
+    {profileSetupError && <Button onClick={() => {
+      setProfileSetupError(false);
+      setProfileSetupAttempt(attempt => attempt + 1);
+    }}>Try again</Button>}
+  </div>;
+  if (!hydrated) return <p className="p-8 text-center" role="status">Loading onboarding…</p>;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 flex items-center justify-center p-4">
@@ -418,6 +420,7 @@ export default function Onboarding() {
                     current_step: currentStep,
                     completed_steps: progress?.completed_steps || [],
                     step_data: stepData,
+                    finishLater: true,
                     status: 'skipped',
                     welcome_overview_pending: progress?.status !== 'skipped' || progress.welcome_overview_pending === true
                   });
@@ -425,27 +428,6 @@ export default function Onboarding() {
                   finishingOnboarding.current = false;
                   setLeaving(false);
                   return;
-                }
-
-                // Ensure basic profile exists
-                try {
-                  const existingProfiles = await base44.entities.UserProfile.filter({ user_id: user.email });
-                  if (!existingProfiles?.length) {
-                    const baseHandle = (user.full_name?.split(' ')?.[0] || user.email.split('@')[0] || 'agent').toLowerCase().replace(/[^a-z0-9_]/g, '');
-                    let handle = baseHandle || 'agent';
-                    let collision = await base44.entities.UserProfile.filter({ handle });
-                    while (collision?.length) {
-                      handle = `${baseHandle}${Math.floor(Math.random() * 10000)}`;
-                      collision = await base44.entities.UserProfile.filter({ handle });
-                    }
-                    await base44.entities.UserProfile.create({
-                      user_id: user.email,
-                      display_name: user.full_name || handle,
-                      handle
-                    });
-                  }
-                } catch (e) {
-                  console.error('Profile creation on skip-all failed:', e);
                 }
 
                 // Assign SA number
