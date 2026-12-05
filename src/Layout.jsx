@@ -193,6 +193,7 @@ function AuthenticatedLayout({ children, currentPageName }) {
     try { localStorage.setItem('expandedNavWidth', String(sidebarWidth)); } catch {}
   }, [sidebarWidth, sidebarResizing, tourPreview]);
   const [topbarCollapsed, setTopbarCollapsed] = useState(false);
+  const [topbarHidden, setTopbarHidden] = useState(false);
   const [canopyControl, setCanopyControl] = useState(null);
   const [mode, setMode] = useState('command');
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
@@ -1871,6 +1872,8 @@ function AuthenticatedLayout({ children, currentPageName }) {
           sidebarCollapsed={sidebarCollapsed}
           isCollapsed={topbarCollapsed}
           onToggleCollapse={() => setTopbarCollapsed(!topbarCollapsed)}
+          isHidden={topbarHidden}
+          onToggleHidden={() => setTopbarHidden(value => !value)}
           canopyControl={canopyControl}
           currentPageName={currentPageName}
         />
@@ -1903,7 +1906,7 @@ function AuthenticatedLayout({ children, currentPageName }) {
               "pr-0",
               (currentPageName === 'G3Dex' || currentPageName === 'GGGCrypto')
                 ? "pt-0"
-                : (topbarCollapsed ? "pt-8" : "pt-28"),
+                : (topbarHidden ? "pt-[env(safe-area-inset-top,0px)]" : topbarCollapsed ? "pt-8" : "pt-28"),
               "canopy-page",
           currentPageName === 'CommandDeck' && cmdViewMode === 'compact' ? "cmd-compact" : "",
           currentPageName === 'CommandDeck' && cmdViewMode === 'analytics' ? "cmd-analytics" : ""

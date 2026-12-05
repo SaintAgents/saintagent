@@ -2,7 +2,7 @@ import DeepDiveLauncher from '@/components/deepdive/DeepDiveLauncher';
 import CanopyHint from '@/components/canopy/CanopyHint';
 import LanguageSwitcher from '@/components/language/LanguageSwitcher';
 import { useLanguage } from '@/components/language/LanguageProvider';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -123,11 +123,25 @@ export default function TopBar({
   sidebarCollapsed,
   isCollapsed,
   onToggleCollapse,
+  isHidden,
+  onToggleHidden,
   canopyControl,
   currentPageName,
   theme: themeProp,
   onThemeToggle
 }) {
+  const hideButton = useRef(null);
+  const showButton = useRef(null);
+  const restoreFocus = useRef(false);
+  const toggleVisibility = event => {
+    restoreFocus.current = event.detail === 0;
+    onToggleHidden();
+  };
+  useLayoutEffect(() => {
+    if (!restoreFocus.current) return;
+    (isHidden ? showButton : hideButton).current?.focus();
+    restoreFocus.current = false;
+  }, [isHidden]);
   const [hideCompactIcons, setHideCompactIcons] = useState(false);
   const tickerOnly = isCollapsed && hideCompactIcons;
   const [searchQuery, setSearchQuery] = useState('');
@@ -349,13 +363,18 @@ export default function TopBar({
     }
   };
 
-  return (
+  return (<>
+    {isHidden && <Button ref={showButton} id="show-app-topbar" type="button" variant="outline" size="icon"
+      className="fixed right-[max(.5rem,env(safe-area-inset-right,0px))] top-[env(safe-area-inset-top,0px)] z-[10001] h-11 w-11"
+      aria-label="Show top bar" title="Show top bar" aria-controls="app-topbar" aria-expanded={false} onClick={toggleVisibility}>
+      <ChevronDown aria-hidden="true" />
+    </Button>}
     <header id="app-topbar" className={cn(
       "fixed top-0 right-0 bg-white/80 backdrop-blur-lg border-b border-slate-200/60 flex items-center gap-2 md:gap-3 px-2 md:px-4 transition-all duration-300 scrollbar-hide",
       "nav-width-aware left-0",
       sidebarCollapsed ? "md:left-[var(--collapsed-nav-width)]" : "md:left-64 lg:left-[var(--expanded-nav-width)]",
       isCollapsed ? "h-10" : "h-14"
-    )} style={{ zIndex: 9999, overflowX: 'auto', overflowY: 'visible' }}>
+    )} hidden={isHidden} style={{ display: isHidden ? 'none' : undefined, zIndex: 9999, overflowX: 'auto', overflowY: 'visible' }}>
       {isCollapsed && <Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-inherit"
         aria-label={tickerOnly ? 'Show top bar icons' : 'Hide top bar icons'}
         title={tickerOnly ? 'Show top bar icons' : 'Hide icons and show only the Inspiration ticker'}
@@ -1144,6 +1163,11 @@ export default function TopBar({
         )}
       </div>
       </div>
+      <Button ref={hideButton} type="button" variant="ghost" size="icon"
+        className={cn('shrink-0', tickerOnly && 'ml-auto')} aria-label="Hide top bar" title="Hide top bar"
+        aria-controls="app-topbar" aria-expanded={true} onClick={toggleVisibility}>
+        <ChevronUp aria-hidden="true" />
+      </Button>
       {/* Privacy Modal */}
       <Dialog open={privacyOpen} onOpenChange={setPrivacyOpen}>
         <DialogContent className="max-w-2xl max-h-[85vh]">
@@ -1248,5 +1272,5 @@ export default function TopBar({
         initialQuery={searchQuery}
       />
     </header>
-  );
+  </>);
 }

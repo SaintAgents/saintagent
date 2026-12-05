@@ -28,7 +28,8 @@ export default function useCanopyDeployment(userId, pathname, settings, sidebarC
     if (mode !== 'full') return;
     const topbar = document.getElementById('app-topbar');
     const measure = () => {
-      const top = topbar?.getBoundingClientRect().bottom ?? 56;
+      const visibleControl = topbar?.hidden ? document.getElementById('show-app-topbar') : topbar;
+      const top = visibleControl?.getBoundingClientRect().bottom ?? 56;
       const bottomInset = parseFloat(window.getComputedStyle(root.current).scrollPaddingBottom) || 0;
       setMaxHeight(Math.max(1, Math.floor(window.innerHeight - top - bottomInset)));
     };
