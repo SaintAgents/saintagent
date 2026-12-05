@@ -1,0 +1,41 @@
+{
+  "name": "New Member Ticker",
+  "description": "Announces a new member once their public profile is available to open.",
+  "trigger": {
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "UserProfile",
+      "events": [
+        "create"
+      ]
+    },
+    "condition": "${ (.trigger.data.profile_visibility // \"public\") == \"public\" }"
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "new_member_ticker",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "announce_new_member": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "announceMemberSignIn",
+            "args": {
+              "event_type": "profile_created",
+              "profile_id": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Announce new member",
+            "description": "Link to the public profile"
+          }
+        }
+      }
+    ]
+  }
+}
