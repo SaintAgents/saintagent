@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
-import { Heart, Sparkles, Shield, Target, MessageCircle, Zap, ToggleRight } from "lucide-react";
+import { Heart, Shield, Target, MessageCircle, Zap, ToggleRight } from "lucide-react";
 
 export default function StepDatingIntro({ onComplete }) {
   return (
@@ -14,6 +14,15 @@ export default function StepDatingIntro({ onComplete }) {
           If you're single and seeking a divine reflection — a twin flame, soul mate, or meaningful partner — 
           our Synergy Engine can help you find them.
         </p>
+      </div>
+
+      <div className="rounded-xl border bg-muted p-4">
+        <p className="text-sm font-semibold text-foreground">Dating setup is optional</p>
+        <p className="mt-1 text-sm text-muted-foreground">Both choices skip this entire section. Opting out turns off dating participation; doing it later leaves your settings unchanged. You can set up dating anytime under Matches → Dating.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => onComplete({ dating_opt_out: true })}>Opt out of dating</Button>
+          <Button type="button" variant="outline" onClick={() => onComplete({ dating_do_later: true })}>Do this later</Button>
+        </div>
       </div>
 
       <div className="grid gap-4">
@@ -98,15 +107,11 @@ export default function StepDatingIntro({ onComplete }) {
       </div>
 
       <div className="text-center pt-4">
-        <p className="text-sm text-slate-500 mb-4">
-          <Sparkles className="w-4 h-4 inline mr-1" />
-          This section is completely optional - skip if you prefer
-        </p>
-        <Button 
+        <Button type="button"
           className="w-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700"
           onClick={() => onComplete({})}
         >
-          Let's Get Started
+          Continue with dating setup
         </Button>
       </div>
     </div>

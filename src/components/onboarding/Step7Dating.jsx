@@ -27,7 +27,7 @@ const qualityOptions = [
   'Independent', 'Communicative', 'Supportive', 'Open-Minded', 'Humorous'
 ];
 
-export default function Step7Dating({ data = {}, onChange, onUpdate, onComplete }) {
+export default function Step7Dating({ data = {}, onChange, onUpdate, onComplete, inOnboarding = false }) {
   const [customQualitySeeking, setCustomQualitySeeking] = useState('');
   const [customQualityProviding, setCustomQualityProviding] = useState('');
   const [datingOptOut, setDatingOptOut] = useState(data?.dating_opt_out || false);
@@ -100,13 +100,13 @@ export default function Step7Dating({ data = {}, onChange, onUpdate, onComplete 
   const handleOptOut = () => {
     setDatingOptOut(true);
     setData({ ...data, dating_opt_out: true });
-    if (onComplete) onComplete({ ...data, dating_opt_out: true });
+    if (onComplete) onComplete({ ...data, dating_opt_out: true, dating_do_later: false });
   };
 
   const handleDoLater = () => {
     setDoLater(true);
     setData({ ...data, dating_do_later: true });
-    if (onComplete) onComplete({ ...data, dating_do_later: true });
+    if (onComplete) onComplete({ ...data, dating_do_later: true, dating_opt_out: false });
   };
 
   return (
@@ -144,7 +144,7 @@ export default function Step7Dating({ data = {}, onChange, onUpdate, onComplete 
           </Button>
         </div>
         <p className="text-xs text-slate-500">
-          Opting out removes the dating heart icon from your navigation bar. You can re-enable dating features anytime in Settings.
+          {inOnboarding ? 'Either choice skips the remaining dating steps. Manage participation anytime under Matches → Dating.' : 'Manage dating participation under Matches → Dating.'}
         </p>
       </div>
 
@@ -335,7 +335,7 @@ export default function Step7Dating({ data = {}, onChange, onUpdate, onComplete 
       </div>
 
       {/* Continue */}
-      <Button className="w-full bg-violet-600 hover:bg-violet-700 mt-4" onClick={() => onComplete && onComplete(data)}>
+      <Button className="w-full bg-violet-600 hover:bg-violet-700 mt-4" onClick={() => onComplete?.(inOnboarding ? { ...data, dating_opt_out: false, dating_do_later: false } : data)}>
         Continue
       </Button>
     </div>

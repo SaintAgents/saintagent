@@ -67,6 +67,9 @@ const STEPS = [
   { id: 17, title: "Actions", component: Step6Actions, skippable: false }
 ];
 
+const DATING_INTRO_STEP = STEPS.findIndex(step => step.component === StepDatingIntro);
+const AFTER_DATING_STEP = STEPS.findIndex(step => step.component === Step6Actions);
+
 export default function Onboarding() {
   const returnTo = safeReturnTo();
   const nextPage = isSharedCirclePost(returnTo) ? returnTo : createPageUrl('CommandDeck');
@@ -106,7 +109,12 @@ export default function Onboarding() {
 
   // Save progress mutation
   const saveProgressMutation = useMutation({
-    mutationFn: async (data) => {
+    mutationFn: async ({ optOutDating, ...data }) => {
+      if (optOutDating) {
+        await base44.entities.DatingProfile.updateMany({ user_id: { $in: [user.email, user.id].filter(Boolean) }, opt_in: true }, { $set: { opt_in: false } });
+        queryClient.invalidateQueries({ queryKey: ['myDatingProfile'] });
+        queryClient.invalidateQueries({ queryKey: ['myDatingProfilePopup'] });
+      }
       if (progress) {
         return base44.entities.OnboardingProgress.update(progress.id, data);
       } else {
@@ -124,8 +132,13 @@ export default function Onboarding() {
 
   const handleStepComplete = async (data) => {
     if (saveProgressMutation.isPending || leaving) return;
+    const inDating = currentStep >= DATING_INTRO_STEP && currentStep < AFTER_DATING_STEP;
+    const optOutDating = inDating && data.dating_opt_out === true;
+    const bypassDating = optOutDating || (inDating && data.dating_do_later === true);
+    const nextStep = bypassDating ? AFTER_DATING_STEP : currentStep + 1;
     const newStepData = { ...stepData, [currentStep]: data };
-    setStepData(newStepData);
+    if (bypassDating) newStepData.dating_exit_step = currentStep;
+    else if (inDating) delete newStepData.dating_exit_step;
 
     const completedSteps = [...new Set([...(progress?.completed_steps || []), currentStep])];
     
@@ -133,7 +146,8 @@ export default function Onboarding() {
     if (isLastStep) setLeaving(true);
     try {
       await saveProgressMutation.mutateAsync({
-        current_step: currentStep + 1,
+        current_step: nextStep,
+        optOutDating,
         completed_steps: completedSteps,
         step_data: newStepData,
         status: isLastStep ? 'complete' : (progress?.status === 'skipped' ? 'skipped' : 'in_progress'),
@@ -144,6 +158,7 @@ export default function Onboarding() {
       return;
     }
 
+    setStepData(newStepData);
     if (currentStep === STEPS.length - 1) {
               // Onboarding complete: process affiliate referral first
               try {
@@ -284,12 +299,14 @@ export default function Onboarding() {
           try { localStorage.setItem('onboardingComplete', '1'); } catch {}
           window.location.href = nextPage;
         } else {
-          setCurrentStep(currentStep + 1);
+          setCurrentStep(nextStep);
         }
   };
 
   const handleBack = () => {
-    if (currentStep > 0) {
+    if (currentStep === AFTER_DATING_STEP && Number.isInteger(stepData.dating_exit_step)) {
+      setCurrentStep(stepData.dating_exit_step);
+    } else if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
     }
   };
@@ -358,6 +375,7 @@ export default function Onboarding() {
             <CurrentStepComponent
               data={STEPS[currentStep]?.title === 'Skill Matches' ? (stepData[currentStep - 1] || {}) : (stepData[currentStep] || {})}
               onComplete={handleStepComplete}
+              inOnboarding
               onNext={() => handleStepComplete(stepData[currentStep] || {})}
               onUpdate={async (data) => {
                 const newStepData = { ...stepData, [currentStep]: data };
@@ -387,13 +405,13 @@ export default function Onboarding() {
           </Button>
 
           <div className="flex items-center gap-2">
-            <Button
+            {currentStep !== DATING_INTRO_STEP && <Button
               variant="ghost"
               onClick={handleSkip}
               className="text-slate-500"
             >
               Skip
-            </Button>
+            </Button>}
             <Button
               variant="ghost"
               onClick={async () => {
