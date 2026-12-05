@@ -28,6 +28,7 @@ import CircleManageModal from '@/components/circles/CircleManageModal';
 import VideoCallRoom from '@/components/video/VideoCallRoom';
 import { useSearchParams } from 'react-router-dom';
 import CircleShareLink from '@/components/groups/CircleShareLink';
+import DemoGroupNotice from '@/components/groups/DemoGroupNotice';
 
 const SHAREABLE_TABS = ['forum', 'members', 'events', 'meetings'];
 
@@ -56,13 +57,7 @@ export default function GroupDetailPage({ circle, user, onBack }) {
   const isMember = isOwner || circle?.member_ids?.includes(user?.email);
 
   const joinMutation = useMutation({
-    mutationFn: async () => {
-      const newMembers = [...(circle.member_ids || []), user.email];
-      return base44.entities.Circle.update(circle.id, {
-        member_ids: newMembers,
-        member_count: newMembers.length
-      });
-    },
+    mutationFn: () => base44.functions.invoke('circleMembership', { id: circle.id, action: 'join' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['circles'] })
   });
 
@@ -132,10 +127,10 @@ export default function GroupDetailPage({ circle, user, onBack }) {
                   Chat
                 </Button>
               )}
-              {!isMember && (
+              {!isMember && circle.visibility === 'public' && (
                 <Button 
                   onClick={() => joinMutation.mutate()}
-                  disabled={joinMutation.isPending}
+                  disabled={!user?.email || joinMutation.isPending}
                   className="bg-violet-600 hover:bg-violet-700 text-white"
                 >
                   Join Group
@@ -170,6 +165,7 @@ export default function GroupDetailPage({ circle, user, onBack }) {
 
       {/* Content */}
       <div className="max-w-6xl mx-auto p-6">
+        <DemoGroupNotice circle={circle} user={user} />
         {isMember ? (
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <div className="mb-6 flex flex-wrap items-center gap-2">
@@ -228,16 +224,10 @@ export default function GroupDetailPage({ circle, user, onBack }) {
         ) : (
           <div className="bg-white rounded-xl border p-8 text-center">
             <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-slate-900 mb-2">{linkedPost ? 'Join the Circle to listen' : 'Join to Access'}</h3>
-            <p className="text-slate-500 mb-6">{linkedPost ? 'Join this Circle to open the shared post and play any attached audio.' : 'Join this group to access forums, member directory, and events.'}</p>
-            {linkedPost && joinMutation.isError && <p role="alert" className="mb-3 text-sm text-destructive">Couldn’t join the Circle. Please try again.</p>}
-            <Button 
-              onClick={() => joinMutation.mutate()}
-              disabled={joinMutation.isPending}
-              className="bg-violet-600 hover:bg-violet-700"
-            >
-              Join Group
-            </Button>
+            <h3 className="text-xl font-semibold text-slate-900 mb-2">{circle.visibility !== 'public' ? 'Invitation required' : linkedPost ? 'Join the Circle to listen' : 'Join to Access'}</h3>
+            <p className="text-slate-500 mb-6">{circle.visibility !== 'public' ? 'Ask the group owner for an invitation.' : linkedPost ? 'Join this Circle to open the shared post and play any attached audio.' : 'Join this group to access forums, member directory, and events.'}</p>
+            {joinMutation.isError && <p role="alert" className="mb-3 text-sm text-destructive">{joinMutation.error.response?.data?.error || 'Could not join this group. Please try again.'}</p>}
+            {circle.visibility === 'public' && <Button onClick={() => joinMutation.mutate()} disabled={!user?.email || joinMutation.isPending} className="bg-violet-600 hover:bg-violet-700">Join Group</Button>}
           </div>
         )}
       </div>

@@ -14,6 +14,7 @@ import CreateCircleModal from "@/components/community/CreateCircleModal";
 import CircleCover from '@/components/circles/CircleCover';
 import CircleChatPanel from "@/components/community/CircleChatPanel";
 import GroupDetailPage from "@/components/groups/GroupDetailPage";
+import DemoGroupNotice from '@/components/groups/DemoGroupNotice';
 import GroupShortcutDetail from '@/components/groups/GroupShortcutDetail';
 import BackButton from '@/components/hud/BackButton';
 import ForwardButton from '@/components/hud/ForwardButton';
@@ -59,24 +60,12 @@ export default function Circles() {
   const managedCircle = circles.find((circle) => circle.id === manageCircle);
 
   const joinMutation = useMutation({
-    mutationFn: async (circle) => {
-      const newMembers = [...(circle.member_ids || []), user.email];
-      return base44.entities.Circle.update(circle.id, {
-        member_ids: newMembers,
-        member_count: newMembers.length
-      });
-    },
+    mutationFn: (circle) => base44.functions.invoke('circleMembership', { id: circle.id, action: 'join' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['circles'] })
   });
 
   const leaveMutation = useMutation({
-    mutationFn: async (circle) => {
-      const newMembers = (circle.member_ids || []).filter((id) => id !== user.email);
-      return base44.entities.Circle.update(circle.id, {
-        member_ids: newMembers,
-        member_count: newMembers.length
-      });
-    },
+    mutationFn: (circle) => base44.functions.invoke('circleMembership', { id: circle.id, action: 'leave' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['circles'] })
   });
 
@@ -331,6 +320,8 @@ export default function Circles() {
                     }
                   </div>
 
+                  <DemoGroupNotice circle={circle} user={user} />
+                  {joinMutation.isError && joinMutation.variables?.id === circle.id && <p role="alert" className="mb-2 text-xs text-destructive">{joinMutation.error.response?.data?.error || 'Could not join this group. Please try again.'}</p>}
                   {/* Actions */}
                   <div className="flex flex-wrap gap-2">
                     {isOwner && <Button variant="outline" onClick={() => setManageCircle(circle.id)} className="flex-1 rounded-xl">Manage</Button>}
@@ -353,9 +344,9 @@ export default function Circles() {
                       }
                       </> :
 
-                    <Button
+                    circle.visibility !== 'public' ? <p className="text-xs text-muted-foreground">Ask the group owner for an invitation.</p> : <Button
                       onClick={() => joinMutation.mutate(circle)}
-                      disabled={joinMutation.isPending}
+                      disabled={!user?.email || joinMutation.isPending}
                       className="w-full rounded-xl bg-violet-600 hover:bg-violet-700">
 
                         Join Group
