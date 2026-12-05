@@ -40,7 +40,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
 import ProfileDataSlate from '@/components/profiles/ProfileDataSlate';
-import OfflineMembers from '@/components/profiles/OfflineMembers';
+import { OfflineMemberResults, useOfflineMembers } from '@/components/profiles/OfflineMembers';
 import NetworkMapView from '@/components/profiles/NetworkMapView';
 import MiniDatingCard from '@/components/profiles/MiniDatingCard';
 import BackButton from '@/components/hud/BackButton';
@@ -49,10 +49,10 @@ import ForwardButton from '@/components/hud/ForwardButton';
 const RANK_ORDER = ['guardian', 'ascended', 'oracle', 'sage', 'master', 'practitioner', 'adept', 'initiate', 'seeker'];
 const QUICK_RANKS = ['seeker', 'adept', 'master', 'sage', 'guardian'];
 
-export default function Profiles() {
-  // Check URL for online filter
+export default function Profiles({ embedded = false }) {
+  // Standalone People links can explicitly request an online-only view.
   const urlParams = new URLSearchParams(window.location.search);
-  const initialOnlineFilter = urlParams.get('filter') === 'online';
+  const initialOnlineFilter = !embedded && urlParams.get('filter') === 'online';
   
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('rank');
@@ -73,15 +73,7 @@ export default function Profiles() {
 
   const { data: profiles = [], isLoading } = useQuery({
     queryKey: ['allProfiles'],
-    queryFn: async () => {
-      const result = await base44.entities.UserProfile.list('-rank_points', 200);
-      // If we got an empty array due to a transient error, throw to trigger retry
-      // (there should always be at least 1 profile in a live app)
-      if (!result || result.length === 0) {
-        throw new Error('Empty profiles response — likely rate limited');
-      }
-      return result;
-    },
+    queryFn: () => base44.entities.UserProfile.list('-rank_points', 200),
     staleTime: 2 * 60 * 1000,
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 5000),
@@ -175,7 +167,7 @@ export default function Profiles() {
   };
 
   // Build online user IDs set from LiveStatus entity
-  // ONLY use heartbeat recency — status field is unreliable (never set to offline)
+  // Match the offline directory: recent heartbeat, unless explicitly offline.
   // Demo users are NEVER online
   // ALWAYS include current user as online (they are viewing this page right now)
   const onlineUserIds = useMemo(() => {
@@ -188,7 +180,7 @@ export default function Profiles() {
     liveStatuses.forEach(ls => {
       if (!ls.user_id) return;
       if (ls.user_id.includes('demo') || ls.user_id.includes('saintagents.app')) return;
-      if (!ls.last_heartbeat) return;
+      if (ls.status === 'offline' || !ls.last_heartbeat) return;
       const heartbeat = new Date(ls.last_heartbeat).getTime();
       if (heartbeat > cutoff) {
         set.add(ls.user_id);
@@ -321,6 +313,13 @@ export default function Profiles() {
   const onlineProfiles = filteredProfiles.filter(isUserOnline);
   const offlineFilters = { search: searchQuery, sort: sortBy, rp_rank_code: rankFilter, region: regionFilter, minRP: rpRange[0], maxRP: rpRange[1], skills: skillFilter, astrological_sign: astroFilter, human_design_type: humanDesignFilter, enneagram_type: enneagramFilter, mbti_type: mbtiFilter, spiritual_practices: practiceFilter, location: locationFilter };
 
+  const showOfflineMembers = viewMode === 'grid' && !showOnlineOnly;
+  const offlineQuery = useOfflineMembers(offlineFilters, showOfflineMembers);
+  const offlineTotal = offlineQuery.data?.pages[0]?.total;
+  const profileCount = showOfflineMembers
+    ? (offlineTotal == null ? undefined : onlineProfiles.length + offlineTotal)
+    : (isLoading ? undefined : filteredProfiles.length);
+
   const activeFilterCount = [
     rankFilter !== 'all' ? 1 : 0,
     regionFilter !== 'all' ? 1 : 0,
@@ -400,9 +399,9 @@ export default function Profiles() {
           <p className="text-white/90 text-lg max-w-2xl drop-shadow">
             Discover members by rank, expertise, and influence
           </p>
-          <Badge variant="outline" className="mt-3 text-sm px-3 py-1 bg-white/20 border-white/40 text-white backdrop-blur-sm">
-            {filteredProfiles.length} members
-          </Badge>
+          {profileCount !== undefined && <Badge variant="outline" className="mt-3 text-sm px-3 py-1 bg-white/20 border-white/40 text-white backdrop-blur-sm">
+            {profileCount} members
+          </Badge>}
         </div>
       </div>
 
@@ -516,10 +515,11 @@ export default function Profiles() {
                 "rounded-xl gap-2",
                 showOnlineOnly && "bg-emerald-600 hover:bg-emerald-700 text-white"
               )}
+              aria-pressed={showOnlineOnly}
               onClick={() => setShowOnlineOnly(!showOnlineOnly)}
             >
               <span className={cn("w-2 h-2 rounded-full", showOnlineOnly ? "bg-white animate-pulse" : "bg-emerald-500")} />
-              Online
+              Online only
             </Button>
 
             {/* Filter Toggle */}
@@ -772,15 +772,15 @@ export default function Profiles() {
         </div>
 
         {/* Results count */}
-        {(searchQuery || activeFilterCount > 0) && (
+        {profileCount !== undefined && (searchQuery || activeFilterCount > 0) && (
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-            Showing {filteredProfiles.length} profile{filteredProfiles.length !== 1 ? 's' : ''}
-            {searchQuery && ` matching "${searchQuery}"`}
+            {profileCount} matching profile{profileCount !== 1 ? 's' : ''}
+            {searchQuery && ` for "${searchQuery}"`}
           </p>
         )}
 
         {/* Content based on view mode */}
-        {isLoading ? (
+        {isLoading && !showOfflineMembers ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div key={i} className="h-48 bg-white dark:bg-[#0a0a0a] rounded-xl animate-pulse border border-slate-200 dark:border-slate-700" />
@@ -840,10 +840,10 @@ export default function Profiles() {
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Online Now</h2>
                 <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
-                  {onlineProfiles.length}
+                  {isLoading ? '…' : onlineProfiles.length}
                 </Badge>
               </div>
-              {onlineProfiles.length > 0 ? (
+              {isLoading ? <p role="status">Loading online members…</p> : onlineProfiles.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {onlineProfiles.map((profile) => (
                     <ProfileDataSlate 
@@ -862,7 +862,7 @@ export default function Profiles() {
               )}
             </div>
 
-            {!showOnlineOnly && <OfflineMembers filters={offlineFilters} />}
+            {showOfflineMembers && <OfflineMemberResults query={offlineQuery} />}
           </div>
         )}
       </div>

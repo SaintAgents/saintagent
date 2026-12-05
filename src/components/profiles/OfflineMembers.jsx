@@ -6,8 +6,9 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-export default function OfflineMembers({ filters }) {
-  const query = useInfiniteQuery({
+export function useOfflineMembers(filters, enabled = true) {
+  return useInfiniteQuery({
+    enabled,
     queryKey: ['offline-directory', filters],
     queryFn: async ({ pageParam }) => (await base44.functions.invoke('listOfflineMembers', { ...filters, cursor: pageParam })).data,
     initialPageParam: null,
@@ -15,6 +16,14 @@ export default function OfflineMembers({ filters }) {
     staleTime: 60_000,
     retry: false,
   });
+}
+
+export default function OfflineMembers({ filters }) {
+  const query = useOfflineMembers(filters);
+  return <OfflineMemberResults query={query} />;
+}
+
+export function OfflineMemberResults({ query }) {
   const members = query.data?.pages.flatMap(page => page.items) ?? [];
   const total = query.data?.pages[0]?.total;
   return <section aria-labelledby="offline-members-heading">
