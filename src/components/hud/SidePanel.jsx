@@ -22,6 +22,7 @@ import {
   Coins,
   TrendingUp,
   Users,
+  UserRound,
   HelpCircle,
   Clock,
   ArrowRight,
@@ -501,15 +502,15 @@ export default function SidePanel({
   // Build online user details (avatar + name) by matching to profiles
   const onlineUserDetails = React.useMemo(() => {
     return onlineLiveStatuses.map(ls => {
-      const prof = allUserProfiles.find(p => p.user_id === ls.user_id);
+      const prof = profile?.user_id === ls.user_id ? profile : allUserProfiles.find(p => p.user_id === ls.user_id);
       return {
         user_id: ls.user_id,
         display_name: prof?.display_name || ls.user_id?.split('@')[0] || 'User',
-        avatar_url: prof?.avatar_url,
+        avatar_url: prof ? prof.avatar_url : (!ls.visible_to || ls.visible_to === 'everyone' ? ls.avatar_url : undefined),
         status: ls.status,
       };
     });
-  }, [onlineLiveStatuses, allUserProfiles]);
+  }, [onlineLiveStatuses, allUserProfiles, profile]);
 
   // Region breakdown - use allUsers for total count, profiles for region data
   const regionCounts = React.useMemo(() => {
@@ -767,9 +768,9 @@ export default function SidePanel({
                       {onlineUserDetails.slice(0, 8).map((u) => (
                         <div key={u.user_id} className="relative" title={u.display_name}>
                           <Avatar className="w-7 h-7 ring-2 ring-emerald-400 ring-offset-1">
-                            <AvatarImage src={u.avatar_url} />
+                            <AvatarImage src={u.avatar_url} alt={u.display_name} />
                             <AvatarFallback className="bg-emerald-100 text-emerald-700 text-[10px]">
-                              {u.display_name?.charAt(0)}
+                              <UserRound className="size-3.5" aria-label={u.display_name} role="img" />
                             </AvatarFallback>
                           </Avatar>
                         </div>
@@ -1246,9 +1247,9 @@ export default function SidePanel({
                         title={u.display_name}
                       >
                         <Avatar className="w-7 h-7 ring-2 ring-emerald-400 ring-offset-1">
-                          <AvatarImage src={u.avatar_url} />
+                          <AvatarImage src={u.avatar_url} alt={u.display_name} />
                           <AvatarFallback className="bg-emerald-100 text-emerald-700 text-[10px] font-medium">
-                            {u.display_name?.charAt(0)}
+                            <UserRound className="size-3.5" aria-label={u.display_name} role="img" />
                           </AvatarFallback>
                         </Avatar>
                         <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white" />

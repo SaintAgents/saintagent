@@ -380,7 +380,7 @@ function AuthenticatedLayout({ children, currentPageName }) {
   // }, [profile?.id]);
 
   // Initialize live status tracking
-  useLiveStatus(!tourPreview);
+  useLiveStatus(!tourPreview, profile);
 
   // Fetch notifications with real-time subscription (rely on subscription for updates)
   const { data: notifications = [] } = useQuery({

@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { presenceAvatar } from '@/components/community/presenceAvatar';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from "@/lib/utils";
@@ -146,8 +147,10 @@ export default function LiveStatusIndicator({ userId, showDropdown = false, size
 }
 
 // Hook to initialize and maintain live status
-export function useLiveStatus(enabled = true) {
+export function useLiveStatus(enabled = true, profile) {
   const queryClient = useQueryClient();
+  const profileRef = useRef(profile);
+  useEffect(() => { profileRef.current = profile; }, [profile]);
 
   const { data: currentUser } = useQuery({
     queryKey: ['currentUser'],
@@ -159,6 +162,12 @@ export function useLiveStatus(enabled = true) {
     if (!enabled || !currentUser?.email) return;
     let isMounted = true;
     let retryTimeout = null;
+    const avatarFields = (record) => {
+      const current = profileRef.current;
+      if (current?.user_id !== currentUser.email) return {};
+      const avatar = presenceAvatar(current, record?.visible_to);
+      return (record?.avatar_url || '') === avatar ? {} : { avatar_url: avatar };
+    };
 
     const initStatus = async (attempt = 0) => {
       if (!isMounted) return;
@@ -171,12 +180,14 @@ export function useLiveStatus(enabled = true) {
           await base44.entities.LiveStatus.create({
             user_id: currentUser.email,
             status: 'online',
-            last_heartbeat: now
+            last_heartbeat: now,
+            ...avatarFields()
           }).catch(() => {});
         } else {
           await base44.entities.LiveStatus.update(existing[0].id, {
             status: 'online',
-            last_heartbeat: now
+            last_heartbeat: now,
+            ...avatarFields(existing[0])
           }).catch(() => {});
         }
         if (isMounted) {
@@ -203,7 +214,8 @@ export function useLiveStatus(enabled = true) {
           const existing = await base44.entities.LiveStatus.filter({ user_id: currentUser.email }, '-updated_date', 1);
           if (existing?.[0] && isMounted) {
             await base44.entities.LiveStatus.update(existing[0].id, {
-              last_heartbeat: new Date().toISOString()
+              last_heartbeat: new Date().toISOString(),
+              ...avatarFields(existing[0])
             }).catch(() => {});
           }
         } catch {}

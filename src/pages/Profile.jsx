@@ -14,6 +14,7 @@ import SpiritualProfileEditor from '@/components/profile/SpiritualProfileEditor'
 import MysticalProfileEditor from '@/components/profile/MysticalProfileEditor';
 import AvatarUploader from '@/components/profile/AvatarUploader';
 import DigitalCardArtworkTab from '@/components/profile/DigitalCardArtworkTab';
+import { presenceAvatar } from '@/components/community/presenceAvatar';
 import ProfileArtworkGenerator from '@/components/profile/ProfileArtworkGenerator';
 import OnboardingDataEditor from '@/components/profile/OnboardingDataEditor';
 import ConnectionPreferencesEditor from '@/components/profile/ConnectionPreferencesEditor';
@@ -405,13 +406,14 @@ export default function Profile() {
   };
 
   const handleAvatarUpdate = async (avatarUrl) => {
-    await updateMutation.mutateAsync({ avatar_url: avatarUrl || '' });
-    const queries = ['profiles', 'currentUserProfile', 'dock-online-members', 'allLiveStatuses', 'public-contact'];
+    const saved = await updateMutation.mutateAsync({ avatar_url: avatarUrl || '' });
+    const queries = ['profiles', 'currentUserProfile', 'dock-online-members', 'allLiveStatuses', 'liveStatusesPanel', 'allUserProfilesPanel', 'public-contact'];
     try {
       const presence = base44.entities.LiveStatus;
       const [record] = await presence.filter({ user_id: currentUser.email }, '-updated_date', 1);
-      if (record) await presence.update(record.id, { avatar_url: avatarUrl || '' });
-      else await presence.create({ user_id: currentUser.email, avatar_url: avatarUrl || '', status: 'offline' });
+      const avatar = presenceAvatar({ ...rawProfile, ...saved, avatar_url: avatarUrl || '' }, record?.visible_to);
+      if (record) await presence.update(record.id, { avatar_url: avatar });
+      else if (avatar) await presence.create({ user_id: currentUser.email, avatar_url: avatar, status: 'offline' });
     } catch (error) {
       console.warn('Could not sync the saved profile photo to presence', error);
     } finally {
