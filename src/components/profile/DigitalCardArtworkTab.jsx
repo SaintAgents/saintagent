@@ -11,7 +11,7 @@ import CardArtworkUpload from '@/components/profile/CardArtworkUpload';
 
 export default function DigitalCardArtworkTab({ profile, userId, onAvatarUpdate }) {
   const client = useQueryClient();
-  const { record, queryKey: key, url, scanUrl, scanError } = useCardArtwork(userId, profile.id);
+  const { record, queryKey: key, url, scanUrl, scanError, isPending, isError, refetch } = useCardArtwork(userId, profile.id);
   const saved = record.data;
   const hasScan = !!(saved?.card_scan_url || saved?.card_scan_uri);
   const [expanded, setExpanded] = useState(false);
@@ -45,5 +45,5 @@ export default function DigitalCardArtworkTab({ profile, userId, onAvatarUpdate 
     {url && !hasScan && <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={() => setExpanded(true)}>Expand Artwork</Button><Button type="button" variant="outline" disabled={!!busy} onClick={() => act('download')}>{busy === 'download' ? 'Downloading…' : 'Download Artwork'}</Button>{!saved?.digital_art_uri && <Button type="button" disabled={!!busy} onClick={() => act('avatar')}>{busy === 'avatar' ? 'Updating…' : 'Make Avatar Image'}</Button>}</div>}
     {message && <p role="status" className="text-sm">{message}</p>}
     {url && <Dialog open={expanded} onOpenChange={setExpanded}><DialogContent><DialogTitle>Contact Card Artwork</DialogTitle><img src={url} alt="Expanded contact card emblem" className="max-h-[70dvh] w-full object-contain" /></DialogContent></Dialog>}
-  </div>{record.isPending ? <p role="status">Loading saved card…</p> : record.isError ? <div><p role="alert">Could not load saved card.</p><Button type="button" onClick={() => record.refetch()}>Try Again</Button></div> : <div className="space-y-3"><CardArtworkUpload scan hasScan={hasScan} onSave={save} />{!hasScan && <><CardArtworkUpload onSave={save} /><ProfileArtworkGenerator kind="card" savedArtwork={url} onSave={save} /></>}</div>}</div>;
+  </div>{record.isPending ? <p role="status">Loading saved card…</p> : record.isError ? <div><p role="alert">Could not load saved card.</p><Button type="button" onClick={() => record.refetch()}>Try Again</Button></div> : <div className="space-y-3"><CardArtworkUpload scan hasScan={hasScan} onSave={save} />{!hasScan && (isPending ? <p role="status">Loading saved artwork…</p> : isError ? <div><p role="alert">Could not load saved artwork.</p><Button type="button" onClick={() => refetch()}>Try Again</Button></div> : <><CardArtworkUpload onSave={save} /><ProfileArtworkGenerator kind="card" savedArtwork={url} onSave={save} /></>)}</div>}</div>;
 }

@@ -109,8 +109,10 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
         </DialogClose>}
 
         <div className="flex flex-col items-center gap-4 pt-2">
+          {scan && <img src={scan} alt={`Scanned business card for ${name}`} data-no-filter="true" className="max-h-[60dvh] w-full max-w-[420px] object-contain" />}
           <div
             ref={cardRef}
+            hidden={!!scan}
             className="relative overflow-hidden shadow-2xl"
             style={{ width: inline ? 'min(100%, 420px)' : '420px', height: '240px' }}
           >
