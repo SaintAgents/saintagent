@@ -10,6 +10,7 @@ export default function AssistantSettings({ settings, onChange, voices }) {
       <label className="grid gap-1">Accent<select className="rounded border bg-background p-2" value={settings.accent} onChange={e => onChange({ accent: e.target.value })}><option value="primary">Violet</option><option value="secondary">Periwinkle</option><option value="accent">Lavender</option></select></label>
     </div>
     <label className="grid gap-1">Read-aloud voice<select className="rounded border bg-background p-2" value={settings.voice} onChange={e => onChange({ voice: e.target.value })}><option value="">Device default</option>{voices.map(voice => <option key={voice.voiceURI} value={voice.name}>{voice.name}</option>)}</select></label>
+    <label className="flex items-center gap-2"><input type="checkbox" checked={!!settings.disabled} onChange={e => onChange({ disabled: e.target.checked })} /> Disable the assistant launcher on this device</label>
     <label className="flex items-center gap-2"><input type="checkbox" checked={settings.autoOpen} onChange={e => onChange({ autoOpen: e.target.checked })} /> Open automatically when I return</label>
     <label className="flex items-center gap-2"><input type="checkbox" checked={settings.briefing} onChange={e => onChange({ briefing: e.target.checked })} /> Show a daily briefing prompt</label>
   </div>;

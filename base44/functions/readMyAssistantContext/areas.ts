@@ -2,6 +2,7 @@ export function readableAreas(user) {
   const own = { created_by_id: user.id };
   const identity = { $in: [user.id, user.email] };
   return {
+    instruction: ['PersonalAssistantItem', { ...own, kind: 'instruction', status: 'active' }, 'text', null],
     memory: ['PersonalAssistantItem', { ...own, kind: 'memory', status: 'active' }, 'text', null],
     objective: ['PersonalAssistantItem', { ...own, kind: 'objective', status: 'active' }, 'text', null],
     profile: ['UserProfile', { user_id: user.email }, 'display_name handle bio location mystical_identifier birth_card birth_card_2 sun_card planetary_ruling_card astrological_sign human_design_type mbti_type interests interest_tags', '/Profile', 'display_name'],

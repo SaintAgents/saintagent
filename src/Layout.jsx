@@ -13,7 +13,6 @@ import CommandCanopy from '@/components/canopy/CommandCanopy';
 import ProfileDrawer from '@/components/ProfileDrawer';
 import SearchModal from '@/components/SearchModal';
 import FloatingChatWidget from '@/components/FloatingChatWidget';
-import MyAssistant from '@/components/myassistant/MyAssistant';
 import FloatingPanel from '@/components/hud/FloatingPanel';
 import ProjectDetailCard from '@/components/projects/ProjectDetailCard';
 import DatingMatchesPopup from '@/components/hud/DatingMatchesPopup';
@@ -1959,8 +1958,6 @@ function AuthenticatedLayout({ children, currentPageName }) {
           <ProjectDetailCard project={searchProject} />
         </FloatingPanel>
       )}
-
-      <MyAssistant key={currentUser.id} userId={currentUser.id} currentPage={currentPageName} previewOnly={tourPreview} supportOnly={tourPreview || currentPageName === 'G3Dex' || currentPageName === 'GGGCrypto'} />
 
       {/* Global Side Panel Nudge */}
       {!tourPreview && <GlobalSidePanelNudge />}

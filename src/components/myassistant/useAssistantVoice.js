@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function useAssistantVoice(open, voiceName, messages) {
+export default function useAssistantVoice(open, voiceName) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const synth = window.speechSynthesis;
   const session = useRef(null);
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
-  const [voiceTurn, setVoiceTurn] = useState(null);
+  const [speaking, setSpeaking] = useState(false);
   const [voices, setVoices] = useState(() => synth?.getVoices() || []);
   useEffect(() => {
     const update = () => setVoices(synth.getVoices());
@@ -14,26 +14,23 @@ export default function useAssistantVoice(open, voiceName, messages) {
     return () => synth?.removeEventListener('voiceschanged', update);
   }, [synth]);
   useEffect(() => {
-    if (open) return () => { session.current?.abort(); synth?.cancel(); };
+    if (open) return () => { session.current?.abort(); synth?.cancel(); setSpeaking(false); };
   }, [open, synth]);
   function speak(text) {
     if (!synth || !text) return;
     synth.cancel();
     const reply = new SpeechSynthesisUtterance(text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`#]/g, ''));
     reply.voice = voices.find(voice => voice.name === voiceName) || null;
+    reply.onstart = () => setSpeaking(true);
+    reply.onend = () => setSpeaking(false);
+    reply.onerror = event => { setSpeaking(false); if (!['canceled', 'interrupted'].includes(event.error)) setVoiceError('Read-aloud is unavailable. You can still use the text reply.'); };
+    setVoiceError('');
     synth.speak(reply);
   }
-  const index = messages.findLastIndex(message => message.role === 'assistant' && !message.hidden && typeof message.content === 'string' && message.content.trim());
-  const latest = messages[index]?.content;
-  useEffect(() => {
-    if (!open || listening || voiceTurn === null || index < voiceTurn || !latest) return;
-    const timer = setTimeout(() => { speak(latest); setVoiceTurn(null); }, 1800);
-    return () => clearTimeout(timer);
-  }, [open, listening, voiceTurn, index, latest, voiceName]);
   function listen(onText) {
     if (!Recognition) return;
     if (session.current) { session.current.stop(); return; }
-    synth?.cancel(); setVoiceError('');
+    synth?.cancel(); setSpeaking(false); setVoiceError('');
     const recognition = new Recognition();
     session.current = recognition;
     recognition.onend = () => { session.current = null; setListening(false); };
@@ -42,5 +39,5 @@ export default function useAssistantVoice(open, voiceName, messages) {
     try { recognition.start(); setListening(true); }
     catch { session.current = null; setVoiceError('Could not start the microphone.'); }
   }
-  return { canListen: !!Recognition, canSpeak: !!synth, listening, voiceError, voices, listen, speak, stop: () => { setVoiceTurn(null); synth?.cancel(); }, setVoiceTurn };
+  return { canListen: !!Recognition, canSpeak: !!synth, listening, speaking, voiceError, voices, listen, speak, stop: () => { session.current?.abort(); synth?.cancel(); setSpeaking(false); } };
 }

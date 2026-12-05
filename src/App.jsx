@@ -11,6 +11,7 @@ import PageNotFound from './lib/PageNotFound';
 
 import ObservationPreview from '@/components/observation/ObservationPreview';
 import DockDeck from '@/components/dock/DockDeck';
+import MyAssistant from '@/components/myassistant/MyAssistant';
 import GoldFlakeProvider from '@/components/rewards/GoldFlakeProvider';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -122,8 +123,10 @@ const AuthenticatedApp = () => {
   const tourPreview = isTourPreview();
   const dockPreview = tourPreview && new URLSearchParams(location.search).get('tourView') === 'dock';
   const dockDisabled = embedded || (tourPreview && !dockPreview) || /^\/(g3dex|gggcrypto)\/?$/i.test(location.pathname);
+  const page = location.pathname.split('/').filter(Boolean)[0] || 'CommandDeck';
   return <GoldFlakeProvider key={user.id} user={user} disabled={embedded || tourPreview}>
     <DockDeck key={user.id} user={user} disabled={dockDisabled} preview={dockPreview}><AppRoutes /></DockDeck>
+    {!embedded && <MyAssistant key={user.id} userId={user.id} currentPage={page} previewOnly={tourPreview} supportOnly={tourPreview || /^(g3dex|gggcrypto)$/i.test(page)} />}
   </GoldFlakeProvider>;
 };
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { buildAssistantMessage } from '@/components/myassistant/assistantMessageContext';
 
 export default function useAssistantConversation(userId, enabled) {
   const key = `sa-my-assistant:${userId}:conversation`;
@@ -27,19 +28,20 @@ export default function useAssistantConversation(userId, enabled) {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; unsubscribe(); };
   }, [id, enabled, attempt]);
-  async function send(text, page) {
+  async function send(text, context) {
     if (busy.current || loading || (id && !conversation.current)) return false;
     busy.current = true; setSending(true); setError('');
     try {
+      const content = await buildAssistantMessage(text, context);
       if (!conversation.current) {
         const data = await base44.agents.createConversation({ agent_name: 'my_assistant', metadata: { name: 'My Assistant' } });
         conversation.current = data; setId(data.id);
         try { localStorage.setItem(key, data.id); } catch {}
       }
-      const sent = await base44.agents.addMessage(conversation.current, { role: 'user', content: `[SaintAgent page: ${page}]\n${text}` });
+      const sent = await base44.agents.addMessage(conversation.current, { role: 'user', content });
       if (sent?.id) setMessages(previous => previous.some(message => message.id === sent.id) ? previous : [...previous, sent]);
       return true;
-    } catch { setError('Could not send your message.'); return false; }
+    } catch { setError(context.file ? 'Could not send this turn with the private attachment. Retry or remove the file to continue by text.' : 'Could not send your message.'); return false; }
     finally { busy.current = false; setSending(false); }
   }
   function reset() {

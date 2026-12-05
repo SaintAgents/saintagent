@@ -6,7 +6,8 @@
       "type": "string",
       "enum": [
         "memory",
-        "objective"
+        "objective",
+        "instruction"
       ]
     },
     "text": {
