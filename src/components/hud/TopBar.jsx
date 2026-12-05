@@ -1164,7 +1164,7 @@ export default function TopBar({
       </div>
       </div>
       <Button ref={hideButton} type="button" variant="ghost" size="icon"
-        className={cn('shrink-0', tickerOnly && 'ml-auto')} aria-label="Hide top bar" title="Hide top bar"
+        className={cn('shrink-0 max-md:relative max-md:right-[10px]', tickerOnly && 'ml-auto')} aria-label="Hide top bar" title="Hide top bar"
         aria-controls="app-topbar" aria-expanded={true} onClick={toggleVisibility}>
         <ChevronUp aria-hidden="true" />
       </Button>
