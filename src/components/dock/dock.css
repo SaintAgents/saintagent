@@ -144,5 +144,15 @@ html .dock-root .dock-frameless .dock-card-body {background:hsl(var(--d-card))!i
 .dock-resize {position:absolute;z-index:1;inset:0 auto 0 -5px;width:10px;opacity:.001;cursor:ew-resize;touch-action:none;}
 .dock-resize:focus-visible {opacity:1;}
 .dock-edge {position:absolute;z-index:2;left:-1.35rem;top:8rem;min-height:2.4rem;background:hsl(var(--d-card))!important;border:1px solid hsl(var(--d-line))!important;border-radius:.4rem 0 0 .4rem;}
-@media (max-width:767px) {.dock-grid {grid-template-columns:minmax(0,1fr);}.dock-card {grid-column:1;}}
+@media (max-width:767px) {
+  .dock-grid {grid-template-columns:minmax(0,1fr);}
+  .dock-card {grid-column:1;}
+  html:has(#canopy-workspace) .dock-root[data-dock-open] .dock-launcher {
+    top:max(calc(6rem + 30px), var(--dock-canopy-clearance, 0px));
+  }
+  html:has(#canopy-workspace) .dock-root[data-dock-open='true'] .dock-panel {
+    top:max(30px, var(--dock-canopy-clearance, 0px));
+    height:auto;
+  }
+}
 @media (prefers-reduced-motion:reduce) {.dock-panel {transition:none;}}

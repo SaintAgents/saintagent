@@ -39,6 +39,24 @@ export default function useCanopyDeployment(userId, pathname, settings, sidebarC
     window.addEventListener('resize', measure);
     return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
   }, [mode]);
+  useLayoutEffect(() => {
+    if (!enabled || desktop) return;
+    const heading = root.current?.querySelector('.canopy-heading');
+    if (!heading) return;
+    const style = document.documentElement.style;
+    const measure = () => style.setProperty('--dock-canopy-clearance', `${Math.ceil(heading.getBoundingClientRect().bottom) + 4}px`);
+    const observer = new ResizeObserver(measure);
+    observer.observe(heading);
+    const topbar = document.getElementById('app-topbar');
+    if (topbar) observer.observe(topbar);
+    window.addEventListener('resize', measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      style.removeProperty('--dock-canopy-clearance');
+    };
+  }, [enabled, desktop, mode, topbarCollapsed]);
   const setMode = useCallback(next => { session.mode = next; setCurrent(next); }, [session]);
   useLayoutEffect(() => {
     const parent = root.current?.parentElement;
