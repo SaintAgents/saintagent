@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from "@/lib/utils";
@@ -42,7 +43,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 export default function Settings() {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState('account');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get('tab');
+  const activeTab = ['account', 'bank', 'privacy', 'notifications', 'live-activity', 'preferences', 'deck'].includes(tab) ? tab : 'account';
+  const setActiveTab = (value) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', value);
+    setSearchParams(next, { replace: true, preventScrollReset: true });
+  };
 
   const { data: profiles } = useQuery({
     queryKey: ['userProfile'],

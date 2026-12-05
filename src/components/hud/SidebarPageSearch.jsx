@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
+import { searchSidebarPages, sidebarSettingsSearch } from '@/components/hud/sidebarSettingsSearch';
 
 export default function SidebarPageSearch({ pages, collapsed, onExpand, children }) {
   const [query, setQuery] = useState('');
   const [focusOnExpand, setFocusOnExpand] = useState(false);
   const navigate = useNavigate();
-  const term = query.trim().toLowerCase();
-  const results = term ? pages.filter(({ label, page, aliases = [] }) =>
-    [label, page, ...aliases].some(value => value.toLowerCase().includes(term))) : [];
+  const term = query.trim();
+  const results = searchSidebarPages([...sidebarSettingsSearch, ...pages], term);
 
   if (collapsed) return <>
     <button type="button" aria-label="Search pages" title="Search pages" className="flex w-full justify-center rounded-md p-2 text-slate-600 hover:bg-accent" onClick={() => { setQuery(''); setFocusOnExpand(true); onExpand(); }}>

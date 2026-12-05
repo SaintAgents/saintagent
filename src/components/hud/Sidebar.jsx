@@ -170,7 +170,7 @@ const ALL_NAV_ITEMS = {
   authority144: { id: 'authority144', label: '144 Authority', Icon: Crown, page: 'Authority144', hint: 'Divine Currency Control & 144,000 Sacred Mission' },
   sovereignalliance: { id: 'sovereignalliance', label: 'Sovereign Alliance', Icon: Shield, page: 'SovereignAlliance', hint: 'A to Z Guide to Freedom - Education & Action for Sovereignty' },
   synchronicity: { id: 'synchronicity', label: 'Synchronicity Engine', Icon: Orbit, page: 'SynchronicityEngine', hint: 'Share and discover meaningful coincidences' },
-  settings: { id: 'settings', label: 'Settings', Icon: Settings, page: 'Settings', hint: 'Account and app preferences' },
+  settings: { id: 'settings', label: 'Settings', Icon: Settings, page: 'Settings', aliases: ['profile settings', 'user settings'], hint: 'Account and app preferences' },
 };
 
 const NAV_GROUPS = [
