@@ -70,6 +70,9 @@ import MastersMessagesTicker from './MastersMessagesTicker';
 import QuickStartGuideModal from '../onboarding/QuickStartGuideModal';
 import SaintBrowser from '../browser/SaintBrowser';
 import AdvancedSearchModal from '../search/AdvancedSearchModal';
+import { searchAppPages } from '@/components/hud/sidebarSettingsSearch';
+import RecentPageSearches from '@/components/search/RecentPageSearches';
+import useRecentPageSearches from '@/components/search/useRecentPageSearches';
 import GlobalTimerWidget from './GlobalTimerWidget';
 import LiveBroadcastBanner from './LiveBroadcastBanner';
 import FloatingNotesWidget from '../notes/FloatingNotesWidget';
@@ -128,6 +131,7 @@ export default function TopBar({
   const [hideCompactIcons, setHideCompactIcons] = useState(false);
   const tickerOnly = isCollapsed && hideCompactIcons;
   const [searchQuery, setSearchQuery] = useState('');
+  const searchHistory = useRecentPageSearches(searchQuery);
   const [searchFocused, setSearchFocused] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [helpMode, setHelpMode] = useState(null);
@@ -297,11 +301,7 @@ export default function TopBar({
 
   // Filter pages based on query - require at least 2 chars for pages
   const filteredPages = searchQuery.trim().length >= 2
-    ? APP_PAGES.filter(page => {
-        const q = searchQuery.toLowerCase().trim();
-        return page.label.toLowerCase().includes(q) ||
-          page.name.toLowerCase().includes(q);
-      }).slice(0, 5)
+    ? searchAppPages(APP_PAGES, searchQuery).slice(0, 5)
     : [];
 
   const filteredProfiles = filterResults(searchProfiles, ['handle', 'display_name', 'user_id', 'sa_number', 'alias', 'bio']);
@@ -526,8 +526,8 @@ export default function TopBar({
       <div ref={searchRef} className={cn(
         "flex-1 max-w-sm min-w-[9rem] relative transition-all duration-300 hidden sm:block mx-2",
         isCollapsed && "!hidden"
-      )} data-no-top style={{ zIndex: 9998 }}>
-        <form onSubmit={handleSearch}>
+      )} data-no-top style={{ zIndex: 9998 }} {...searchHistory.focusProps}>
+        <form onSubmit={event => { searchHistory.remember(searchQuery); handleSearch(event); }}>
           <div className={cn(
             "relative transition-all duration-300",
             searchFocused && "scale-[1.02]"
@@ -581,7 +581,8 @@ export default function TopBar({
             style={{ zIndex: 999999, pointerEvents: 'auto', minHeight: '100px' }}
             onMouseDown={(e) => e.preventDefault()}
           >
-            {searchProfilesLoading ? (
+            <RecentPageSearches inline suggestions={searchHistory.suggestions} onSelect={setSearchQuery} />
+            {searchProfilesLoading && totalResults === 0 ? (
               <div className="p-6 text-center text-slate-500">
                 <div className="w-6 h-6 border-2 border-violet-300 border-t-violet-600 rounded-full animate-spin mx-auto mb-2" />
                 <p className="text-sm">Searching...</p>
@@ -603,6 +604,7 @@ export default function TopBar({
                         onClick={() => {
                           setShowResults(false);
                           setSearchQuery('');
+                          searchHistory.remember(searchQuery);
                           window.location.href = createPageUrl(page.name);
                         }}
                         className="w-full flex items-center gap-3 px-3 py-2 hover:bg-slate-50 text-left"

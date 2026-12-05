@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
+import RecentPageSearches from '@/components/search/RecentPageSearches';
+import useRecentPageSearches from '@/components/search/useRecentPageSearches';
 import { searchSidebarPages, sidebarSettingsSearch } from '@/components/hud/sidebarSettingsSearch';
 
 export default function SidebarPageSearch({ pages, collapsed, onExpand, children, limitResultsHeight = false }) {
@@ -9,6 +11,7 @@ export default function SidebarPageSearch({ pages, collapsed, onExpand, children
   const [focusOnExpand, setFocusOnExpand] = useState(false);
   const navigate = useNavigate();
   const term = query.trim();
+  const history = useRecentPageSearches(query);
   const results = searchSidebarPages([...sidebarSettingsSearch, ...pages], term);
 
   if (collapsed) return <>
@@ -19,8 +22,10 @@ export default function SidebarPageSearch({ pages, collapsed, onExpand, children
   </>;
 
   return <>
+    <div {...history.focusProps}>
     <form role="search" aria-label="Sidebar pages" className="relative mb-2" onSubmit={(event) => {
       event.preventDefault();
+      history.remember(query);
       if (!results.length) return;
       navigate(`/${results[0].page}`);
       setQuery('');
@@ -35,9 +40,11 @@ export default function SidebarPageSearch({ pages, collapsed, onExpand, children
         input.focus();
       }}><X className="size-4" /></button>}
     </form>
+    <RecentPageSearches inline suggestions={history.suggestions} onSelect={setQuery} />
+    </div>
     {!term ? children : results.length ? <ul className={limitResultsHeight ? 'max-h-[35dvh] space-y-0.5 overflow-y-auto' : 'space-y-0.5'}>
       {results.map(({ id, page, label, Icon }) => <li key={id}>
-        <Link to={`/${page}`} onClick={() => setQuery('')} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-800 hover:bg-accent">
+        <Link to={`/${page}`} onClick={() => { history.remember(query); setQuery(''); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-800 hover:bg-accent">
           <Icon aria-hidden="true" className="size-4 shrink-0" />
           <span className="min-w-0 break-words">{label}</span>
         </Link>

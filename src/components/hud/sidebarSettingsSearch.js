@@ -9,6 +9,14 @@ export const sidebarSettingsSearch = [
   { id: 'deck-settings', page: 'Settings?tab=deck', label: 'Deck Settings', Icon: Settings, aliases: ['command deck preferences', 'deck layout'] },
 ];
 
+export function searchAppPages(pages, query) {
+  const settings = sidebarSettingsSearch.map(({ page, label, aliases }) => ({ name: page, page, label, aliases }));
+  const indexed = pages.filter(item => item.name !== 'Profile').map(item => ({
+    ...item, page: item.name, aliases: item.name === 'Settings' ? ['profile settings', 'user settings'] : item.aliases,
+  }));
+  return searchSidebarPages([...settings, ...indexed], query);
+}
+
 const normalize = value => value.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? '';
 
 export function searchSidebarPages(pages, query) {
@@ -17,7 +25,7 @@ export function searchSidebarPages(pages, query) {
   const words = term.split(' ');
   return pages.map(item => {
     const names = (item.page.includes('?') ? [item.label] : [item.label, item.page]).map(normalize);
-    const fields = [...names, ...(item.aliases ?? []).map(normalize)];
+    const fields = [...names, ...(item.aliases ?? []).map(normalize), ...(item.description ? [normalize(item.description)] : [])];
     const score = names.includes(term) ? 4 : fields.includes(term) ? 3 : fields.some(field => field.includes(term)) ? 2 :
       words.every(word => fields.some(field => field.includes(word))) ? 1 : 0;
     return { item, score };

@@ -31,6 +31,9 @@ import {
 import { createPageUrl } from "@/utils";
 import { useNavigate } from "react-router-dom";
 import UserDrilldown from "@/components/search/UserDrilldown";
+import { searchAppPages } from '@/components/hud/sidebarSettingsSearch';
+import RecentPageSearches from '@/components/search/RecentPageSearches';
+import useRecentPageSearches from '@/components/search/useRecentPageSearches';
 
 // Available pages for search
 const APP_PAGES = [
@@ -152,7 +155,9 @@ export default function SearchModal({ open, onClose, onSelect, initialQuery }) {
     staleTime: 300000,
   });
 
+  const searchHistory = useRecentPageSearches(query);
   const handleSearch = (e) => {
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) searchHistory.remember(query);
     if (e.key === 'Enter' && !query.trim()) {
       setShowAll(true);
     }
@@ -221,18 +226,13 @@ export default function SearchModal({ open, onClose, onSelect, initialQuery }) {
 
   // Filter pages - always search when query exists
   const filteredPages = query.trim()
-    ? APP_PAGES.filter(page => {
-        const q = query.toLowerCase().trim();
-        return page.label.toLowerCase().includes(q) ||
-          page.description.toLowerCase().includes(q) ||
-          page.name.toLowerCase().includes(q);
-      })
+    ? searchAppPages(APP_PAGES, query)
     : (showAll ? APP_PAGES.slice(0, 8) : []);
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl p-0 top-[120px] translate-y-0" style={{ top: '120px', transform: 'translateX(-50%)' }}>
-        <div className="p-4 border-b">
+        <div className="p-4 border-b" {...searchHistory.focusProps}>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
             <Input
@@ -253,6 +253,7 @@ export default function SearchModal({ open, onClose, onSelect, initialQuery }) {
                 <X className="w-4 h-4" />
               </Button>
             )}
+            <RecentPageSearches suggestions={searchHistory.suggestions} onSelect={term => { setQuery(term); setDrilldownProfile(null); }} />
           </div>
         </div>
 
@@ -316,7 +317,7 @@ export default function SearchModal({ open, onClose, onSelect, initialQuery }) {
                   {filteredPages.map(page => (
                     <button
                       key={page.name}
-                      onClick={() => { navigate(createPageUrl(page.name)); onClose(); }}
+                      onClick={() => { searchHistory.remember(query); navigate(createPageUrl(page.name)); onClose(); }}
                       className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50"
                     >
                       <LayoutGrid className="w-10 h-10 p-2 rounded-lg bg-slate-100 text-slate-600" />

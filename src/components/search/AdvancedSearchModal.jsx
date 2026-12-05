@@ -21,6 +21,9 @@ import SearchResultCard from "./SearchResultCard";
 import SavedFiltersPanel from "./SavedFiltersPanel";
 import SortOptionsPanel from "./SortOptionsPanel";
 import AISuggestedFilters from "./AISuggestedFilters";
+import { searchAppPages } from '@/components/hud/sidebarSettingsSearch';
+import RecentPageSearches from '@/components/search/RecentPageSearches';
+import useRecentPageSearches from '@/components/search/useRecentPageSearches';
 
 const TAB_CONFIG = [
   { id: 'all', label: 'All', icon: LayoutGrid },
@@ -79,25 +82,11 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
   const [sortBy, setSortBy] = useState('relevance');
   const [sortOrder, setSortOrder] = useState('desc');
   const [showAISuggestions, setShowAISuggestions] = useState(true);
-  const [recentSearches, setRecentSearches] = useState([]);
+  const { recent: recentSearches, remember: saveRecentSearch, suggestions, focusProps } = useRecentPageSearches(query);
   const [filterPanelWidth, setFilterPanelWidth] = useState(320);
   const [isResizing, setIsResizing] = useState(false);
 
-  // Load recent searches from localStorage
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('recentSearches') || '[]');
-      setRecentSearches(saved);
-    } catch {}
-  }, []);
 
-  // Save search to recent
-  const saveRecentSearch = useCallback((term) => {
-    if (!term.trim()) return;
-    const updated = [term, ...recentSearches.filter(s => s !== term)].slice(0, 10);
-    setRecentSearches(updated);
-    try { localStorage.setItem('recentSearches', JSON.stringify(updated)); } catch {}
-  }, [recentSearches]);
   
   // Sync query when initialQuery changes (e.g., when modal opens with a query)
   useEffect(() => {
@@ -298,12 +287,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
     }
     // Otherwise filter by query
     if (!query.trim()) return [];
-    const q = query.toLowerCase().trim();
-    return APP_PAGES.filter(page =>
-      page.label.toLowerCase().includes(q) ||
-      page.description.toLowerCase().includes(q) ||
-      page.name.toLowerCase().includes(q)
-    );
+    return searchAppPages(APP_PAGES, query);
   }, [query, tab]);
 
   // Sort function
@@ -496,12 +480,13 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
         {/* Search Header */}
         <div className="p-4 border-b bg-white z-10 shrink-0">
           <div className="flex items-center gap-2">
-            <div className="relative flex-1">
+            <div className="relative flex-1" {...focusProps}>
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
               <Input
                 placeholder="Search people, missions, circles, listings..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) saveRecentSearch(query); }}
                 className="pl-10 pr-10 h-12 rounded-xl text-base"
                 autoFocus
               />
@@ -515,6 +500,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
                   <X className="w-4 h-4" />
                 </Button>
               )}
+              <RecentPageSearches suggestions={suggestions} onSelect={setQuery} />
             </div>
             <Button
               variant={showFilters ? "default" : "outline"}
