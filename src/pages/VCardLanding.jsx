@@ -26,7 +26,9 @@ export default function VCardLanding() {
     <header className="space-y-2 text-center">
       <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">SaintAgent · Digital Contact Card</p>
       {profile.card_scan_url ? <img src={profile.card_scan_url} alt={`Scanned business card for ${name}`} className="mx-auto max-h-[60dvh] w-full object-contain" /> : <>
-        {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="mx-auto size-24 rounded-full object-cover" /> : <div aria-hidden="true" className="mx-auto grid size-24 place-items-center rounded-full bg-muted text-3xl font-bold">{name[0]}</div>}
+        <Link to={`/Profile?member=${encodeURIComponent(profile.contact_id)}`} aria-label={`View ${name}’s profile`} title="View profile" className="mx-auto block size-24 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+          {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="size-full rounded-full object-cover" /> : <span aria-hidden="true" className="grid size-full place-items-center rounded-full bg-muted text-3xl font-bold">{name[0]}</span>}
+        </Link>
         {profile.digital_art_url && <img src={profile.digital_art_url} alt="Digital contact card emblem" className="mx-auto aspect-square w-36 rounded-lg object-contain" />}
       </>}
       <h1 className="break-words text-2xl font-bold">{name}</h1>

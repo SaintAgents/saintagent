@@ -37,7 +37,9 @@ export function OfflineMemberResults({ query }) {
     {query.isSuccess && !members.length && <p>No offline members match these filters.</p>}
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {members.map(member => <article key={member.id} data-readable-surface className="flex min-w-0 items-center gap-3 rounded-xl border bg-card p-4 text-card-foreground">
-        <Avatar className="shrink-0"><AvatarImage src={member.avatar} alt="" /><AvatarFallback><UserRound aria-hidden="true" className="size-4" /></AvatarFallback></Avatar>
+        {member.publicCard ? <Link to={`/Profile?member=${encodeURIComponent(member.publicCard)}`} aria-label={`View ${member.name || 'member'}’s profile`} title="View profile" className="grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+          <Avatar><AvatarImage src={member.avatar} alt="" /><AvatarFallback><UserRound aria-hidden="true" className="size-4" /></AvatarFallback></Avatar>
+        </Link> : <Avatar className="shrink-0"><AvatarImage src={member.avatar} alt="" /><AvatarFallback><UserRound aria-hidden="true" className="size-4" /></AvatarFallback></Avatar>}
         <div className="min-w-0 break-words">
           {member.publicCard ? <Link className="font-semibold hover:underline" to={`/v/${encodeURIComponent(member.publicCard)}`}>{member.name || 'Member'}</Link> : <p className="font-semibold">{member.name || 'Member'}</p>}
           {member.handle && <p className="text-sm text-muted-foreground">@{member.handle}</p>}

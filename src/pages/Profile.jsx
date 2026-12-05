@@ -7,6 +7,7 @@ import ProfileHeroLogo from '@/components/profile/ProfileHeroLogo';
 import ProfileHeroUpload from '@/components/profile/ProfileHeroUpload';
 import ProfileRankBadge from '@/components/profile/ProfileRankBadge';
 import useProfileHeroImage from '@/components/profile/useProfileHeroImage';
+import PublicMemberProfile from '@/components/publicprofile/PublicMemberProfile';
 import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import SkillsPicker from '@/components/SkillsPicker';
@@ -134,6 +135,12 @@ import {
 } from "@/components/ui/tooltip";
 
 export default function Profile() {
+  const { search } = useLocation();
+  const memberId = new URLSearchParams(search).get('member');
+  return memberId ? <PublicMemberProfile memberId={memberId} /> : <AccountProfile />;
+}
+
+function AccountProfile() {
   const { hash, key: locationKey } = useLocation();
   const openMysticalProfile = hash === '#mystical-profile';
   const [viewerOpen, setViewerOpen] = useState(false);
