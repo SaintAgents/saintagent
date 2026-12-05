@@ -482,16 +482,16 @@ export default function Sidebar({
             )}
           </button>
         </div>
-        {navOpen && (
-          <nav className={cn("min-h-0 flex-1 overflow-y-auto p-3 pt-0 space-y-0.5", isCollapsed && !inPopup && "p-1 pt-0 space-y-0.5")}>
+          <nav className={cn("p-3 pt-0 space-y-0.5", navOpen ? "min-h-0 flex-1 overflow-y-auto" : "shrink-0", isCollapsed && !inPopup && "p-1 pt-0 space-y-0.5")}>
             <SidebarPageSearch
+              limitResultsHeight={!navOpen}
               pages={Object.values(ALL_NAV_ITEMS).filter(item => !item.action && !item.locked &&
                 (!item.adminOnly || currentUser?.role === 'admin') &&
                 (item.id !== 'leader' || profile?.leader_tier === 'verified144k'))}
               collapsed={isCollapsed && !inPopup}
               onExpand={onToggle}
             >
-            <TooltipProvider delayDuration={200}>
+            {navOpen && <TooltipProvider delayDuration={200}>
               {/* Command Deck — always at top */}
               {(() => {
                 const item = ALL_NAV_ITEMS.command;
@@ -663,10 +663,9 @@ export default function Sidebar({
                   </Tooltip>
                 );
               })()}
-            </TooltipProvider>
+            </TooltipProvider>}
             </SidebarPageSearch>
           </nav>
-        )}
       </SidebarSectionSizer>
 
       {/* Show presence toggle when hidden */}

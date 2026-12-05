@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { searchSidebarPages, sidebarSettingsSearch } from '@/components/hud/sidebarSettingsSearch';
 
-export default function SidebarPageSearch({ pages, collapsed, onExpand, children }) {
+export default function SidebarPageSearch({ pages, collapsed, onExpand, children, limitResultsHeight = false }) {
   const [query, setQuery] = useState('');
   const [focusOnExpand, setFocusOnExpand] = useState(false);
   const navigate = useNavigate();
@@ -35,7 +35,7 @@ export default function SidebarPageSearch({ pages, collapsed, onExpand, children
         input.focus();
       }}><X className="size-4" /></button>}
     </form>
-    {!term ? children : results.length ? <ul className="space-y-0.5">
+    {!term ? children : results.length ? <ul className={limitResultsHeight ? 'max-h-[35dvh] space-y-0.5 overflow-y-auto' : 'space-y-0.5'}>
       {results.map(({ id, page, label, Icon }) => <li key={id}>
         <Link to={`/${page}`} onClick={() => setQuery('')} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-800 hover:bg-accent">
           <Icon aria-hidden="true" className="size-4 shrink-0" />
