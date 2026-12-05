@@ -22,7 +22,9 @@ export default function Step6Actions({ onComplete }) {
           <SquareCheck className="w-8 h-8 text-white" />
         </div>
         <h2 className="text-2xl font-bold text-slate-900 mb-2">You're All Set!</h2>
-        <p className="text-slate-600">Here are some quick actions to get started</p>
+        <p className="text-slate-600">
+          This is a preview of what you’ll be invited to do through quests as you progress. For now, just read through the list or take a screenshot to refer to later. You don’t need to complete anything on this list to finish onboarding.
+        </p>
       </div>
 
       <div className="space-y-3">
@@ -45,7 +47,7 @@ export default function Step6Actions({ onComplete }) {
 
       <div className="p-6 rounded-2xl bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-200 text-center">
         <p className="text-sm text-slate-600 mb-4">
-          Complete these actions to earn your first <strong>0.14 GGG</strong> (~$20) and unlock powerful matches!
+          The amounts above show the GGG rewards for completing those actions when they come up in quests. Together, they add up to <strong>0.14 GGG</strong>. For now, head to your Command Deck to get started.
         </p>
         <Button
           onClick={handleFinish}

@@ -157,6 +157,10 @@ export default function Step0Welcome({ data, onComplete }) {
       {selected.length === 0 && (
         <p className="text-xs text-amber-600 text-center">Please select at least one intention to continue</p>
       )}
+      <p className="text-center text-sm text-muted-foreground">
+        <strong className="text-foreground">New to SaintAgent? Start on a laptop or desktop.</strong>{' '}
+        SaintAgent works best there while you’re getting familiar with it. Once you know your way around, you can use it on your phone too.
+      </p>
     </div>
   );
 }
