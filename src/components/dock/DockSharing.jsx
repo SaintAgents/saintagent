@@ -22,16 +22,17 @@ export default function DockSharing({type,user,visible}) {
     if (profile.isError) return <p role="alert">Could not load your contact card.</p>;
     const { profile:card, saved } = profile.data;
     if (!card) return <Link to="/Profile">Set up your profile first</Link>;
-    const art = webUrl(artwork.url);
+    const scan = webUrl(artwork.scanUrl);
+    const art = scan || webUrl(artwork.url);
     const path = contactPath(card.sa_number || card.id);
     const isPublic = !card.profile_visibility || card.profile_visibility === 'public';
     return <div className="dock-links space-y-2">
-      {art && <img src={art} alt="Digital contact card artwork" className="max-h-40 w-full object-contain" />}
-      {artwork.isPending ? <p role="status">Loading card artwork…</p> : artwork.isError ? <p role="alert">Could not load card artwork.</p> : !art && <a href="/Profile#digital-card">Add card artwork</a>}
+      {art && <img src={art} alt={scan ? 'Scanned business card' : 'Digital contact card artwork'} className="max-h-40 w-full object-contain" />}
+      {artwork.isPending ? <p role="status">Loading card artwork…</p> : artwork.isError ? <p role="alert">Could not load card artwork.</p> : !art && <a href="/Profile#digital-card">Upload a scanned card or artwork</a>}
       <div className="flex items-center gap-2">{!art && card.avatar_url && <img src={card.avatar_url} alt="" className="size-9 rounded-full object-cover" />}<div><strong>{card.display_name}</strong>{saved?.contact_title && <p>{saved.contact_title}</p>}{saved?.contact_org && <p>{saved.contact_org}</p>}{card.sa_number && <p>SA#{card.sa_number}</p>}</div></div>
       {isPublic ? <><ProfileQRCode profile={card} size={80} /><a href={path} target="_blank" rel="noreferrer">Open public contact card</a><SharePublicProfile url={shareUrl(path)} label="Digital Contact Card" allowShare /></> : <p>Your contact card is not public.</p>}
       <button onClick={() => setOpen(true)}>Preview printable card</button><a href="/LinkTreeEditor#contact-card-settings">Edit card details</a>
-      {open && <BusinessCardDialog open onOpenChange={setOpen} profile={card} artworkUrl={art} />}
+      {open && <BusinessCardDialog open onOpenChange={setOpen} profile={card} artworkUrl={webUrl(artwork.url)} />}
     </div>;
   }
   const url=invite.data && shareUrl(`/Join?ref=${encodeURIComponent(invite.data)}`);

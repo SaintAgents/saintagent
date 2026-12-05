@@ -13,6 +13,14 @@
     "digital_art_uri": {
       "type": "string",
       "maxLength": 2500
+    },
+    "card_scan_url": {
+      "type": "string",
+      "maxLength": 2500
+    },
+    "card_scan_uri": {
+      "type": "string",
+      "maxLength": 2500
     }
   },
   "required": [

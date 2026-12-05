@@ -50,6 +50,7 @@ export default async function(req) {
       contact_order: Array.isArray(tree?.contact_order) ? tree.contact_order.filter(key => ['title', 'organization', 'location', 'email', 'phone', 'website'].includes(key)).slice(0, 6) : undefined,
       sa_number: profile.sa_number, contact_id: contactId, tree_id: tree?.published === true ? profile.id : '',
       digital_art_url: webUrl(art?.digital_art_url),
+      card_scan_url: art?.card_scan_uri ? '' : webUrl(art?.card_scan_url),
       website: website && webUrl(/^[\w-]+(?:\.[\w-]+)+(?:[/:?#]|$)/.test(website) ? `https://${website}` : website),
       title: tree?.contact_title, organization: tree?.contact_org,
       email: tree?.share_email === true ? tree.created_by : '', phone,

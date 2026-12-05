@@ -13,9 +13,9 @@ import ContactCardDetails from '@/components/publicprofile/ContactCardDetails';
 import { linkTreeEditorQuery } from '@/components/publicprofile/linkTreeEditorQuery';
 import ProfileQRCode from "./ProfileQRCode";
 import SharePublicProfile from '@/components/publicprofile/SharePublicProfile';
-import { contactPath, contactShareUrl } from '@/components/publicprofile/publicLinks';
+import { contactPath, contactShareUrl, downloadBlob } from '@/components/publicprofile/publicLinks';
 
-export default function BusinessCardDialog({ open, onOpenChange, profile, inline = false, artworkUrl }) {
+export default function BusinessCardDialog({ open, onOpenChange, profile, inline = false, artworkUrl, scanUrl }) {
   const active = open || inline;
   const { toast } = useToast();
   const [downloading, setDownloading] = useState(false);
@@ -42,6 +42,7 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
   const trustScore = profile?.trust_score || 0;
   const ownerArt = useCardArtwork(user?.id, profile?.id, active && isOwner && !inline);
   const artwork = artworkUrl || ownerArt.url || publicContact?.digital_art_url;
+  const scan = inline ? scanUrl : isOwner && ownerArt.record.isSuccess ? ownerArt.scanUrl : publicContact?.card_scan_url;
   const avatarUrl = artwork || profile?.avatar_url;
   const hasArtwork = !!artwork;
 
@@ -58,9 +59,18 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
     : `${window.location.origin}/Join`;
 
   const handleDownload = async () => {
-    if (!cardRef.current) return;
+    if (!scan && !cardRef.current) return;
     setDownloading(true);
     try {
+      if (scan) {
+        const response = await fetch(scan);
+        if (!response.ok) throw new Error('Download failed');
+        const blob = await response.blob();
+        const extension = ({ 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' })[blob.type] || 'png';
+        await downloadBlob(blob, `scanned-business-card.${extension}`);
+        toast({ title: 'Business card downloaded' });
+        return;
+      }
       const html2canvas = (await import("html2canvas")).default;
       const canvas = await html2canvas(cardRef.current, {
         backgroundColor: "#ffffff",
