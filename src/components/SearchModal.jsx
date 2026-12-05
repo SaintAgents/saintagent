@@ -236,7 +236,7 @@ export default function SearchModal({ open, onClose, onSelect, initialQuery }) {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
             <Input
-              placeholder="Search people, offers, missions, circles... (press Enter to browse all)"
+              placeholder="Search site features, people, missions, and more…"
               value={query}
               onChange={(e) => { setQuery(e.target.value); if (!e.target.value) setShowAll(true); setDrilldownProfile(null); }}
               onKeyDown={handleSearch}

@@ -483,7 +483,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
             <div className="relative flex-1" {...focusProps}>
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
               <Input
-                placeholder="Search people, missions, circles, listings..."
+                placeholder="Search site features, people, missions, and more…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) saveRecentSearch(query); }}

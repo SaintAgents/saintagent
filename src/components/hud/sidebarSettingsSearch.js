@@ -1,6 +1,9 @@
 import { Bell, Eye, Settings, Shield, User } from 'lucide-react';
 
 export const sidebarSettingsSearch = [
+  { id: 'birth-card', page: 'Profile#mystical-profile', label: 'Birth Card (Sun Card)', Icon: User,
+    description: 'My Profile → Spiritual → Mystical Profile',
+    aliases: ['birthcard', 'birth cards', 'sun card', 'tarot birth card', 'cards of destiny', 'destiny cards', 'planetary ruling card', 'mystical identifier', 'mystical identifiers', 'mystical id'] },
   { id: 'my-profile', page: 'Profile', label: 'My Profile', Icon: User, aliases: ['profile settings', 'edit profile', 'personal profile'] },
   { id: 'account-settings', page: 'Settings?tab=account', label: 'Account Settings', Icon: User, aliases: ['profile settings account', 'user settings', 'account preferences'] },
   { id: 'privacy-settings', page: 'Settings?tab=privacy', label: 'Privacy Settings', Icon: Shield, aliases: ['profile settings privacy', 'profile visibility', 'privacy preferences'] },
@@ -10,7 +13,7 @@ export const sidebarSettingsSearch = [
 ];
 
 export function searchAppPages(pages, query) {
-  const settings = sidebarSettingsSearch.map(({ page, label, aliases }) => ({ name: page, page, label, aliases }));
+  const settings = sidebarSettingsSearch.map(({ page, label, aliases, description }) => ({ name: page, page, label, aliases, description }));
   const indexed = pages.filter(item => item.name !== 'Profile').map(item => ({
     ...item, page: item.name, aliases: item.name === 'Settings' ? ['profile settings', 'user settings'] : item.aliases,
   }));
@@ -24,7 +27,7 @@ export function searchSidebarPages(pages, query) {
   if (!term) return [];
   const words = term.split(' ');
   return pages.map(item => {
-    const names = (item.page.includes('?') ? [item.label] : [item.label, item.page]).map(normalize);
+    const names = (/[?#]/.test(item.page) ? [item.label] : [item.label, item.page]).map(normalize);
     const fields = [...names, ...(item.aliases ?? []).map(normalize), ...(item.description ? [normalize(item.description)] : [])];
     const score = names.includes(term) ? 4 : fields.includes(term) ? 3 : fields.some(field => field.includes(term)) ? 2 :
       words.every(word => fields.some(field => field.includes(word))) ? 1 : 0;

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import RecordKeepActions from '@/components/watch/RecordKeepActions';
 import { deepDiveTarget } from '@/components/deepdive/deepDiveTargets';
@@ -132,6 +133,8 @@ import {
 } from "@/components/ui/tooltip";
 
 export default function Profile() {
+  const { hash, key: locationKey } = useLocation();
+  const openMysticalProfile = hash === '#mystical-profile';
   const [viewerOpen, setViewerOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState({});
@@ -225,6 +228,15 @@ export default function Profile() {
   } : null);
   const heroImage = useProfileHeroImage(profile?.hero_image_url);
   const avatarImage = profile?.avatar_url ?? profile?.gallery_images?.find(Boolean);
+  const profileLoaded = !profilesLoading && profiles !== undefined;
+
+  useEffect(() => {
+    if (!openMysticalProfile || !profileLoaded) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('mystical-profile')?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [openMysticalProfile, locationKey, profileLoaded]);
 
   const handleRefreshProfile = async () => {
     try {
@@ -697,7 +709,7 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        <Tabs defaultValue={isOwnProfile && window.location.hash === '#digital-card' ? 'digital-card' : 'basic'} className="space-y-6" onValueChange={value => { if (value === 'linktree') setLinkTreeVisited(true); }}>
+        <Tabs key={openMysticalProfile ? locationKey : 'profile'} defaultValue={openMysticalProfile ? 'spiritual' : isOwnProfile && hash === '#digital-card' ? 'digital-card' : 'basic'} className="space-y-6" onValueChange={value => { if (value === 'linktree') setLinkTreeVisited(true); }}>
           <div className="flex flex-col gap-1 w-full max-w-4xl overflow-x-hidden">
             {/* Row 1 */}
             <TabsList className="flex overflow-x-auto scrollbar-hide justify-start w-full gap-1 h-auto p-1 flex-nowrap md:flex-wrap">
@@ -1500,7 +1512,7 @@ export default function Profile() {
                 onCancel={() => setEditingMysticalProfile(false)} /> :
 
 
-              <Card>
+              <Card id="mystical-profile" className="scroll-mt-32">
                     <CardHeader className="flex items-center justify-between">
                       <CardTitle className="text-base">Mystical Profile</CardTitle>
                       {isOwnProfile && (
