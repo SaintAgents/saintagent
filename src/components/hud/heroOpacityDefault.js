@@ -1,0 +1,1 @@
+export const DEFAULT_HERO_OPACITY = 95;

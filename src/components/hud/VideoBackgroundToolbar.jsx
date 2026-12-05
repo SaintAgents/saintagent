@@ -15,6 +15,7 @@ import CommandDeckHeroLibrary from '@/components/hero/CommandDeckHeroLibrary';
 import { openSurfaceHero } from '@/components/hero/surfaceHeroSettings';
 import { isTourPreview } from '@/components/tour/tourPreviewTargets';
 import NotificationBell from '@/components/hud/NotificationBell';
+import { DEFAULT_HERO_OPACITY } from '@/components/hud/heroOpacityDefault';
 
 const STORAGE_KEY = 'videoBgSettings';
 const SURFACE_OPACITY_KEY = 'surfaceOpacitySettings';
@@ -46,7 +47,7 @@ export default function VideoBackgroundToolbar({ theme, onThemeToggle, currentPa
   const [surfaceOpacity, setSurfaceOpacity] = useState(() => {
     const saved = getSettings(SURFACE_OPACITY_KEY);
     return {
-      surfaceOpacity: 85, heroOpacity: 30, bgOpacity: 90, contentStart: 0,
+      surfaceOpacity: 85, heroOpacity: DEFAULT_HERO_OPACITY, bgOpacity: 90, contentStart: 0,
       whiteWash: 0, cardBg: 90, cardOpacity: 95, cmdBackdrop: 85, applyAll: true,
       heroFixed: true,
       fontDarker: 0, fontLighter: 100, fontSize: 100,
@@ -571,7 +572,7 @@ export default function VideoBackgroundToolbar({ theme, onThemeToggle, currentPa
                 <button
                   onClick={() => {
                     const defaults = {
-                      surfaceOpacity: 85, heroOpacity: 30, bgOpacity: 90, contentStart: 0,
+                      surfaceOpacity: 85, heroOpacity: DEFAULT_HERO_OPACITY, bgOpacity: 90, contentStart: 0,
                       whiteWash: 0, cardBg: 90, cardOpacity: 95, cmdBackdrop: 85, applyAll: true,
                       heroFixed: true, fontDarker: 0, fontLighter: 100, fontSize: 100,
                       bgVideoOpacity: 90, heroVideoHeight: 100, glow: 0, bgOverlay: 0, cmdCards: 100,

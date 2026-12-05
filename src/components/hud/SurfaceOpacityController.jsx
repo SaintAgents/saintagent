@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DEFAULT_HERO_OPACITY } from '@/components/hud/heroOpacityDefault';
 
 const STORAGE_KEY = 'surfaceOpacitySettings';
 const SIDEBAR_KEY = 'sidebarOpacitySettings';
@@ -9,7 +10,7 @@ function getSettings(key, defaults) {
 }
 
 const SURFACE_DEFAULTS = {
-  surfaceOpacity: 85, heroOpacity: 30, bgOpacity: 90, contentStart: 0,
+  surfaceOpacity: 85, heroOpacity: DEFAULT_HERO_OPACITY, bgOpacity: 90, contentStart: 0,
   whiteWash: 0, cardBg: 90, cardOpacity: 95, cmdBackdrop: 85, applyAll: true,
   fontDarker: 0, fontLighter: 100, fontSize: 100,
   bgVideoOpacity: 90, heroVideoHeight: 100, glow: 0,
