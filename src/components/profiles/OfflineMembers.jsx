@@ -1,0 +1,41 @@
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { UserRound } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+export default function OfflineMembers({ filters }) {
+  const query = useInfiniteQuery({
+    queryKey: ['offline-directory', filters],
+    queryFn: async ({ pageParam }) => (await base44.functions.invoke('listOfflineMembers', { ...filters, cursor: pageParam })).data,
+    initialPageParam: null,
+    getNextPageParam: page => page.nextCursor ?? undefined,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const members = query.data?.pages.flatMap(page => page.items) ?? [];
+  const total = query.data?.pages[0]?.total;
+  return <section aria-labelledby="offline-members-heading">
+    <div className="mb-4 flex items-center gap-2">
+      <span className="size-2.5 rounded-full bg-muted-foreground" aria-hidden="true" />
+      <h2 id="offline-members-heading" className="text-lg font-semibold">Offline</h2>
+      {total !== undefined && <Badge variant="secondary">{total}</Badge>}
+    </div>
+    {query.isPending ? <p role="status">Loading offline members…</p> : null}
+    {query.isError && !members.length ? <div role="alert">Offline members couldn’t be loaded. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button></div> : null}
+    {query.isSuccess && !members.length && <p>No offline members match these filters.</p>}
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {members.map(member => <article key={member.id} data-readable-surface className="flex min-w-0 items-center gap-3 rounded-xl border bg-card p-4 text-card-foreground">
+        <Avatar className="shrink-0"><AvatarImage src={member.avatar} alt="" /><AvatarFallback><UserRound aria-hidden="true" className="size-4" /></AvatarFallback></Avatar>
+        <div className="min-w-0 break-words">
+          {member.publicCard ? <Link className="font-semibold hover:underline" to={`/v/${encodeURIComponent(member.publicCard)}`}>{member.name || 'Member'}</Link> : <p className="font-semibold">{member.name || 'Member'}</p>}
+          {member.handle && <p className="text-sm text-muted-foreground">@{member.handle}</p>}
+          {member.rank && <p className="text-xs capitalize text-muted-foreground">{member.rank}</p>}
+        </div>
+      </article>)}
+    </div>
+    {(query.hasNextPage || query.isFetchNextPageError) && <Button className="mt-4" variant="outline" disabled={query.isFetching} onClick={() => query.fetchNextPage()}>{query.isFetchingNextPage ? 'Loading…' : query.isFetchNextPageError ? 'Retry loading more' : 'Load more offline members'}</Button>}
+  </section>;
+}

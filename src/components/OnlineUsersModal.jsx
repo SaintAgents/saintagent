@@ -30,12 +30,14 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getRPRank } from '@/components/reputation/rpUtils';
+import OfflineMembers from '@/components/profiles/OfflineMembers';
 
 export default function OnlineUsersModal({ open, onClose, aboveCanopy = false }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState('all');
   const [rankFilter, setRankFilter] = useState('all');
   const [sortBy, setSortBy] = useState('recent');
+  const [showOffline, setShowOffline] = useState(false);
 
   const { data: profiles = [] } = useQuery({
     queryKey: ['allProfiles'],
@@ -120,6 +122,10 @@ export default function OnlineUsersModal({ open, onClose, aboveCanopy = false })
             <Users className="w-5 h-5 text-emerald-600" />
             Online Now ({onlineProfiles.length})
           </DialogTitle>
+          <div className="flex gap-2 pt-2" aria-label="Member availability">
+            <Button type="button" size="sm" variant={showOffline ? 'outline' : 'default'} aria-pressed={!showOffline} onClick={() => setShowOffline(false)}>Online</Button>
+            <Button type="button" size="sm" variant={showOffline ? 'default' : 'outline'} aria-pressed={showOffline} onClick={() => setShowOffline(true)}>Offline</Button>
+          </div>
         </DialogHeader>
 
         {/* Filters & Sort */}
@@ -173,15 +179,16 @@ export default function OnlineUsersModal({ open, onClose, aboveCanopy = false })
             </Select>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-slate-600">
+          {!showOffline && <div className="flex items-center gap-2 text-sm text-slate-600">
             <span className="font-medium">{filteredProfiles.length}</span>
             <span>users found</span>
-          </div>
+          </div>}
         </div>
 
         {/* Users List */}
         <ScrollArea className="h-[60vh] px-6">
           <div className="py-4 space-y-6">
+            {showOffline ? <OfflineMembers filters={{ search: searchQuery, region: regionFilter, rp_rank_code: rankFilter, sort: sortBy }} /> : <>
             {Object.entries(byRegion).map(([region, users]) => (
               <div key={region}>
                 <div className="flex items-center gap-2 mb-3 sticky top-0 z-10 bg-white/90 backdrop-blur py-2">
@@ -261,6 +268,7 @@ export default function OnlineUsersModal({ open, onClose, aboveCanopy = false })
                 <p className="text-sm text-slate-400 mt-1">Try adjusting your filters</p>
               </div>
             )}
+            </>}
           </div>
         </ScrollArea>
       </DialogContent>

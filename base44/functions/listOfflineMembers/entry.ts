@@ -1,0 +1,58 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+
+const searchable = ['display_name', 'handle', 'bio', 'sa_number', 'alias'];
+const text = (value: unknown) => typeof value === 'string' ? value.trim().slice(0, 100) : '';
+const regex = (value: string) => ({ $regex: `(?i)${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}` });
+
+export default async function(req: Request): Promise<Response> {
+  try {
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me().catch(e => e.status === 401 ? null : Promise.reject(e));
+    if (!user) return Response.json({ error: 'Sign-in required' }, { status: 401 });
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') return Response.json({ error: 'Invalid request' }, { status: 400 });
+    const db = api.asServiceRole.entities;
+    const cutoff = new Date(Date.now() - 10 * 60_000).toISOString();
+    const active = new Set([user.email, user.id]);
+    let presenceCursor;
+    do {
+      const page = await db.LiveStatus.filter({ last_heartbeat: { $gt: cutoff }, status: { $ne: 'offline' } }, { limit: 200, cursor: presenceCursor, fields: ['user_id'] });
+      for (const row of page.items) if (row.user_id && !/demo|saintagents\.app/i.test(row.user_id)) active.add(row.user_id);
+      presenceCursor = page.has_more ? page.next_cursor : undefined;
+    } while (presenceCursor);
+
+    const clauses: object[] = [
+      { $or: [{ profile_visibility: { $in: ['public', 'members_only'] } }, { profile_visibility: { $exists: false } }] },
+      { 'visibility_settings.show_in_search': { $ne: false } },
+      { user_id: { $exists: true, $nin: [...active, ''] } },
+    ];
+    const search = text(body.search).replace(/^@/, '');
+    if (search) clauses.push({ $or: searchable.map(field => ({ [field]: regex(search) })) });
+    for (const field of ['rp_rank_code', 'region', 'human_design_type', 'enneagram_type', 'spiritual_practices']) {
+      const value = text(body[field]);
+      if (value && value !== 'all') clauses.push({ [field]: value });
+    }
+    for (const field of ['astrological_sign', 'mbti_type', 'skills', 'location']) {
+      const value = text(body[field]);
+      if (value && value !== 'all') clauses.push({ [field]: regex(value) });
+      if (field === 'location' && value && value !== 'all') clauses.push({ 'visibility_settings.show_location': { $ne: false } });
+    }
+    const { minRP, maxRP } = body;
+    if (Number.isFinite(minRP) && minRP > 0) clauses.push({ rp_points: { $gte: minRP } });
+    if (Number.isFinite(maxRP) && maxRP < 10000) clauses.push({ $or: [{ rp_points: { $lte: maxRP } }, { rp_points: { $exists: false } }] });
+    const query = { $and: clauses };
+    const cursor = typeof body.cursor === 'string' ? body.cursor.slice(0, 2048) : undefined;
+    const sorts: Record<string, string> = { name: 'display_name', recent: '-updated_date', influence: '-influence_score' };
+    const sort = Object.hasOwn(sorts, body.sort) ? sorts[body.sort] : '-rank_points';
+    const [page, totals] = await Promise.all([
+      db.UserProfile.filter(query, { sort, cursor, limit: 24, fields: ['id', 'display_name', 'handle', 'avatar_url', 'rp_rank_code', 'profile_visibility', 'sa_number'] }),
+      cursor ? null : db.UserProfile.aggregate({ query, countDistinct: 'user_id' }),
+    ]);
+    const total = totals?.rows?.[0]?.count_distinct_user_id ?? (cursor ? undefined : 0);
+    const items = page.items.map(row => ({ id: row.id, name: row.display_name, handle: row.handle, avatar: row.avatar_url, rank: row.rp_rank_code, publicCard: row.profile_visibility !== 'members_only' && /^[a-z0-9_-]+$/i.test(row.sa_number || '') ? String(row.sa_number) : undefined }));
+    return Response.json({ items, total, nextCursor: page.has_more ? page.next_cursor : null });
+  } catch (error) {
+    console.error('Offline directory unavailable', error?.status ?? error?.name);
+    return Response.json({ error: 'Could not load offline members' }, { status: 500 });
+  }
+}

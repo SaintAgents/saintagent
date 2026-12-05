@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
 import ProfileDataSlate from '@/components/profiles/ProfileDataSlate';
+import OfflineMembers from '@/components/profiles/OfflineMembers';
 import NetworkMapView from '@/components/profiles/NetworkMapView';
 import MiniDatingCard from '@/components/profiles/MiniDatingCard';
 import BackButton from '@/components/hud/BackButton';
@@ -318,7 +319,7 @@ export default function Profiles() {
   };
 
   const onlineProfiles = filteredProfiles.filter(isUserOnline);
-  const offlineProfiles = filteredProfiles.filter(p => !isUserOnline(p));
+  const offlineFilters = { search: searchQuery, sort: sortBy, rp_rank_code: rankFilter, region: regionFilter, minRP: rpRange[0], maxRP: rpRange[1], skills: skillFilter, astrological_sign: astroFilter, human_design_type: humanDesignFilter, enneagram_type: enneagramFilter, mbti_type: mbtiFilter, spiritual_practices: practiceFilter, location: locationFilter };
 
   const activeFilterCount = [
     rankFilter !== 'all' ? 1 : 0,
@@ -785,7 +786,7 @@ export default function Profiles() {
               <div key={i} className="h-48 bg-white dark:bg-[#0a0a0a] rounded-xl animate-pulse border border-slate-200 dark:border-slate-700" />
             ))}
           </div>
-        ) : filteredProfiles.length === 0 ? (
+        ) : filteredProfiles.length === 0 && (viewMode !== 'grid' || showOnlineOnly) ? (
           <div className="text-center py-20">
             <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
               <Filter className="w-10 h-10 text-slate-300 dark:text-slate-600" />
@@ -861,35 +862,7 @@ export default function Profiles() {
               )}
             </div>
 
-            {/* Offline Users Section */}
-            {!showOnlineOnly && (
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Offline</h2>
-                  <Badge className="bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                    {offlineProfiles.length}
-                  </Badge>
-                </div>
-                {offlineProfiles.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                    {offlineProfiles.map((profile) => (
-                      <ProfileDataSlate 
-                        key={profile.id} 
-                        profile={profile} 
-                        recentMissions={missionsByUser[profile.user_id]}
-                        onTagClick={handleTagClick}
-                        isOnline={false}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
-                    No offline users
-                  </div>
-                )}
-              </div>
-            )}
+            {!showOnlineOnly && <OfflineMembers filters={offlineFilters} />}
           </div>
         )}
       </div>
