@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { heroMedia, heroThemeMatches, useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
+import { heroMedia, heroThemeMatches, isBackgroundVideoHidden, isConfiguredHeroImageHidden, useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
 
 export function SurfaceMedia({ config, className = 'absolute inset-0 -z-10', theme, opacity }) {
   const media = heroMedia(config), image = config.mode === 'image';
@@ -52,6 +52,7 @@ export default function SurfaceHeroLayer({ surface, theme, fallback, visible = t
     return () => observer.disconnect();
   }, [theme, visible]);
   const config = state.surfaces?.[surface] || fallback, currentTheme = theme || detected;
-  if (!visible || !desktop || state.hidden || !config?.enabled || !heroMedia(config).length || !heroThemeMatches(config, currentTheme)) return null;
+  const mediaHidden = config?.mode === 'image' ? isConfiguredHeroImageHidden(state) : isBackgroundVideoHidden(state);
+  if (!visible || !desktop || mediaHidden || !config?.enabled || !heroMedia(config).length || !heroThemeMatches(config, currentTheme)) return null;
   return <SurfaceMedia key={config.mode} config={config} theme={currentTheme} opacity={opacity} />;
 }

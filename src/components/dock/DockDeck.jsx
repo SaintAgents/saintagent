@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import CanopyResize from '@/components/canopy/CanopyResize';
 import { VIDEO_LIBRARY } from '@/components/hud/videoLibrary';
 import SurfaceHeroLayer from '@/components/hero/SurfaceHeroLayer';
-import { useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
+import { isBackgroundVideoHidden, useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
 import DockFooter from '@/components/dock/DockFooter';
 import DockHeader from '@/components/dock/DockHeader';
 import DockFolders from '@/components/dock/DockFolders';
@@ -72,7 +72,7 @@ export default function DockDeck({user, disabled, preview = false, children}) {
     {!shown && <Button ref={launcher} className="dock-launcher" data-dock-handle={compactLauncher ? '' : undefined} variant="outline" onClick={() => setOpen(true)} aria-label="Open Dock Deck" title="Open Dock Deck" aria-controls="dock-deck" aria-expanded={false}><DockDeckIcon />{!compactLauncher && prefs.label && 'Dock Deck'}</Button>}
     <aside ref={panel} id="dock-deck" aria-label="Dock Deck" aria-hidden={!shown} {...(!shown ? {inert:''} : {})} className="dock-panel" style={{width,'--dock-video-opacity':prefs.opacity/100}}>
       {wide && <><CanopyResize label="Resize Dock Deck" className="dock-resize" direction="left" value={width} min={320} max={max} onChange={resize} /><button type="button" className="dock-edge" aria-label="Collapse Dock Deck" title="Collapse Dock Deck" onClick={close}><ChevronRight size={16} /></button></>}
-      {!preview && heroes.surfaces?.dock ? <SurfaceHeroLayer surface="dock" visible={shown} /> : shown && prefs.video && (preview || !heroes.hidden) && <video className="dock-video" aria-hidden="true" src={VIDEO_LIBRARY[0].url} autoPlay muted loop playsInline />}
+      {!preview && heroes.surfaces?.dock ? <SurfaceHeroLayer surface="dock" visible={shown} /> : shown && prefs.video && (preview || !isBackgroundVideoHidden(heroes)) && <video className="dock-video" aria-hidden="true" src={VIDEO_LIBRARY[0].url} autoPlay muted loop playsInline />}
       <DockHeader {...{prefs,deck,commit,close,openModal,compactLauncher,preview}} configured={Boolean(heroes.surfaces?.dock)} />
       <div ref={scroll} className="dock-scroll">
         <DockFolders {...{prefs,commit,openModal,showFolders}} />

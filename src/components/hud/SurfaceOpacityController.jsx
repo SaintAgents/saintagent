@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DEFAULT_HERO_OPACITY } from '@/components/hud/heroOpacityDefault';
+import { useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
 
 const STORAGE_KEY = 'surfaceOpacitySettings';
 const SIDEBAR_KEY = 'sidebarOpacitySettings';
@@ -20,6 +21,7 @@ const SURFACE_DEFAULTS = {
 const SIDEBAR_DEFAULTS = { sidebarOpacity: 100, sidebarBg: 90, fontBrightness: 100 };
 
 export default function SurfaceOpacityController() {
+  const { imageHidden } = useSurfaceHeroes();
   const [surface, setSurface] = useState(() => getSettings(STORAGE_KEY, SURFACE_DEFAULTS));
   const [sidebar, setSidebar] = useState(() => getSettings(SIDEBAR_KEY, SIDEBAR_DEFAULTS));
 
@@ -43,6 +45,10 @@ export default function SurfaceOpacityController() {
   const heroImages = 'main :is(img.hero-image, .page-hero > img, img.ob-hero-image)';
 
   const surfaceCss = `
+    ${imageHidden ? `
+    html:root ${heroImages} { visibility: hidden !important; }
+    main .page-hero { background-image: none !important; }
+    ` : ''}
     ${brightness !== 100 || contrast !== 100 ? `
     html:root [data-hero-image-layer] { filter: ${heroTone}; }
     html:root:not([data-theme='hacker']) ${heroImages} {

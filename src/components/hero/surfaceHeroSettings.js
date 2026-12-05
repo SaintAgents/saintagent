@@ -20,7 +20,15 @@ export function saveSurfaceHero(surface, config, releaseVisibility) {
   localStorage.setItem(key, JSON.stringify(next)); saved = next; preview = null; publish();
 }
 export function toggleSurfaceHeroes() {
-  const next = { ...saved, hidden: !saved.hidden };
+  const next = { ...saved, hidden: !saved.hidden, imageHidden: undefined, videoHidden: undefined };
+  localStorage.setItem(key, JSON.stringify(next)); saved = next; publish();
+}
+export const isConfiguredHeroImageHidden = state => Boolean(state.imageHidden ?? state.hidden);
+export const isBackgroundVideoHidden = state => Boolean(state.videoHidden ?? state.hidden);
+export function toggleHeroMedia(mode) {
+  const next = mode === 'image'
+    ? { ...saved, imageHidden: !isConfiguredHeroImageHidden(saved) }
+    : { ...saved, videoHidden: !isBackgroundVideoHidden(saved) };
   localStorage.setItem(key, JSON.stringify(next)); saved = next; publish();
 }
 export const openSurfaceHero = (surface, label, { preset, trigger = document.activeElement } = {}) => window.dispatchEvent(new CustomEvent('openSurfaceHero', { detail: { surface, label, trigger, preset } }));

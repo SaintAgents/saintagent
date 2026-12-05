@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { getHackerVideoConfig } from '@/components/hud/videoLibrary';
-import { heroMedia, heroThemeMatches, routeHeroKey, useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
+import { heroMedia, heroThemeMatches, isBackgroundVideoHidden, isConfiguredHeroImageHidden, routeHeroKey, useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
 import { SurfaceMedia } from '@/components/hero/SurfaceHeroLayer';
 
 const STORAGE_KEY = 'videoBgSettings';
@@ -41,7 +41,8 @@ export default function VideoBackgroundLayer({ currentPageName, theme }) {
     : surfaceConfig?.videoUrl && surfaceConfig.enabled ? surfaceConfig : globalConfig;
   const legacyActive = Boolean(config?.videoUrl && config.enabled && (theme === 'hacker'
     || (config.themeFilter !== 'light' || theme === 'light') && (config.themeFilter !== 'dark' || theme === 'dark')));
-  const active = !heroes.hidden && (scoped ? useScoped : legacyActive);
+  const mediaHidden = useScoped && scoped.mode === 'image' ? isConfiguredHeroImageHidden(heroes) : isBackgroundVideoHidden(heroes);
+  const active = !mediaHidden && (scoped ? useScoped : legacyActive);
 
   useEffect(() => {
     if (active) document.documentElement.setAttribute('data-video-active', 'true');
