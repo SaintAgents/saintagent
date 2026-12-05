@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import MagicFillFieldList from '@/components/ai/MagicFillFieldList';
+import { normalizeProfileField, saveCompletionFields } from '@/components/ai/profileCompletionFields';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -88,14 +90,23 @@ const FIELD_CONFIG = {
 };
 
 
-export default function AIProfileCompletionPrompt({ profile, showCard = true, onComplete }) {
+export default function AIProfileCompletionPrompt({ profile: savedProfile, showCard = true, onComplete }) {
   const queryClient = useQueryClient();
+  const { data: skills, isError: skillsError } = useQuery({
+    queryKey: ['skills', savedProfile?.user_id],
+    queryFn: () => base44.entities.Skill.filter({ user_id: savedProfile.user_id }),
+    enabled: !!savedProfile?.user_id,
+    staleTime: 30 * 60 * 1000,
+  });
+  const profile = savedProfile && { ...savedProfile, interests: savedProfile.interest_tags || [],
+    core_values: savedProfile.values_tags || [], skills: skills?.filter(skill => skill.type !== 'seek').map(skill => skill.skill_name) || [] };
   const [analysis, setAnalysis] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [activeField, setActiveField] = useState(null);
   const [formData, setFormData] = useState({});
   const [magicFilling, setMagicFilling] = useState(false);
   const [magicResults, setMagicResults] = useState(null);
+  const [magicError, setMagicError] = useState(false);
   const [dismissed, setDismissed] = useState(() => {
     try {
       return localStorage.getItem('profileCompletionDismissed') === 'true';
@@ -130,6 +141,7 @@ export default function AIProfileCompletionPrompt({ profile, showCard = true, on
     
     return Object.entries(FIELD_CONFIG)
       .filter(([field]) => {
+        if (field === 'skills' && !skills && !skillsError) return false;
         const value = profile[field];
         return !value || (Array.isArray(value) && value.length === 0) || (typeof value === 'string' && !value.trim());
       })
@@ -138,6 +150,17 @@ export default function AIProfileCompletionPrompt({ profile, showCard = true, on
   };
 
   const missingFields = getMissingFields();
+  const priorities = (analysis?.priority_fields || []).slice(0, 3);
+  const recommendations = [...missingFields].sort((a, b) => {
+    const order = field => { const index = priorities.findIndex(item => item.field === field); return index < 0 ? priorities.length : index; };
+    return order(a.field) - order(b.field);
+  });
+  const magicFields = missingFields.map(({ field }) => field).filter(field => field !== 'avatar_url');
+  const openField = (field, value = profile?.[field]) => {
+    updateMutation.reset();
+    setFormData({ [field]: normalizeProfileField(field, value) });
+    setActiveField(field);
+  };
 
   // AI Analysis
   const analyzeProfile = async () => {
@@ -197,12 +220,13 @@ Provide:
 
   // Magic Fill All - AI generates all missing fields at once
   const handleMagicFill = async () => {
-    if (!profile) return;
+    if (!profile || !magicFields.length) return;
+    setMagicError(false);
     setMagicFilling(true);
     try {
       const profileContext = `Name: ${profile.display_name}\nBio: ${profile.bio || 'Not set'}\nSkills: ${(profile.skills || []).join(', ') || 'None'}\nInterests: ${(profile.interests || []).join(', ') || 'None'}\nPractices: ${(profile.spiritual_practices || []).join(', ') || 'None'}\nValues: ${(profile.core_values || []).join(', ') || 'None'}\nLocation: ${profile.location || 'Not set'}\nMystical ID: ${profile.mystical_identifier || ''}\nSign: ${profile.astrological_sign || ''}`;
       
-      const missing = missingFields.map(f => f.field).filter(f => f !== 'avatar_url');
+      const missing = magicFields;
       
       const response = await base44.integrations.Core.InvokeLLM({
         prompt: `Generate profile content for these missing fields: ${missing.join(', ')}
@@ -215,7 +239,7 @@ For each field, generate the best possible content that feels authentic and pers
 - interests: array of 5-8 interest topics
 - spiritual_practices: array of 3-5 practices (use snake_case like "sound_healing")
 - core_values: array of 4-6 values
-- location: best guess city/country format
+- location: only format a location explicitly known from the profile; otherwise omit it. Never invent a location, credentials, or experiences.
 
 Only include fields that are in the missing list: ${missing.join(', ')}`,
         response_json_schema: {
@@ -235,64 +259,60 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
       // Filter to only missing fields
       const filtered = {};
       missing.forEach(f => {
-        if (response[f]) filtered[f] = response[f];
+        const value = normalizeProfileField(f, response?.[f]);
+        if (value.length) filtered[f] = value;
       });
-      setMagicResults({ fields: filtered, summary: response.summary });
-    } catch (err) {
-      console.error('Magic fill failed:', err);
+      setMagicResults({ fields: filtered, summary: response?.summary });
+    } catch {
+      setMagicError(true);
     } finally {
       setMagicFilling(false);
     }
   };
 
-  const applyMagicResults = async () => {
-    if (!magicResults?.fields || !profile?.id) return;
-    updateMutation.mutate(magicResults.fields);
-    setMagicResults(null);
+  const applyMagicResults = () => {
+    if (!profile?.id || !Object.keys(magicResults?.fields || {}).length) return;
+    updateMutation.mutate(magicResults.fields, { onSuccess: () => setMagicResults(null) });
   };
 
   // Auto-analyze on mount if profile is incomplete
   useEffect(() => {
-    if (profile && completionPercent < 80 && !analysis && !dismissed) {
+    if ((skills || skillsError) && profile && completionPercent < 80 && !analysis && !dismissed) {
       // Only auto-analyze if significantly incomplete
       if (completionPercent < 50) {
         analyzeProfile();
       }
     }
-  }, [profile?.id]);
+  }, [profile?.id, !!skills, skillsError]);
 
   // Update profile mutation
   const updateMutation = useMutation({
-    mutationFn: async (updates) => {
-      await base44.entities.UserProfile.update(profile.id, updates);
-    },
-    onSuccess: () => {
+    mutationFn: updates => saveCompletionFields(profile, updates),
+    onSuccess: (_, updates) => {
       queryClient.invalidateQueries({ queryKey: ['myProfile'] });
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-      setActiveField(null);
-      setFormData({});
+      if (updates.skills) queryClient.invalidateQueries({ queryKey: ['skills', profile.user_id] });
+      if (!Object.hasOwn(updates, 'avatar_url')) {
+        setActiveField(null);
+        setFormData({});
+      }
       onComplete?.();
     }
   });
 
+  const fieldValue = activeField ? normalizeProfileField(activeField, formData[activeField]) : '';
   const handleSaveField = () => {
-    if (!activeField || !formData[activeField]) return;
-    
-    const value = formData[activeField];
-    const updates = {};
-    
-    // Handle array fields
-    if (['skills', 'interests', 'spiritual_practices', 'core_values'].includes(activeField)) {
-      updates[activeField] = Array.isArray(value) ? value : value.split(',').map(s => s.trim()).filter(Boolean);
-    } else {
-      updates[activeField] = value;
+    if (!activeField || !fieldValue.length) return;
+    if (magicResults) {
+      setMagicResults(previous => ({ ...previous, fields: { ...previous.fields, [activeField]: fieldValue } }));
+      setActiveField(null);
+      return;
     }
-    
-    updateMutation.mutate(updates);
+    updateMutation.mutate({ [activeField]: fieldValue });
   };
 
   const toggleArrayItem = (field, item) => {
-    const current = formData[field] || profile[field] || [];
+    const current = normalizeProfileField(field, formData[field]);
     const updated = current.includes(item)
       ? current.filter(i => i !== item)
       : [...current, item];
@@ -321,7 +341,7 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
     }
   };
 
-  if (dismissed || completionPercent >= 95) {
+  if (dismissed || (completionPercent >= 95 && !activeField && !magicResults)) {
     return null;
   }
 
@@ -412,34 +432,18 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
                 <p className="text-xs text-violet-700">{magicResults.summary}</p>
               </div>
 
-              <div className="space-y-2 max-h-56 overflow-y-auto">
-                {Object.entries(magicResults.fields).map(([field, value]) => {
-                  const config = FIELD_CONFIG[field];
-                  if (!config) return null;
-                  const Icon = config.icon;
-                  return (
-                    <div key={field} className="p-3 rounded-lg bg-white border border-emerald-200">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Icon className={cn("w-4 h-4", config.color)} />
-                        <span className="text-xs font-medium text-slate-700">{config.label}</span>
-                        <CheckCircle2 className="w-3 h-3 text-emerald-500 ml-auto" />
-                      </div>
-                      <p className="text-xs text-slate-600">
-                        {Array.isArray(value) ? value.join(', ') : value}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
+              <p className="text-sm text-muted-foreground">Open any draft to edit it or get more suggestions before applying.</p>
+              <MagicFillFieldList fields={magicResults.fields} config={FIELD_CONFIG} onEdit={openField} disabled={updateMutation.isPending} />
+              {updateMutation.isError && <p role="alert" className="text-sm text-destructive">Could not apply all changes. Your drafts are still here; try again.</p>}
 
               <div className="flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={() => setMagicResults(null)}>
+                <Button variant="outline" className="flex-1" disabled={updateMutation.isPending} onClick={() => { updateMutation.reset(); setMagicResults(null); }}>
                   Discard
                 </Button>
                 <Button 
                   className="flex-1 gap-2 bg-emerald-600 hover:bg-emerald-700" 
                   onClick={applyMagicResults}
-                  disabled={updateMutation.isPending}
+                  disabled={updateMutation.isPending || !Object.keys(magicResults.fields).length}
                 >
                   {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                   Apply All
@@ -453,7 +457,7 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
                 <Button
                   className="gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-md"
                   onClick={handleMagicFill}
-                  disabled={magicFilling}
+                  disabled={magicFilling || !magicFields.length}
                 >
                   {magicFilling ? (
                     <>
@@ -477,6 +481,7 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
                 </Button>
               </div>
 
+              {magicError && <p role="alert" className="text-sm text-destructive">Could not generate drafts. Try Magic Fill again.</p>}
               {/* AI Analysis */}
               {analysis ? (
                 <div className="space-y-3">
@@ -498,15 +503,15 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
                       Recommended to complete
                     </p>
                     <p className="text-xs text-violet-600 italic">{analysis.motivation_message}</p>
-                    {(analysis.priority_fields || []).slice(0, 3).map((item, idx) => {
-                      const fieldConfig = FIELD_CONFIG[item.field];
-                      if (!fieldConfig) return null;
+                    {recommendations.map(fieldConfig => {
+                      const item = priorities.find(priority => priority.field === fieldConfig.field);
                       const Icon = fieldConfig.icon;
                       
                       return (
                         <button
-                          key={idx}
-                          onClick={() => setActiveField(item.field)}
+                          key={fieldConfig.field}
+                          disabled={magicFilling}
+                          onClick={() => openField(fieldConfig.field)}
                           className="w-full flex items-start gap-3 p-3 rounded-lg bg-white border hover:border-violet-300 hover:shadow-sm transition-all text-left group"
                         >
                           <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center shrink-0", fieldConfig.bg)}>
@@ -514,8 +519,8 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-slate-900">{fieldConfig.label}</p>
-                            <p className="text-xs text-slate-500 line-clamp-2">{item.suggestion}</p>
-                            {item.example_values?.length > 0 && (
+                            <p className="text-xs text-slate-500 line-clamp-2">{item?.suggestion || fieldConfig.description}</p>
+                            {item?.example_values?.length > 0 && (
                               <div className="flex flex-wrap gap-1 mt-1.5">
                                 {item.example_values.slice(0, 3).map((v, i) => (
                                   <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-violet-50 text-violet-600 border border-violet-100">{v}</span>
@@ -543,12 +548,13 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
               ) : (
                 /* Missing fields list */
                 <div className="space-y-2">
-                  {missingFields.slice(0, 4).map((item) => {
+                  {missingFields.map((item) => {
                     const Icon = item.icon;
                     return (
                       <button
                         key={item.field}
-                        onClick={() => setActiveField(item.field)}
+                        disabled={magicFilling}
+                        onClick={() => openField(item.field)}
                         className="w-full flex items-center gap-3 p-3 rounded-lg bg-white border hover:border-violet-300 hover:shadow-sm transition-all"
                       >
                         <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center shrink-0", item.bg)}>
@@ -592,6 +598,7 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
 
       {/* Field Edit Dialog */}
       <ProfileFieldEditDialog
+        key={activeField || 'closed'}
         activeField={activeField}
         onClose={() => setActiveField(null)}
         fieldConfig={FIELD_CONFIG}
@@ -600,6 +607,10 @@ Only include fields that are in the missing list: ${missing.join(', ')}`,
         setFormData={setFormData}
         toggleArrayItem={toggleArrayItem}
         onSave={handleSaveField}
+        onAvatarUpdate={url => updateMutation.mutateAsync({ avatar_url: url })}
+        isDraft={!!magicResults}
+        canSave={!!fieldValue.length}
+        hasSaveError={updateMutation.isError}
         isSaving={updateMutation.isPending}
       />
     </>

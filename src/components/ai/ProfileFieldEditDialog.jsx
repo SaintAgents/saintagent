@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, CheckCircle2, User } from 'lucide-react';
+import { Loader2, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { createPageUrl } from '@/utils';
+import AvatarUploader from '@/components/profile/AvatarUploader';
+import { isProfileList, normalizeProfileField } from '@/components/ai/profileCompletionFields';
 import AIFieldAssistant from './AIFieldAssistant';
 
 const SUGGESTED_VALUES = [
@@ -33,6 +34,10 @@ export default function ProfileFieldEditDialog({
   setFormData,
   toggleArrayItem,
   onSave,
+  onAvatarUpdate,
+  isDraft,
+  canSave,
+  hasSaveError,
   isSaving
 }) {
   if (!activeField || !fieldConfig) return null;
@@ -41,12 +46,12 @@ export default function ProfileFieldEditDialog({
   if (!config) return null;
 
   return (
-    <Dialog open={!!activeField} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto">
+    <Dialog open onOpenChange={(open) => !open && !isSaving && onClose()}>
+      <DialogContent data-dark-contrast className="sm:max-w-md max-h-[85dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {React.createElement(config.icon, { className: cn("w-5 h-5", config.color) })}
-            Add {config.label}
+            {isDraft ? 'Edit draft:' : 'Edit'} {config.label}
           </DialogTitle>
           <DialogDescription>{config.description}</DialogDescription>
         </DialogHeader>
@@ -61,11 +66,7 @@ export default function ProfileFieldEditDialog({
                 onChange={(e) => setFormData(prev => ({ ...prev, bio: e.target.value }))}
                 className="min-h-[120px]"
               />
-              <AIFieldAssistant
-                field="bio"
-                profile={profile}
-                onApplySuggestion={(text) => setFormData(prev => ({ ...prev, bio: text }))}
-              />
+
             </div>
           )}
 
@@ -77,11 +78,7 @@ export default function ProfileFieldEditDialog({
                 value={formData.location || ''}
                 onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
               />
-              <AIFieldAssistant
-                field="location"
-                profile={profile}
-                onApplySuggestion={(text) => setFormData(prev => ({ ...prev, location: text }))}
-              />
+
             </div>
           )}
 
@@ -94,7 +91,6 @@ export default function ProfileFieldEditDialog({
               setFormData={setFormData}
               toggleArrayItem={toggleArrayItem}
               suggestions={SUGGESTED_SKILLS}
-              activeColor="bg-amber-500"
               hoverColor="hover:bg-amber-50"
               label="Select or add your skills:"
             />
@@ -109,7 +105,6 @@ export default function ProfileFieldEditDialog({
               setFormData={setFormData}
               toggleArrayItem={toggleArrayItem}
               suggestions={SUGGESTED_VALUES}
-              activeColor="bg-emerald-500"
               hoverColor="hover:bg-emerald-50"
               label="What principles guide your life?"
             />
@@ -124,7 +119,6 @@ export default function ProfileFieldEditDialog({
               setFormData={setFormData}
               toggleArrayItem={toggleArrayItem}
               suggestions={SUGGESTED_PRACTICES}
-              activeColor="bg-violet-500"
               hoverColor="hover:bg-violet-50"
               label="Select your practices:"
               formatLabel={(s) => s.replace(/_/g, ' ')}
@@ -139,40 +133,27 @@ export default function ProfileFieldEditDialog({
                 value={Array.isArray(formData.interests) ? formData.interests.join(', ') : formData.interests || ''}
                 onChange={(e) => setFormData(prev => ({ ...prev, interests: e.target.value }))}
               />
-              <AIFieldAssistant
-                field="interests"
-                profile={profile}
-                onApplySuggestion={(item) => {
-                  const current = Array.isArray(formData.interests)
-                    ? formData.interests
-                    : (formData.interests || '').split(',').map(s => s.trim()).filter(Boolean);
-                  const updated = [...new Set([...current, item])];
-                  setFormData(prev => ({ ...prev, interests: updated }));
-                }}
-              />
+
             </div>
           )}
 
-          {/* Avatar hint */}
-          {activeField === 'avatar_url' && (
-            <div className="text-center py-4">
-              <User className="w-16 h-16 text-slate-300 mx-auto mb-3" />
-              <p className="text-sm text-slate-600 mb-4">
-                Add a profile photo to help others recognize and connect with you.
-              </p>
-              <Button onClick={() => window.location.href = createPageUrl('Profile') + '?edit=true'}>
-                Go to Profile Settings
-              </Button>
-            </div>
-          )}
+          {activeField === 'avatar_url' && <AvatarUploader currentAvatar={profile.avatar_url} displayName={profile.display_name} onAvatarUpdate={onAvatarUpdate} />}
+          <AIFieldAssistant field={activeField} profile={profile} currentValue={formData[activeField]}
+            onApplySuggestion={value => setFormData(prev => ({
+              ...prev,
+              [activeField]: isProfileList(activeField)
+                ? normalizeProfileField(activeField, [...normalizeProfileField(activeField, prev[activeField]), value])
+                : value,
+            }))} />
         </div>
+        {hasSaveError && activeField !== 'avatar_url' && <p role="alert" className="text-sm text-destructive">Could not save this field. Your edits are still here; please try again.</p>}
 
         {activeField !== 'avatar_url' && (
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={onClose}>Cancel</Button>
-            <Button onClick={onSave} disabled={isSaving} className="gap-2 bg-violet-600 hover:bg-violet-700 text-white">
+            <Button variant="outline" onClick={onClose} disabled={isSaving}>Cancel</Button>
+            <Button onClick={onSave} disabled={isSaving || !canSave} className="gap-2">
               {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-              Save
+              {isDraft ? 'Save draft' : 'Save'}
             </Button>
           </div>
         )}
@@ -181,9 +162,16 @@ export default function ProfileFieldEditDialog({
   );
 }
 
-function ArrayFieldEditor({ field, profile, formData, setFormData, toggleArrayItem, suggestions, activeColor, hoverColor, label, formatLabel }) {
+function ArrayFieldEditor({ field, profile, formData, setFormData, toggleArrayItem, suggestions, hoverColor, label, formatLabel }) {
+  const [custom, setCustom] = React.useState('');
   const selected = formData[field] || profile?.[field] || [];
   const fmt = formatLabel || ((s) => s);
+  const addCustom = () => {
+    if (!custom.trim()) return;
+    const additions = normalizeProfileField(field, custom);
+    setFormData(prev => ({ ...prev, [field]: normalizeProfileField(field, [...normalizeProfileField(field, prev[field]), ...additions]) }));
+    setCustom('');
+  };
 
   return (
     <div className="space-y-3">
@@ -191,9 +179,9 @@ function ArrayFieldEditor({ field, profile, formData, setFormData, toggleArrayIt
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {selected.map((item) => (
-            <Badge key={item} className={cn(activeColor, "cursor-pointer capitalize")} onClick={() => toggleArrayItem(field, item)}>
+            <button type="button" key={item} className="rounded-full border bg-secondary px-2.5 py-1 text-xs font-medium capitalize text-secondary-foreground" aria-label={`Remove ${fmt(item)}`} onClick={() => toggleArrayItem(field, item)}>
               {fmt(item)} ×
-            </Badge>
+            </button>
           ))}
         </div>
       )}
@@ -209,31 +197,12 @@ function ArrayFieldEditor({ field, profile, formData, setFormData, toggleArrayIt
           </Badge>
         ))}
       </div>
-      {(field === 'skills') && (
-        <Input
-          placeholder="Add custom (press Enter)"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              const newItems = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
-              setFormData(prev => ({
-                ...prev,
-                [field]: [...new Set([...(prev[field] || profile?.[field] || []), ...newItems])]
-              }));
-              e.target.value = '';
-            }
-          }}
-        />
-      )}
-      <AIFieldAssistant
-        field={field}
-        profile={profile}
-        onApplySuggestion={(item) => {
-          setFormData(prev => ({
-            ...prev,
-            [field]: [...new Set([...(prev[field] || profile?.[field] || []), item])]
-          }));
-        }}
-      />
+      <div className="flex gap-2">
+        <Input aria-label="Custom item" placeholder="Add a custom item" value={custom}
+          onChange={event => setCustom(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); addCustom(); } }} />
+        <Button type="button" variant="outline" onClick={addCustom} disabled={!custom.trim()}>Add</Button>
+      </div>
     </div>
   );
 }
