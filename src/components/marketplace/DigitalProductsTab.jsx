@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Download, FileText, Package, Star, Search, Plus, ShoppingCart,
+  Download, FileText, Package, Star, Search, Plus, Handshake,
   BookOpen, Wrench, Music, Video, Layers, Tag, Upload, Coins, Eye
 } from "lucide-react";
 
@@ -25,7 +25,7 @@ const CATEGORY_LABELS = {
   personal_development: 'Personal Development', other: 'Other'
 };
 
-function ProductCard({ product, currentUser, onPurchase }) {
+function ProductCard({ product, currentUser, onBarter }) {
   const Icon = PRODUCT_ICONS[product.product_type] || Package;
   const isOwner = currentUser?.email === product.creator_id;
 
@@ -74,9 +74,9 @@ function ProductCard({ product, currentUser, onPurchase }) {
           {isOwner ? (
             <Badge variant="outline" className="text-xs">Your Product</Badge>
           ) : (
-            <Button size="sm" className="rounded-lg bg-violet-600 hover:bg-violet-700 gap-1.5 h-8" onClick={() => onPurchase(product)}>
-              <ShoppingCart className="w-3.5 h-3.5" />
-              Get
+            <Button size="sm" variant="outline" className="gap-1.5" disabled={!currentUser?.email || !product.creator_id} onClick={() => onBarter(product)}>
+              <Handshake className="w-3.5 h-3.5" />
+              Propose barter
             </Button>
           )}
         </div>
@@ -134,31 +134,14 @@ export default function DigitalProductsTab() {
     setNewProduct({ title: '', description: '', product_type: 'template', category: 'business', price_ggg: 10, features: '' });
   };
 
-  const handlePurchase = async (product) => {
-    if (!currentUser) return;
-    await base44.entities.ProductPurchase.create({
-      product_id: product.id,
-      buyer_id: currentUser.email,
-      buyer_name: profile?.display_name || currentUser.full_name,
-      seller_id: product.creator_id,
-      price_ggg: product.price_ggg,
-      status: 'completed'
-    });
-    await base44.entities.DigitalProduct.update(product.id, {
-      sales_count: (product.sales_count || 0) + 1,
-      total_revenue_ggg: (product.total_revenue_ggg || 0) + product.price_ggg
-    });
-    // Notify seller
-    await base44.entities.Notification.create({
-      user_id: product.creator_id,
-      type: 'digital_product',
-      title: `New sale: ${product.title}`,
-      message: `${profile?.display_name || 'Someone'} purchased your product for ${product.price_ggg} GGG`,
-      source_user_id: currentUser.email,
-      source_user_name: profile?.display_name,
-      source_user_avatar: profile?.avatar_url
-    });
-    queryClient.invalidateQueries({ queryKey: ['digitalProducts'] });
+  const handleBarter = (product) => {
+    if (!currentUser?.email || !product.creator_id || product.creator_id === currentUser.email) return;
+    document.dispatchEvent(new CustomEvent('openFloatingChat', { detail: {
+      recipientId: product.creator_id,
+      recipientName: product.creator_name,
+      recipientAvatar: product.creator_avatar,
+      draft: `Hi! Would you consider a barter for ${product.title}? I can offer `,
+    } }));
   };
 
   return (
@@ -195,6 +178,7 @@ export default function DigitalProductsTab() {
         </Button>
       </div>
 
+      {filtered.length > 0 && <p className="mb-4 text-sm text-muted-foreground">GGG checkout is not available yet. Use Propose barter to discuss an exchange with the seller.</p>}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1,2,3].map(i => <div key={i} className="h-64 bg-white rounded-xl animate-pulse" />)}
@@ -208,7 +192,7 @@ export default function DigitalProductsTab() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map(p => <ProductCard key={p.id} product={p} currentUser={currentUser} onPurchase={handlePurchase} />)}
+          {filtered.map(p => <ProductCard key={p.id} product={p} currentUser={currentUser} onBarter={handleBarter} />)}
         </div>
       )}
 

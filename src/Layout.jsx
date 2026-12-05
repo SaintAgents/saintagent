@@ -269,7 +269,9 @@ function AuthenticatedLayout({ children, currentPageName }) {
         setFloatingChat({
           recipientId: e.detail.recipientId,
           recipientName: e.detail.recipientName || 'User',
-          recipientAvatar: e.detail.recipientAvatar || ''
+          recipientAvatar: e.detail.recipientAvatar || '',
+          draft: e.detail.draft,
+          draftKey: e.detail.draft ? e.timeStamp : undefined
         });
       }
     };
@@ -1948,6 +1950,8 @@ function AuthenticatedLayout({ children, currentPageName }) {
       {/* Floating Chat Widget */}
       {floatingChat && (
         <FloatingChatWidget
+          key={floatingChat.draftKey}
+          initialMessage={floatingChat.draft}
           recipientId={floatingChat.recipientId}
           recipientName={floatingChat.recipientName}
           recipientAvatar={floatingChat.recipientAvatar}

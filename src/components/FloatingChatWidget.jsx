@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
 import IcebreakerPrompts from '@/components/messages/IcebreakerPrompts';
 import EmojiPicker from '@/components/messages/EmojiPicker';
 
-export default function FloatingChatWidget({ recipientId, recipientName, recipientAvatar, onClose }) {
-  const [message, setMessage] = useState('');
+export default function FloatingChatWidget({ recipientId, recipientName, recipientAvatar, onClose, initialMessage = '' }) {
+  const [message, setMessage] = useState(initialMessage);
   const [minimized, setMinimized] = useState(false);
   const [videoCallOpen, setVideoCallOpen] = useState(false);
   const [videoFullscreen, setVideoFullscreen] = useState(false);

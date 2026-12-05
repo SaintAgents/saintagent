@@ -41,7 +41,7 @@ export default function Marketplace() {
   // Track visit for quest system
   React.useEffect(() => { try { localStorage.setItem('quest_visited_marketplace', '1'); } catch {} }, []);
 
-  const [tab, setTab] = useState('browse');
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).has('create') ? 'browse' : 'digital');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState('grid');
   const [createOpen, setCreateOpen] = useState(() => new URLSearchParams(window.location.search).get('create') === 'opportunity');
@@ -120,7 +120,7 @@ export default function Marketplace() {
             <ForwardButton className="text-white/80 hover:text-white" />
           </div>
           <div className="p-4 rounded-2xl bg-black/[0.04] backdrop-blur-sm border border-white/20 mt-4">
-            <p className="text-white/80 text-base tracking-wider">Offer your skills, find mentors, and grow together</p>
+            <p className="text-white/80 text-base tracking-wider">Shop products, propose a barter, or book a service</p>
           </div>
           <div className="flex items-center justify-center gap-2">
             <Button data-tour-create-listing className="rounded-xl bg-violet-600 hover:bg-violet-700 gap-2" onClick={() => setCreateOpen(true)}>
@@ -237,18 +237,18 @@ export default function Marketplace() {
         {/* Tabs */}
         <Tabs value={tab} onValueChange={setTab} className="mb-6">
           <TabsList className="w-full grid grid-cols-5 h-11 bg-white rounded-xl border">
+            <TabsTrigger value="digital" className="rounded-lg gap-1.5">
+              <Package className="hidden sm:block w-3.5 h-3.5" />
+              Products
+            </TabsTrigger>
             <TabsTrigger value="browse" className="rounded-lg">
-              All Listings
+              Services
             </TabsTrigger>
             <TabsTrigger value="offers" className="rounded-lg">
               Offers ({listings.filter((l) => l.listing_type === 'offer').length})
             </TabsTrigger>
             <TabsTrigger value="requests" className="rounded-lg">
               Requests ({listings.filter((l) => l.listing_type === 'request').length})
-            </TabsTrigger>
-            <TabsTrigger value="digital" className="rounded-lg gap-1.5">
-              <Package className="w-3.5 h-3.5" />
-              Digital Assets
             </TabsTrigger>
             <TabsTrigger value="recurring" className="rounded-lg gap-1.5">
               <Repeat className="w-3.5 h-3.5" />
