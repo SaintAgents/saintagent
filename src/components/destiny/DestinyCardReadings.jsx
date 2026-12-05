@@ -1,4 +1,4 @@
-import PlayingCardFace from '@/components/destiny/PlayingCardFace';
+import DestinyCardPreview from '@/components/destiny/DestinyCardPreview';
 import { getDestinyCardMeaning } from '@/components/destiny/destinyCardsData';
 import { calcPlayingCards } from '@/lib/mysticalCalc';
 
@@ -12,16 +12,9 @@ export default function DestinyCardReadings({ profile, className, showEmpty = fa
   return (
     <section aria-label="Destiny Cards" className={className}>
       <h3 className="mb-2 text-sm font-semibold text-slate-900">Destiny Cards</h3>
-      {cards.length ? <div className="grid gap-3 sm:grid-cols-2">
+      {cards.length ? <div className="flex flex-wrap gap-2">
         {cards.map(({ label, card, reading }) => (
-          <article key={label} className="flex min-w-0 items-start gap-3 rounded-lg border bg-slate-50 p-3">
-            <PlayingCardFace card={card} />
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-600">{label}</p>
-              <p className="text-sm font-semibold text-slate-900">{reading.title}</p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-700">{reading.meaning}</p>
-            </div>
-          </article>
+          <DestinyCardPreview key={label} label={label} card={card} reading={reading} />
         ))}
       </div> : <p className="text-sm text-slate-600">Add your birthday to calculate your Birth Card.</p>}
     </section>
