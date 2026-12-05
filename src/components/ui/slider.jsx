@@ -3,7 +3,7 @@ import * as SliderPrimitive from "@radix-ui/react-slider"
 
 import { cn } from "@/lib/utils"
 
-const Slider = React.forwardRef(({ className, ...props }, ref) => (
+const Slider = React.forwardRef(({ className, thumbLabel, ...props }, ref) => (
   <SliderPrimitive.Root
     ref={ref}
     className={cn("relative flex w-full touch-none select-none items-center h-8", className)}
@@ -29,6 +29,7 @@ const Slider = React.forwardRef(({ className, ...props }, ref) => (
     </SliderPrimitive.Track>
     {/* Slider thumb control */}
     <SliderPrimitive.Thumb
+      aria-label={thumbLabel}
       className="block h-5 w-5 rounded-md border-2 border-violet-500 bg-white dark:bg-slate-900 shadow-lg cursor-grab active:cursor-grabbing transition-all hover:scale-110 hover:border-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50">
       {/* Grip lines on thumb */}
       <div className="flex flex-col items-center justify-center h-full gap-0.5">

@@ -21,7 +21,7 @@ export default function ObservationHero({ open, setOpen, children }) {
     {open && <><img className="ob-hero-image" alt="" src={HERO_IMAGES[image].url} style={{opacity:brightness/100}} />
     <div className="ob-hero-inner">
       <p className="ob-kicker">SAINTAGENT / MONITORING WORKSPACE</p><h1>Observation Deck</h1><p>Keep the pages you watch within reach.</p>
-      <div className="ob-hero-controls"><button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play hero cycle' : 'Pause hero cycle'}>{paused ? <Play size={14}/> : <Pause size={14}/>}</button><button type="button" onClick={next} aria-label="Next hero image"><SkipForward size={14}/></button><label>Hero brightness <input type="range" min="0" max="100" value={brightness} onChange={e => dim(+e.target.value)}/></label></div>
+      <div className="ob-hero-controls"><button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play hero cycle' : 'Pause hero cycle'}>{paused ? <Play size={14}/> : <Pause size={14}/>}</button><button type="button" onClick={next} aria-label="Next hero image"><SkipForward size={14}/></button><label>Hero opacity <input type="range" min="0" max="100" value={brightness} onChange={e => dim(+e.target.value)}/></label></div>
       {children}
     </div></>}
     <div className="ob-divider"><button type="button" aria-label={open ? 'Fold header' : 'Open Observation Deck header'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <ChevronUp size={16}/> : <><ChevronDown size={16}/> Observation Deck</>}</button></div>

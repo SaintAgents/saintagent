@@ -19,7 +19,7 @@ export function SurfaceMedia({ config, className = 'absolute inset-0 -z-10', the
     return () => clearTimeout(timer);
   }, [previous, fade]);
   useEffect(() => { setIndex(0); setPrevious(null); }, [JSON.stringify(media)]);
-  return <div aria-hidden="true" className={`pointer-events-none overflow-hidden ${className}`} style={{ opacity: opacity ?? config.opacity }}>
+  return <div aria-hidden="true" data-hero-image-layer={image ? '' : undefined} className={`pointer-events-none overflow-hidden ${className}`} style={{ opacity: opacity ?? config.opacity }}>
     {media.map((item, i) => {
       const current = i === active, outgoing = previous === i && !current;
       if (!current && !outgoing && (!rotating || i !== (active + 1) % media.length)) return null;

@@ -10,7 +10,7 @@ function getSettings(key, defaults) {
 }
 
 const SURFACE_DEFAULTS = {
-  surfaceOpacity: 85, heroOpacity: DEFAULT_HERO_OPACITY, bgOpacity: 90, contentStart: 0,
+  surfaceOpacity: 85, heroOpacity: DEFAULT_HERO_OPACITY, heroBrightness: 100, heroContrast: 100, bgOpacity: 90, contentStart: 0,
   whiteWash: 0, cardBg: 90, cardOpacity: 95, cmdBackdrop: 85, applyAll: true,
   fontDarker: 0, fontLighter: 100, fontSize: 100,
   bgVideoOpacity: 90, heroVideoHeight: 100, glow: 0,
@@ -37,8 +37,20 @@ export default function SurfaceOpacityController() {
   // Inject a dynamic <style> tag
   const heroOp = surface.heroOpacity / 100;
   const cardOp = surface.cardOpacity / 100;
+  const imageLevel = value => Number.isFinite(value) ? Math.max(0, Math.min(200, value)) : 100;
+  const brightness = imageLevel(surface.heroBrightness), contrast = imageLevel(surface.heroContrast);
+  const heroTone = `brightness(${brightness}%) contrast(${contrast}%)`;
+  const heroImages = 'main :is(img.hero-image, .page-hero > img, img.ob-hero-image)';
 
   const surfaceCss = `
+    ${brightness !== 100 || contrast !== 100 ? `
+    html:root [data-hero-image-layer] { filter: ${heroTone}; }
+    html:root:not([data-theme='hacker']) ${heroImages} {
+      filter: ${heroTone} !important;
+    }
+    html:root[data-theme='hacker'] ${heroImages} {
+      filter: grayscale(100%) brightness(0.8) sepia(100%) hue-rotate(70deg) saturate(500%) ${heroTone} !important;
+    }` : ''}
     /* ========== HERO OPACITY ========== */
     /* Target .page-hero at any nesting depth inside main */
     main .page-hero {

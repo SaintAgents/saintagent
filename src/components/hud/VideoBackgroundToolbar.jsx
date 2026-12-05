@@ -47,7 +47,7 @@ export default function VideoBackgroundToolbar({ theme, onThemeToggle, currentPa
   const [surfaceOpacity, setSurfaceOpacity] = useState(() => {
     const saved = getSettings(SURFACE_OPACITY_KEY);
     return {
-      surfaceOpacity: 85, heroOpacity: DEFAULT_HERO_OPACITY, bgOpacity: 90, contentStart: 0,
+      surfaceOpacity: 85, heroOpacity: DEFAULT_HERO_OPACITY, heroBrightness: 100, heroContrast: 100, bgOpacity: 90, contentStart: 0,
       whiteWash: 0, cardBg: 90, cardOpacity: 95, cmdBackdrop: 85, applyAll: true,
       heroFixed: true,
       fontDarker: 0, fontLighter: 100, fontSize: 100,
@@ -539,6 +539,8 @@ export default function VideoBackgroundToolbar({ theme, onThemeToggle, currentPa
                 </div>
                 <SliderRow label="Surface Opacity" value={surfaceOpacity.surfaceOpacity} min={0} max={100} onChange={v => updateSurfaceOpacity({ surfaceOpacity: v })} accent={accentColor} labelColor={textMuted} unit="%" />
                 <SliderRow label="Hero Opacity" value={surfaceOpacity.heroOpacity} min={0} max={100} onChange={v => updateSurfaceOpacity({ heroOpacity: v })} accent={accentColor} labelColor={textMuted} unit="%" />
+                <SliderRow label="Hero Brightness" value={surfaceOpacity.heroBrightness} min={0} max={200} onChange={v => updateSurfaceOpacity({ heroBrightness: v })} accent={accentColor} labelColor={textMuted} unit="%" />
+                <SliderRow label="Hero Contrast" value={surfaceOpacity.heroContrast} min={0} max={200} onChange={v => updateSurfaceOpacity({ heroContrast: v })} accent={accentColor} labelColor={textMuted} unit="%" />
                 <SliderRow label="Background Opacity" value={surfaceOpacity.bgOpacity} min={0} max={100} onChange={v => updateSurfaceOpacity({ bgOpacity: v })} accent={accentColor} labelColor={textMuted} unit="%" />
                 <SliderRow label="Content Start" value={surfaceOpacity.contentStart} min={0} max={800} step={10} onChange={v => updateSurfaceOpacity({ contentStart: v })} accent={accentColor} labelColor={textMuted} unit="px" />
                 {!isHacker && <SliderRow label="White Wash" value={surfaceOpacity.whiteWash} min={0} max={100} onChange={v => updateSurfaceOpacity({ whiteWash: v })} accent={accentColor} labelColor={textMuted} unit="%" />}
@@ -572,7 +574,7 @@ export default function VideoBackgroundToolbar({ theme, onThemeToggle, currentPa
                 <button
                   onClick={() => {
                     const defaults = {
-                      surfaceOpacity: 85, heroOpacity: DEFAULT_HERO_OPACITY, bgOpacity: 90, contentStart: 0,
+                      surfaceOpacity: 85, heroOpacity: DEFAULT_HERO_OPACITY, heroBrightness: 100, heroContrast: 100, bgOpacity: 90, contentStart: 0,
                       whiteWash: 0, cardBg: 90, cardOpacity: 95, cmdBackdrop: 85, applyAll: true,
                       heroFixed: true, fontDarker: 0, fontLighter: 100, fontSize: 100,
                       bgVideoOpacity: 90, heroVideoHeight: 100, glow: 0, bgOverlay: 0, cmdCards: 100,
@@ -634,7 +636,7 @@ function SliderRow({ label, value, min = 0, max = 100, step = 1, onChange, accen
         <span className="text-xs" style={{ color: labelColor || '#94a3b8' }}>{label}</span>
         <span className="text-xs font-mono" style={{ color: accent }}>{display ?? `${value}${unit}`}</span>
       </div>
-      <Slider value={[value]} min={min} max={max} step={step} onValueChange={([v]) => onChange(v)} className="w-full" />
+      <Slider thumbLabel={label} value={[value]} min={min} max={max} step={step} onValueChange={([v]) => onChange(v)} className="w-full" />
     </div>
   );
 }
