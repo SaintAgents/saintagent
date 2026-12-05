@@ -170,6 +170,7 @@ export default function DigitalProductsTab() {
             <SelectItem value="audio">Audio</SelectItem>
             <SelectItem value="video">Video</SelectItem>
             <SelectItem value="bundle">Bundles</SelectItem>
+            <SelectItem value="other">Other Products</SelectItem>
           </SelectContent>
         </Select>
         <Button className="rounded-xl bg-violet-600 hover:bg-violet-700 gap-2" onClick={() => setCreateOpen(true)}>
@@ -200,7 +201,7 @@ export default function DigitalProductsTab() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Sell a Digital Product</DialogTitle>
-            <DialogDescription>Upload templates, guides, toolkits, or courses for the community.</DialogDescription>
+            <DialogDescription>Enter the details for a product you offer. Publishing makes it visible in Marketplace.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <Input placeholder="Product title" value={newProduct.title} onChange={e => setNewProduct({...newProduct, title: e.target.value})} />
@@ -217,6 +218,7 @@ export default function DigitalProductsTab() {
                   <SelectItem value="audio">Audio</SelectItem>
                   <SelectItem value="video">Video</SelectItem>
                   <SelectItem value="bundle">Bundle</SelectItem>
+                  <SelectItem value="other">Other Product</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={newProduct.category} onValueChange={v => setNewProduct({...newProduct, category: v})}>
