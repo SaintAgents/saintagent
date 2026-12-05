@@ -367,7 +367,7 @@ export default function TopBar({
     {isHidden && <Button ref={showButton} id="show-app-topbar" type="button" variant="outline" size="icon"
       className="fixed right-[max(.5rem,env(safe-area-inset-right,0px))] top-[env(safe-area-inset-top,0px)] z-[10001] h-11 w-11"
       aria-label="Show top bar" title="Show top bar" aria-controls="app-topbar" aria-expanded={false} onClick={toggleVisibility}>
-      <ChevronDown aria-hidden="true" />
+      <span data-topbar-restore-face className="contents"><ChevronDown aria-hidden="true" /></span>
     </Button>}
     <header id="app-topbar" className={cn(
       "fixed top-0 right-0 bg-white/80 backdrop-blur-lg border-b border-slate-200/60 flex items-center gap-2 md:gap-3 px-2 md:px-4 transition-all duration-300 scrollbar-hide",

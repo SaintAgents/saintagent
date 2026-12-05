@@ -980,6 +980,29 @@ input, textarea, [contenteditable='true'] { -webkit-user-select: text; user-sele
   padding-right: max(.5rem, env(safe-area-inset-right, 0px));
 }
 #app-topbar.h-10 { --topbar-height: 2.5rem; }
+@media (max-width: 767px) {
+  #show-app-topbar {
+    background: transparent !important;
+    border: 0 !important;
+  }
+  #show-app-topbar:not(:focus-visible) { box-shadow: none !important; }
+  #show-app-topbar [data-topbar-restore-face] {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid hsl(var(--input));
+    border-radius: var(--radius);
+    background: hsl(var(--background)) !important;
+    pointer-events: none;
+  }
+  #show-app-topbar [data-topbar-restore-face] svg { width: 8px; height: 8px; }
+  html:is([data-theme='dark'], [data-theme='hacker']) #show-app-topbar [data-topbar-restore-face] {
+    background: var(--obsidian, #000) !important;
+    color: var(--neon-green, #00ff00);
+    border-color: currentColor;
+  }
+}
 :has(> #show-app-topbar) > .sa-canopy .canopy-workspace {
   --canopy-top: calc(44px + env(safe-area-inset-top, 0px));
   --canopy-full-top: var(--canopy-top);
