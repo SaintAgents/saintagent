@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, MapPin } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -6,7 +6,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import PublicProfileState from '@/components/publicprofile/PublicProfileState';
 
-export default function PublicMemberProfile({ memberId }) {
+export default function PublicMemberProfile({ memberId: legacyId }) {
+  const { memberId = legacyId } = useParams();
   const query = useQuery({
     queryKey: ['public-contact', memberId], retry: false,
     queryFn: async () => (await base44.functions.invoke('getContactCard', { id: memberId })).data,

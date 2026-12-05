@@ -1,5 +1,7 @@
 const origin = 'https://saintagent.world';
 export const contactPath = id => `/v/${encodeURIComponent(id)}`;
+export const memberProfilePath = id => `/member/${encodeURIComponent(id)}`;
+export const memberProfileShareUrl = id => new URL(memberProfilePath(id), 'https://saint-agent-1122.base44.app').href;
 export const contactShareUrl = id => new URL(contactPath(id), 'https://saint-agent-1122.base44.app').href;
 export const treePath = (id, business = false) => business ? `/LinkTree?p=${encodeURIComponent(id)}` : `/LinkTree/${encodeURIComponent(id)}`;
 export const shareUrl = path => new URL(path, origin).href;

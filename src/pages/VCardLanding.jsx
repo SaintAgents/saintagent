@@ -7,7 +7,8 @@ import { buildVCard } from '@/components/profile/ProfileQRCode';
 import PublicProfileState from '@/components/publicprofile/PublicProfileState';
 import SharePublicProfile from '@/components/publicprofile/SharePublicProfile';
 import { Button } from '@/components/ui/button';
-import { contactPath, contactShareUrl, downloadBlob, treePath } from '@/components/publicprofile/publicLinks';
+import { contactPath, contactShareUrl, downloadBlob, memberProfilePath, treePath } from '@/components/publicprofile/publicLinks';
+import CopyProfileLink from '@/components/publicprofile/CopyProfileLink';
 
 export default function VCardLanding() {
   const { saNumber } = useParams();
@@ -25,12 +26,10 @@ export default function VCardLanding() {
   return <main className="min-h-screen bg-background px-4 py-10 text-foreground"><article className="mx-auto max-w-sm space-y-5 rounded-2xl border bg-card p-6 text-card-foreground shadow-sm">
     <header className="space-y-2 text-center">
       <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">SaintAgent · Digital Contact Card</p>
-      {profile.card_scan_url ? <img src={profile.card_scan_url} alt={`Scanned business card for ${name}`} className="mx-auto max-h-[60dvh] w-full object-contain" /> : <>
-        <Link to={`/Profile?member=${encodeURIComponent(profile.contact_id)}`} aria-label={`View ${name}’s profile`} title="View profile" className="mx-auto block size-24 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
-          {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="size-full rounded-full object-cover" /> : <span aria-hidden="true" className="grid size-full place-items-center rounded-full bg-muted text-3xl font-bold">{name[0]}</span>}
-        </Link>
-        {profile.digital_art_url && <img src={profile.digital_art_url} alt="Digital contact card emblem" className="mx-auto aspect-square w-36 rounded-lg object-contain" />}
-      </>}
+      <Link to={memberProfilePath(profile.contact_id)} aria-label={`View ${name}’s profile`} title="View profile" className="mx-auto block size-24 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+        {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="size-full rounded-full object-cover" /> : <span aria-hidden="true" className="grid size-full place-items-center rounded-full bg-muted text-3xl font-bold">{name[0]}</span>}
+      </Link>
+      {profile.card_scan_url ? <img src={profile.card_scan_url} alt={`Scanned business card for ${name}`} className="mx-auto max-h-[60dvh] w-full object-contain" /> : profile.digital_art_url && <img src={profile.digital_art_url} alt="Digital contact card emblem" className="mx-auto aspect-square w-36 rounded-lg object-contain" />}
       <h1 className="break-words text-2xl font-bold">{name}</h1>
       <div className="flex flex-wrap justify-center gap-3 text-sm text-muted-foreground">
         {profile.sa_number && <span>SA#{profile.sa_number}</span>}
@@ -41,6 +40,7 @@ export default function VCardLanding() {
     {profile.bio && <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{profile.bio}</p>}
     <Button className="w-full" onClick={save}><Download />Save to Contacts</Button>
     {profile.tree_id && <Link to={treePath(profile.tree_id)} className="block text-center underline">View LinkTree</Link>}
+    <CopyProfileLink key={profile.contact_id} memberId={profile.contact_id} />
     <SharePublicProfile key={contactUrl} url={contactUrl} label="Digital Contact Card" initialOpen />
   </article></main>;
 }

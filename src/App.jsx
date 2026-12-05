@@ -18,6 +18,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 // ErrorBoundary used per-page in Layout, not at app level
 
+const PublicMemberProfile = React.lazy(() => import('@/components/publicprofile/PublicMemberProfile'));
 const loaders = import.meta.glob('./pages/*.jsx');
 const lazyPage = name => React.lazy(loaders[`./pages/${name}.jsx`]);
 const BudgetForecast = lazyPage('BudgetForecast'), MissionGantt = lazyPage('MissionGantt'), ResourceScheduler = lazyPage('ResourceScheduler'), TeamWorkload = lazyPage('TeamWorkload');
@@ -54,7 +55,7 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 const isPublicPath = (pathname) => {
-  return PUBLIC_PATHS.has(pathname.toLowerCase()) || /^\/(?:linktree(?:\/[^/]+)?|(?:v|vcard)\/[^/]+)\/?$/i.test(pathname);
+  return PUBLIC_PATHS.has(pathname.toLowerCase()) || /^\/(?:linktree(?:\/[^/]+)?|(?:v|vcard|member)\/[^/]+)\/?$/i.test(pathname);
 };
 
 // Loading spinner component
@@ -176,6 +177,7 @@ const AppRoutes = () => (
     <Route path="/BusinessPlanBuilder" element={<LayoutWrapper currentPageName="BusinessPlanBuilder"><BusinessPlanBuilder /></LayoutWrapper>} />
     <Route path="/vcard/:saNumber" element={<VCardLanding />} />
     <Route path="/v/:saNumber" element={<VCardLanding />} />
+    <Route path="/member/:memberId" element={<PublicMemberProfile />} />
     <Route path="/LinkTree" element={<PublicLinkTree />} />
     <Route path="/LinkTree/:userId" element={<PublicLinkTree />} />
     <Route path="/LinkTreeEditor" element={<LayoutWrapper currentPageName="LinkTreeEditor"><LinkTreeEditor /></LayoutWrapper>} />

@@ -13,7 +13,8 @@ import ContactCardDetails from '@/components/publicprofile/ContactCardDetails';
 import { linkTreeEditorQuery } from '@/components/publicprofile/linkTreeEditorQuery';
 import ProfileQRCode from "./ProfileQRCode";
 import SharePublicProfile from '@/components/publicprofile/SharePublicProfile';
-import { contactPath, contactShareUrl, downloadBlob } from '@/components/publicprofile/publicLinks';
+import CopyProfileLink from '@/components/publicprofile/CopyProfileLink';
+import { contactPath, contactShareUrl, downloadBlob, memberProfilePath } from '@/components/publicprofile/publicLinks';
 
 export default function BusinessCardDialog({ open, onOpenChange, profile, inline = false, aboveCanopy = false, artworkUrl, scanUrl }) {
   const active = open || inline;
@@ -91,6 +92,16 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
     }
   };
 
+  const publicId = publicContact?.contact_id;
+  const avatar = avatarUrl ? (
+    <div className={hasArtwork ? 'size-20 overflow-hidden' : 'size-20 rounded-full overflow-hidden border-2 border-violet-500/40 shadow-lg'}>
+      <img src={avatarUrl} alt={hasArtwork ? 'Contact card emblem' : name} className={`w-full h-full ${hasArtwork ? 'object-contain' : 'object-cover'}`} crossOrigin="anonymous" />
+    </div>
+  ) : (
+    <div className="size-20 rounded-full border-2 border-violet-500/30 bg-violet-100 flex items-center justify-center text-violet-600 text-2xl font-bold">{name[0]?.toUpperCase()}</div>
+  );
+  const profileAvatar = publicId ? <Link to={memberProfilePath(publicId)} onClick={() => onOpenChange?.(false)} aria-label={`View ${name}’s profile`} title="View profile" className="relative z-10 block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{avatar}</Link> : avatar;
+
   const card = <>
         <button
           type="button"
@@ -109,7 +120,7 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
         </DialogClose>}
 
         <div className="flex flex-col items-center gap-4 pt-2">
-          {scan && <img src={scan} alt={`Scanned business card for ${name}`} data-no-filter="true" className="max-h-[60dvh] w-full max-w-[420px] object-contain" />}
+          {scan && <>{publicId && profileAvatar}<img src={scan} alt={`Scanned business card for ${name}`} data-no-filter="true" className="max-h-[60dvh] w-full max-w-[420px] object-contain" /></>}
           <div
             ref={cardRef}
             hidden={!!scan}
@@ -126,17 +137,7 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
 
             <div className="relative h-full flex items-center gap-4 px-6">
               {/* Avatar */}
-              <div className="shrink-0">
-                {avatarUrl ? (
-                  <div className={hasArtwork ? 'size-20 overflow-hidden' : 'w-20 h-20 rounded-full overflow-hidden border-2 border-violet-500/40 shadow-lg'}>
-                    <img src={avatarUrl} alt={hasArtwork ? 'Contact card emblem' : name} className={`w-full h-full ${hasArtwork ? 'object-contain' : 'object-cover'}`} crossOrigin="anonymous" />
-                  </div>
-                ) : (
-                  <div className="w-20 h-20 rounded-full border-2 border-violet-500/30 bg-violet-100 flex items-center justify-center text-violet-600 text-2xl font-bold">
-                    {name[0]?.toUpperCase()}
-                  </div>
-                )}
-              </div>
+              <div className="shrink-0">{profileAvatar}</div>
 
               {/* Info */}
               <div className="flex-1 min-w-0 space-y-0.5">
@@ -179,7 +180,7 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
             </div>
           </div>
 
-          {publicContact?.contact_id && <div className="w-full space-y-2 rounded-lg border bg-card p-3 text-card-foreground"><a href={contactPath(publicContact.contact_id)} target="_blank" rel="noreferrer" className="block text-center text-sm underline">Open public contact card</a><SharePublicProfile url={contactShareUrl(publicContact.contact_id)} label="Digital Contact Card" /></div>}
+          {publicId && <div className="w-full space-y-2 rounded-lg border bg-card p-3 text-card-foreground"><a href={contactPath(publicId)} target="_blank" rel="noreferrer" className="block text-center text-sm underline">Open public contact card</a><CopyProfileLink key={publicId} memberId={publicId} /><SharePublicProfile url={contactShareUrl(publicId)} label="Digital Contact Card" /></div>}
           {/* Join Link & Affiliate Code */}
           <div className="w-full max-w-[420px] space-y-2 pb-2">
             <div
