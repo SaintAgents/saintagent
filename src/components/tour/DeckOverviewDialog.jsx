@@ -33,8 +33,8 @@ export default function DeckOverviewDialog({ index, onSelect, onClose, returnFoc
         <DialogDescription>{firstVisit ? 'Get oriented with a full-screen walkthrough. Nothing you try in the preview changes your account.' : 'Walk through the whole screen, from navigation to the cards and tools. Choose any section or follow in order.'}</DialogDescription>
         {firstVisit && <Button type="button" size="sm" variant="outline" onClick={onToggleSections} disabled={busy}>{essentials ? 'Browse all sections' : 'Back to the essentials'}</Button>}
   </>}>
-      <TourSplitPane preview={<TourScreenPreview targets={[overviewPreviewTarget(title, anchor)]} />}>
-        <div ref={pane} className="min-h-0 min-w-0 overflow-y-auto px-4 py-5 sm:px-8">
+      <TourSplitPane compactLesson={firstVisit} preview={<TourScreenPreview targets={[overviewPreviewTarget(title, anchor)]} />}>
+        <div ref={pane} className={`min-h-0 min-w-0 overflow-y-auto px-4 py-5 ${firstVisit ? '' : 'sm:px-8'}`}>
         <div className="mx-auto mb-4 max-w-3xl">
           <label htmlFor="deck-tour-section" className="mb-2 block text-sm font-semibold">Jump to a section</label>
           <select id="deck-tour-section" className="w-full rounded-md border bg-background px-2 py-2 text-sm text-foreground" value={index} onChange={event => onSelect(Number(event.target.value))}>

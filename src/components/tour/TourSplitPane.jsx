@@ -3,8 +3,9 @@ import { GripVertical } from 'lucide-react';
 
 const clamp = (value) => Math.max(25, Math.min(75, Math.round(value)));
 
-export default function TourSplitPane({ preview, children }) {
-  const [size, setSize] = useState(50);
+export default function TourSplitPane({ preview, children, compactLesson = false }) {
+  const [size, setSize] = useState(compactLesson ? 75 : 50);
+  const mobileRows = compactLesson ? 'grid-rows-[minmax(0,7fr)_minmax(0,3fr)]' : 'grid-rows-[minmax(0,2fr)_minmax(0,3fr)]';
   const [dragging, setDragging] = useState(false);
   const drag = useRef(null);
   const frame = useRef(null);
@@ -32,7 +33,7 @@ export default function TourSplitPane({ preview, children }) {
   };
 
   return <div ref={frame} style={{ '--tour-preview-width': `${size}fr`, '--tour-lesson-width': `${100 - size}fr` }}
-    className={`grid min-h-0 flex-1 grid-rows-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-1 md:grid-cols-[minmax(0,var(--tour-preview-width))_0.875rem_minmax(0,var(--tour-lesson-width))] ${dragging ? 'cursor-col-resize select-none [&_iframe]:pointer-events-none' : ''}`}>
+    className={`grid min-h-0 flex-1 ${mobileRows} md:grid-rows-1 md:grid-cols-[minmax(0,var(--tour-preview-width))_0.875rem_minmax(0,var(--tour-lesson-width))] ${dragging ? 'cursor-col-resize select-none [&_iframe]:pointer-events-none' : ''}`}>
     {preview}
     <div role="separator" tabIndex={0} aria-label="Resize lesson preview and instructions" title="Drag or use arrow keys to resize the panes"
       aria-orientation="vertical" aria-valuemin={25} aria-valuemax={75} aria-valuenow={size} aria-valuetext={`${size}% preview width`}
