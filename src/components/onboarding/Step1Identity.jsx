@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { base44 } from '@/api/base44Client';
+import { calcPlayingCards } from '@/lib/mysticalCalc';
 
 // Zodiac sign calculation
 const getZodiacSign = (month, day) => {
@@ -106,6 +107,7 @@ export default function Step1Identity({ data, onComplete, user }) {
     // Prepare profile data with calculated mystical values
     const profileData = {
       ...formData,
+      ...calcPlayingCards(formData.birth_date),
       astrological_sign: calculatedZodiac,
       numerology_life_path: calculatedLifePath,
       numerology_personality: calculatedPersonality

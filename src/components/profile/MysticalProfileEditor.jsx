@@ -68,7 +68,6 @@ export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
       const playingCards = calcPlayingCards(birthday);
       if (playingCards) {
         updates.sun_card = playingCards.sun_card;
-        updates.planetary_ruling_card = playingCards.planetary_ruling_card;
       }
       updates.astrological_sign = calcSunSign(birthday) || undefined;
       updates.numerology_life_path = calcLifePath(birthday) || undefined;
@@ -94,6 +93,7 @@ export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
   const handleSave = () => {
     const payload = {
       ...formData,
+      ...calcPlayingCards(formData.birthday),
       numerology_life_path: formData.numerology_life_path ? Number(formData.numerology_life_path) : null,
       numerology_destiny: formData.numerology_destiny ? Number(formData.numerology_destiny) : null,
       numerology_soul_urge: formData.numerology_soul_urge ? Number(formData.numerology_soul_urge) : null,
@@ -326,32 +326,19 @@ export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
           </div>
 
           <div>
-            <Label>Sun Card (Playing Card)</Label>
-            <Select
-              value={formData.sun_card || 'none'}
-              onValueChange={(v) => setFormData({ ...formData, sun_card: v === 'none' ? '' : v })}
-            >
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Auto-calculated from birthday" />
-              </SelectTrigger>
-              <SelectContent className="max-h-64">
-                <SelectItem value="none">None</SelectItem>
-                {ALL_PLAYING_CARDS.map((c) => (
-                  <SelectItem key={c} value={c}>{c}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-violet-500 mt-1">Cards of Destiny — core essence</p>
+            <Label>Birth Card (Sun Card)</Label>
+            <p className="mt-2 text-sm font-medium">{calcPlayingCards(formData.birthday)?.sun_card || formData.sun_card || 'Add your birthday to calculate'}</p>
+            <p className="text-xs text-violet-500 mt-1">Cards of Destiny — calculated from your birthday</p>
           </div>
 
           <div>
-            <Label>Secondary Card (Playing Card)</Label>
+            <Label>Planetary Ruling Card (optional)</Label>
             <Select
               value={formData.planetary_ruling_card || 'none'}
               onValueChange={(v) => setFormData({ ...formData, planetary_ruling_card: v === 'none' ? '' : v })}
             >
               <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Auto-calculated from birthday" />
+                <SelectValue placeholder="Select a card" />
               </SelectTrigger>
               <SelectContent className="max-h-64">
                 <SelectItem value="none">None</SelectItem>
@@ -360,7 +347,6 @@ export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-xs text-violet-500 mt-1">Cards of Destiny — planetary ruler</p>
           </div>
 
           {/* Human Design Section */}

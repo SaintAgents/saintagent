@@ -5,20 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sparkles } from "lucide-react";
+import DestinyCardReadings from '@/components/destiny/DestinyCardReadings';
 
 const ZODIAC_SIGNS = [
   "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
   "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"
 ];
 
-const DESTINY_CARDS = [
-  "A♠", "2♠", "3♠", "4♠", "5♠", "6♠", "7♠", "8♠", "9♠", "10♠", "J♠", "Q♠", "K♠",
-  "A♥", "2♥", "3♥", "4♥", "5♥", "6♥", "7♥", "8♥", "9♥", "10♥", "J♥", "Q♥", "K♥",
-  "A♣", "2♣", "3♣", "4♣", "5♣", "6♣", "7♣", "8♣", "9♣", "10♣", "J♣", "Q♣", "K♣",
-  "A♦", "2♦", "3♦", "4♦", "5♦", "6♦", "7♦", "8♦", "9♦", "10♦", "J♦", "Q♦", "K♦"
-];
-
-export default function StepMystical({ data, onComplete, user }) {
+export default function StepMystical({ data, onComplete, user, allStepData }) {
   const [formData, setFormData] = useState({
     mystical_identifier: data.mystical_identifier || '',
     astrological_sign: data.astrological_sign || '',
@@ -26,6 +20,7 @@ export default function StepMystical({ data, onComplete, user }) {
     moon_sign: data.moon_sign || '',
     numerology_life_path: data.numerology_life_path || '',
     numerology_personality: data.numerology_personality || '',
+    birthday: allStepData?.[2]?.birth_date || '',
     birth_card: data.birth_card || '',
     sun_card: data.sun_card || ''
   });
@@ -40,6 +35,10 @@ export default function StepMystical({ data, onComplete, user }) {
           const profile = profiles[0];
           setFormData(prev => ({
             ...prev,
+            birthday: prev.birthday || profile.birthday || '',
+            birth_card: profile.birth_card || prev.birth_card,
+            sun_card: profile.sun_card || prev.sun_card,
+            planetary_ruling_card: profile.planetary_ruling_card,
             astrological_sign: prev.astrological_sign || profile.astrological_sign || '',
             numerology_life_path: prev.numerology_life_path || (profile.numerology_life_path ? String(profile.numerology_life_path) : ''),
             numerology_personality: prev.numerology_personality || (profile.numerology_personality ? String(profile.numerology_personality) : '')
@@ -69,9 +68,7 @@ export default function StepMystical({ data, onComplete, user }) {
         rising_sign: formData.rising_sign,
         moon_sign: formData.moon_sign,
         numerology_life_path: formData.numerology_life_path ? parseInt(formData.numerology_life_path) : null,
-        numerology_personality: formData.numerology_personality ? parseInt(formData.numerology_personality) : null,
-        birth_card: formData.birth_card,
-        sun_card: formData.sun_card
+        numerology_personality: formData.numerology_personality ? parseInt(formData.numerology_personality) : null
       });
     }
     
@@ -177,40 +174,7 @@ export default function StepMystical({ data, onComplete, user }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="birth_card">Birth Card (Destiny Cards)</Label>
-            <Select
-              value={formData.birth_card}
-              onValueChange={(value) => setFormData({ ...formData, birth_card: value })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select card" />
-              </SelectTrigger>
-              <SelectContent>
-                {DESTINY_CARDS.map(card => (
-                  <SelectItem key={card} value={card}>{card}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="sun_card">Sun Card (Destiny Cards)</Label>
-            <Select
-              value={formData.sun_card}
-              onValueChange={(value) => setFormData({ ...formData, sun_card: value })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select card" />
-              </SelectTrigger>
-              <SelectContent>
-                {DESTINY_CARDS.map(card => (
-                  <SelectItem key={card} value={card}>{card}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+        <DestinyCardReadings profile={formData} />
       </div>
 
       <Button type="submit" className="w-full bg-violet-600 hover:bg-violet-700">

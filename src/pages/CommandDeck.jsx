@@ -73,7 +73,8 @@ import GGGBalanceCard from '@/components/hud/GGGBalanceCard.jsx';
 import BookingRequestModal from '@/components/meetings/BookingRequestModal';
 import RescheduleDialog from '@/components/meetings/RescheduleDialog';
 import DeckViewModeSelector, { VIEW_MODE_CONFIG, getDefaultCustomCards } from '@/components/hud/DeckViewModeSelector';
-import DestinyCardTooltip from '@/components/destiny/DestinyCardTooltip';
+import DestinyCardReadings from '@/components/destiny/DestinyCardReadings';
+import { getDestinyCardMeaning } from '@/components/destiny/destinyCardsData';
 import NewsCard from '@/components/news/NewsCard';
 import { Newspaper, Image, MessageCircle, Mic } from 'lucide-react';import VideosDashboardCard from '@/components/videos/VideosDashboardCard';
 import { TestimonialsCompact } from '@/components/testimonials/TestimonialsMarquee';
@@ -1392,28 +1393,16 @@ export default function CommandDeck({ theme, onThemeToggle }) {
                           </div>
                         </div>
                       }
-                      {profile?.birth_card &&
-                      <div className="flex items-center gap-2">
+                      {profile?.birth_card && !getDestinyCardMeaning(profile.birth_card) && (
+                        <div className="flex items-center gap-2">
                           <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center shrink-0">🃏</div>
                           <div>
-                            <p className="text-cyan-400 text-xs">Birth Card</p>
-                            <p className="text-sm font-semibold text-slate-900">
-                              <DestinyCardTooltip card={profile.birth_card} />
-                            </p>
+                            <p className="text-cyan-400 text-xs">Tarot Birth Card</p>
+                            <p className="text-sm font-semibold text-slate-900">{profile.birth_card}</p>
                           </div>
                         </div>
-                      }
-                      {profile?.sun_card &&
-                      <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-yellow-50 flex items-center justify-center shrink-0">☀️</div>
-                          <div>
-                            <p className="text-cyan-400 text-xs">Sun Card</p>
-                            <p className="text-sm font-semibold text-slate-900">
-                              <DestinyCardTooltip card={profile.sun_card} />
-                            </p>
-                          </div>
-                        </div>
-                      }
+                      )}
+                      <DestinyCardReadings profile={profile} className="col-span-full" />
                       {profile?.human_design_type &&
                       <div className="flex items-center gap-2">
                           <div className="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center shrink-0">⚡</div>

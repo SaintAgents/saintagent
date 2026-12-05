@@ -559,13 +559,12 @@ const CARD_NAME_TO_SYMBOL = {
  * @returns {string} - Normalized card symbol like "10♣"
  */
 export function normalizeCardName(card) {
-  if (!card) return '';
-  // If already in symbol format, return as-is
-  if (card.includes('♠') || card.includes('♥') || card.includes('♣') || card.includes('♦') || card === 'Joker') {
-    return card;
-  }
-  // Try to convert from written format
-  return CARD_NAME_TO_SYMBOL[card.toLowerCase()] || card;
+  if (typeof card !== 'string') return '';
+  const text = card.trim();
+  const numeric = /^(2|3|4|5|6|7|8|9|10) of (hearts|clubs|diamonds|spades)$/i.exec(text);
+  if (numeric) return numeric[1] + { hearts: '♥', clubs: '♣', diamonds: '♦', spades: '♠' }[numeric[2].toLowerCase()];
+  const lower = text.toLowerCase();
+  return Object.hasOwn(CARD_NAME_TO_SYMBOL, lower) ? CARD_NAME_TO_SYMBOL[lower] : text;
 }
 
 /**
@@ -576,5 +575,5 @@ export function normalizeCardName(card) {
 export function getDestinyCardMeaning(card) {
   if (!card) return null;
   const normalized = normalizeCardName(card);
-  return DESTINY_CARD_MEANINGS[normalized] || null;
+  return Object.hasOwn(DESTINY_CARD_MEANINGS, normalized) ? DESTINY_CARD_MEANINGS[normalized] : null;
 }

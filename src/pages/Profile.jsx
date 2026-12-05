@@ -101,7 +101,7 @@ import { trackUpdateProfile } from '@/components/gamification/challengeTracker';
 import FriendRequestButton from '@/components/friends/FriendRequestButton';
 import FriendRequestsPanel from '@/components/friends/FriendRequestsPanel';
 import FriendsList from '@/components/friends/FriendsList';
-import DestinyCardTooltip from '@/components/destiny/DestinyCardTooltip';
+import DestinyCardReadings from '@/components/destiny/DestinyCardReadings';
 import MBTIAssessment from '@/components/profile/MBTIAssessment';
 import { getDestinyCardMeaning } from '@/components/destiny/destinyCardsData';
 import FileStorageSection from '@/components/profile/FileStorageSection';
@@ -1553,35 +1553,10 @@ export default function Profile() {
                           <div className="font-medium text-slate-900">{profile?.numerology_personality ?? 'Not set'}</div>
                         </div>
                         <div>
-                          <span className="text-slate-500">Birth Card</span>
-                          {profile?.birth_card ? (
-                            <div className="font-medium text-slate-900">
-                              <DestinyCardTooltip card={profile.birth_card} />
-                            </div>
-                          ) : (
-                            <div className="font-medium text-slate-900">Not set</div>
-                          )}
+                          <span className="text-slate-500">Tarot Birth Card</span>
+                          <div className="font-medium text-slate-900">{[profile?.birth_card, profile?.birth_card_2].filter(card => card && !getDestinyCardMeaning(card)).join(' · ') || 'Not set'}</div>
                         </div>
-                        <div>
-                          <span className="text-slate-500">Planetary Ruling Card</span>
-                          {profile?.planetary_ruling_card ? (
-                            <div className="font-medium text-slate-900">
-                              <DestinyCardTooltip card={profile.planetary_ruling_card} />
-                            </div>
-                          ) : (
-                            <div className="font-medium text-slate-900">Not set</div>
-                          )}
-                        </div>
-                        <div>
-                          <span className="text-slate-500">Sun Card</span>
-                          {profile?.sun_card ? (
-                            <div className="font-medium text-slate-900">
-                              <DestinyCardTooltip card={profile.sun_card} />
-                            </div>
-                          ) : (
-                            <div className="font-medium text-slate-900">Not set</div>
-                          )}
-                        </div>
+                        <DestinyCardReadings profile={profile} showEmpty={isOwnProfile} className="sm:col-span-2" />
                         <div>
                           <span className="text-slate-500">Human Design</span>
                           <div className="font-medium text-slate-900 capitalize flex items-center gap-2">
