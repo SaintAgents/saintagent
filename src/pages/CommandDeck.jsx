@@ -1324,7 +1324,11 @@ export default function CommandDeck({ theme, onThemeToggle }) {
 
                 {/* Mystical Profile */}
                 <div>
-                  <p className="text-fuchsia-500 mb-3 text-xs">✨ Mystical Identity</p>
+                  <p className="text-fuchsia-500 mb-3 text-xs break-words">
+                    ✨ Mystical Identity{profile?.mystical_identifier?.trim() && (
+                      <span className="font-semibold text-slate-900"> – {profile.mystical_identifier.trim()}</span>
+                    )}
+                  </p>
                   <div className="flex flex-col md:flex-row gap-4">
                     {/* Mystical ID Badge Image */}
                     <div className="shrink-0">
@@ -1333,17 +1337,6 @@ export default function CommandDeck({ theme, onThemeToggle }) {
                     
                     {/* Mystical fields grid - 4 columns to align properly */}
                     <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                      {profile?.mystical_identifier &&
-                      <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center shrink-0">
-                            <Sparkles className="w-4 h-4 text-purple-600" />
-                          </div>
-                          <div>
-                            <p className="text-cyan-400 text-xs">Mystical ID</p>
-                            <p className="text-sm font-semibold text-slate-900">{profile.mystical_identifier}</p>
-                          </div>
-                        </div>
-                      }
                       {profile?.astrological_sign &&
                       <div className="flex items-center gap-2">
                           <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">✨</div>
