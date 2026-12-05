@@ -11,7 +11,10 @@ export const demoPulse = [
   event(1,'projects','Creek restoration crew maps survey sites','The sample team identified three bare stretches of creek bank for follow-up and set aside a tributary where land access is still unconfirmed.','18:00'),
   event(2,'opportunities','Solar workshop opens a facilitator session','A sample workshop is looking for volunteers to practice teaching a tabletop solar demonstration.','17:00'),
   event(1,'signals','Rain forecast prompts a survey check','The sample restoration team plans to confirm field conditions before setting a survey date.','16:00'),
-  event(0,'new_members','Two volunteers join the garden team','Two fictional volunteers offered help with translation and weekend watering.','15:00'),
+  { ...event(0,'new_members','Two volunteers join the garden team','Two fictional volunteers offered help with translation and weekend watering.','15:00'), sampleMembers: [
+    { name: 'Marisol Vega', note: 'Translation volunteer' },
+    { name: 'Eli Brooks', note: 'Weekend watering volunteer' },
+  ] },
 ];
 
 const match = (value, text) => String(value ?? '').toLowerCase().includes(text.trim().toLowerCase());

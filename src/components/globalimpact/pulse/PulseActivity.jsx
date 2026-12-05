@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { categories, categoryInfo, formatTime } from '@/components/live/activity';
 import LiveActivityDialog from '@/components/live/LiveActivityDialog';
+import PulseNewMembersDialog from '@/components/globalimpact/pulse/PulseNewMembersDialog';
 
 export default function PulseActivity({ title, events, query, demo = false, onDemoChange }) {
   const [filter, setFilter] = useState('all');
@@ -32,6 +33,8 @@ export default function PulseActivity({ title, events, query, demo = false, onDe
         </button>;
       })}
     </div>}
-    {selected && <LiveActivityDialog dialog={selected} eventTitle="Pulse update" sampleImage={selected.is_demo ? selected.image_url : undefined} close={() => setSelected(null)} />}
+    {selected && (selected.category === 'new_members'
+      ? <PulseNewMembersDialog event={selected} close={() => setSelected(null)} />
+      : <LiveActivityDialog dialog={selected} eventTitle="Pulse update" sampleImage={selected.is_demo ? selected.image_url : undefined} close={() => setSelected(null)} />)}
   </section>;
 }
