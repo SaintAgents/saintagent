@@ -1,0 +1,47 @@
+{
+  "name": "TimeBankPolicy",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string"
+    },
+    "credits_per_hour": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1000
+    },
+    "allow_negative": {
+      "type": "boolean"
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 40
+    },
+    "lock_token": {
+      "type": "string"
+    },
+    "lock_until": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "key",
+    "credits_per_hour",
+    "allow_negative",
+    "categories"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

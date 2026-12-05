@@ -1,0 +1,145 @@
+{
+  "name": "TimeBankEntry",
+  "type": "object",
+  "properties": {
+    "member_id": {
+      "type": "string"
+    },
+    "request_key": {
+      "type": "string",
+      "maxLength": 36
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "exchange"
+      ]
+    },
+    "exchange_id": {
+      "type": "string"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "given",
+        "received"
+      ]
+    },
+    "exchange_type": {
+      "type": "string",
+      "enum": [
+        "community",
+        "professional",
+        "hybrid"
+      ]
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1440
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "partner": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "organization": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "link_type": {
+      "type": "string",
+      "enum": [
+        "mission",
+        "project"
+      ]
+    },
+    "link_id": {
+      "type": "string"
+    },
+    "rate": {
+      "type": "number",
+      "minimum": 0
+    },
+    "credit_cents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "none",
+        "time_credits",
+        "cash",
+        "barter",
+        "hybrid"
+      ]
+    },
+    "cash_amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "barter_description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "active",
+        "voided"
+      ]
+    },
+    "voided_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voided_by": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "member_id",
+    "request_key",
+    "source",
+    "direction",
+    "exchange_type",
+    "minutes",
+    "category",
+    "description",
+    "date",
+    "rate",
+    "credit_cents",
+    "payment_method",
+    "state"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.member_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

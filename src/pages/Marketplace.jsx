@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -135,6 +136,7 @@ export default function Marketplace() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 pt-6 relative z-[5]">
+        <Button asChild variant="outline" className="mb-4"><Link to="/TimeBank">Time Bank</Link></Button>
 
         {/* Search & Filters - hidden on digital/recurring tabs */}
         {tab !== 'digital' && tab !== 'recurring' && <div className="flex items-center gap-4 mb-6">
