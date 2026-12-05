@@ -121,6 +121,14 @@ html .sa-canopy .canopy-clear { justify-content:center; }
   .sa-canopy[data-canopy-mode='full'] .canopy-workspace { left:env(safe-area-inset-left, 0px); right:env(safe-area-inset-right, 0px); }
   .sa-canopy[data-canopy-mode='full'] .canopy-grid { --card-basis:min(100%, max(calc((100% - .5rem) / 2), calc(240px * var(--widget-scale, 1)))); }
   .sa-canopy[data-canopy-mode='peek'] .canopy-grid { --card-basis:100%; }
+  .sa-canopy .canopy-grid { justify-content:center; }
+  .sa-canopy .canopy-focus > .canopy-card { margin-inline:auto; }
+  .sa-canopy .canopy-card > header { flex-wrap:wrap; }
+  .sa-canopy .canopy-card > header strong { flex-basis:min(7rem, 100%); }
+  .sa-canopy .canopy-card-body :is(.canopy-links, .canopy-scratch) { grid-template-columns:minmax(0, 1fr); }
+  .sa-canopy .canopy-card-body :is(button, input, select, textarea) { max-inline-size:100%; }
+  .sa-canopy .canopy-card-body button { white-space:normal; overflow-wrap:anywhere; text-align:start; }
+  .sa-canopy .canopy-card-body button > svg { flex-shrink:0; }
 }
 @media (pointer:coarse) {
   .sa-canopy .canopy-card { padding:.9rem; }

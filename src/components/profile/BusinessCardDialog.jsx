@@ -15,7 +15,7 @@ import ProfileQRCode from "./ProfileQRCode";
 import SharePublicProfile from '@/components/publicprofile/SharePublicProfile';
 import { contactPath, contactShareUrl, downloadBlob } from '@/components/publicprofile/publicLinks';
 
-export default function BusinessCardDialog({ open, onOpenChange, profile, inline = false, artworkUrl, scanUrl }) {
+export default function BusinessCardDialog({ open, onOpenChange, profile, inline = false, aboveCanopy = false, artworkUrl, scanUrl }) {
   const active = open || inline;
   const { toast } = useToast();
   const [downloading, setDownloading] = useState(false);
@@ -103,7 +103,7 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
           {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
         </button>
         {!inline && <DialogClose asChild>
-          <button className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white border border-violet-400 text-violet-600 flex items-center justify-center hover:bg-violet-50 z-20">
+          <button aria-label="Close business card" className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white border border-violet-400 text-violet-600 flex items-center justify-center hover:bg-violet-50 z-20">
             <X className="w-4 h-4" />
           </button>
         </DialogClose>}
@@ -114,7 +114,7 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
             ref={cardRef}
             hidden={!!scan}
             className="relative overflow-hidden shadow-2xl"
-            style={{ width: inline ? 'min(100%, 420px)' : '420px', height: '240px' }}
+            style={{ width: inline || aboveCanopy ? 'min(100%, 420px)' : '420px', height: '240px' }}
           >
             {/* White background */}
             <div className="absolute inset-0 bg-white" />
@@ -158,7 +158,7 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
               )}
 
               {/* Affiliate / Join link bottom-center */}
-              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-center whitespace-nowrap">
+              <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-center whitespace-nowrap ${aboveCanopy ? 'max-[480px]:bottom-7 max-[480px]:left-3 max-[480px]:right-20 max-[480px]:translate-x-0 max-[480px]:whitespace-normal max-[480px]:[overflow-wrap:anywhere]' : ''}`}>
                 {affiliateCode ? (
                   <div className="text-[8px] text-violet-700/60 tracking-wide">
                     <span className="text-violet-500/80 font-semibold">JOIN:</span>{" "}
@@ -209,7 +209,8 @@ export default function BusinessCardDialog({ open, onOpenChange, profile, inline
   </section>;
 
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-lg p-0 bg-transparent border-none shadow-none">
+    <DialogContent hideCloseButton={aboveCanopy} overlayClassName={aboveCanopy ? 'z-[10999]' : undefined}
+      className={`max-w-lg p-0 bg-transparent border-none shadow-none ${aboveCanopy ? 'z-[11000] max-md:w-[calc(100%_-_3rem)] max-md:min-w-0 max-md:grid-cols-[minmax(0,1fr)]' : ''}`}>
       <DialogTitle className="sr-only">Business Card — {name}</DialogTitle>
       {card}
       {isOwner && <Link to="/LinkTreeEditor#contact-card-settings" onClick={() => onOpenChange?.(false)} className="mx-auto mb-3 rounded-md bg-card px-3 py-2 text-sm text-card-foreground underline">Edit card details and field order</Link>}
