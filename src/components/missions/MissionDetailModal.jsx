@@ -10,6 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
+  DialogPortal,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -36,6 +37,7 @@ import { formatDistanceToNow, parseISO } from "date-fns";
 import { createPageUrl } from '@/utils';
 import { GGG_TO_USD } from '@/components/earnings/gggMatrix';
 import MiniProfile from '@/components/profile/MiniProfile';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const MISSION_IMAGES = {
   platform: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&q=80',
@@ -47,6 +49,7 @@ const MISSION_IMAGES = {
 };
 
 export default function MissionDetailModal({ mission, open, onClose }) {
+  const isMobile = useIsMobile();
   const queryClient = useQueryClient();
   const [reflectionOpen, setReflectionOpen] = useState(false);
 
@@ -277,8 +280,12 @@ export default function MissionDetailModal({ mission, open, onClose }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] p-0 overflow-hidden">
+    <Dialog open={open} onOpenChange={onClose} modal={!isMobile}>
+      {isMobile && <DialogPortal><div className="fixed inset-0 z-50 bg-black/80" aria-hidden="true" /></DialogPortal>}
+      <DialogContent data-detail-focus={open ? '' : undefined} className="max-w-2xl max-h-[90vh] p-0 overflow-hidden"
+        onInteractOutside={isMobile ? event => {
+          if (event.target instanceof Element && event.target.closest('#app-topbar')) event.preventDefault();
+        } : undefined}>
         {/* Header Image */}
         <div className="relative h-48 bg-gradient-to-br from-violet-500 to-purple-600">
           <img

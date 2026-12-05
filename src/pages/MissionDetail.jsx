@@ -129,7 +129,7 @@ export default function MissionDetail() {
   const heroImage = mission?.image_url || MISSION_IMAGES[mission?.mission_type] || MISSION_IMAGES.default;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30">
+    <div data-detail-focus className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30">
       {/* Hero Header with Mission Image */}
       <div {...deepDiveTarget('mission', mission.id, mission.title)} className="relative border-b border-slate-200 overflow-hidden">
         {/* Background Image at 50% opacity */}

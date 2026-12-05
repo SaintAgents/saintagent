@@ -75,7 +75,7 @@ export default function GroupDetailPage({ circle, user, onBack }) {
   if (!circle) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30">
+    <div data-detail-focus className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30">
       {/* Header */}
       <div className="relative">
         <div className="relative h-48 bg-gradient-to-r from-violet-500 to-indigo-600">

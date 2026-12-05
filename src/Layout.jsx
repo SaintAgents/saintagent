@@ -1955,6 +1955,7 @@ function AuthenticatedLayout({ children, currentPageName }) {
       {/* Search Project Detail Panel */}
       {searchProject && (
         <FloatingPanel title={searchProject.title || 'Project Details'} onClose={() => setSearchProject(null)}>
+          <span data-detail-focus hidden />
           <ProjectDetailCard project={searchProject} />
         </FloatingPanel>
       )}
