@@ -47,7 +47,7 @@ export default function SurfaceOpacityController() {
   const surfaceCss = `
     ${imageHidden ? `
     html:root ${heroImages} { visibility: hidden !important; }
-    main .page-hero { background-image: none !important; }
+    main .page-hero, html[data-theme='light'] main[data-page='CommandDeck'] { background-image: none !important; }
     ` : ''}
     ${brightness !== 100 || contrast !== 100 ? `
     html:root [data-hero-image-layer] { filter: ${heroTone}; }

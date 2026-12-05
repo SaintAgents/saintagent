@@ -4,11 +4,17 @@ const key = 'saintagent:surface-hero-v1';
 const read = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
 let saved = read();
 let preview = null;
+let videoDefaultMuted;
+export function setQuickAccessVideoDefault(muted) {
+  if (videoDefaultMuted === muted) return;
+  videoDefaultMuted = muted;
+  publish();
+}
 let snapshot = saved;
 const listeners = new Set();
 const subscribe = listener => { listeners.add(listener); return () => listeners.delete(listener); };
 function publish() {
-  snapshot = preview ? { ...saved, ...preview, surfaces: { ...saved.surfaces, ...preview.surfaces } } : saved;
+  snapshot = { ...saved, ...preview, videoDefaultMuted, surfaces: preview ? { ...saved.surfaces, ...preview.surfaces } : saved.surfaces };
   listeners.forEach(listener => listener());
 }
 if (typeof window !== 'undefined') window.addEventListener('storage', event => { if (event.key === key || event.key === null) { saved = read(); publish(); } });
@@ -28,7 +34,8 @@ export const isBackgroundVideoHidden = state => Boolean(state.videoHidden ?? sta
 export function toggleHeroMedia(mode) {
   const next = mode === 'image'
     ? { ...saved, imageHidden: !isConfiguredHeroImageHidden(saved) }
-    : { ...saved, videoHidden: !isBackgroundVideoHidden(saved) };
+    : mode === 'video' ? { ...saved, videoHidden: !isBackgroundVideoHidden(saved) }
+    : { ...saved, [mode]: !(saved[mode] ?? (mode === 'videoMuted' ? snapshot.videoDefaultMuted ?? true : false)) };
   localStorage.setItem(key, JSON.stringify(next)); saved = next; publish();
 }
 export const openSurfaceHero = (surface, label, { preset, trigger = document.activeElement } = {}) => window.dispatchEvent(new CustomEvent('openSurfaceHero', { detail: { surface, label, trigger, preset } }));

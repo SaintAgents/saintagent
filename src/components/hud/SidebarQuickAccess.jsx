@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { NavLink } from 'react-router-dom';
-import { SlidersHorizontal, UserCircle } from 'lucide-react';
+import { ArrowUp, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
 import { useLanguage } from '@/components/language/LanguageProvider';
@@ -10,47 +10,56 @@ import QuickAccessSettings from '@/components/hud/QuickAccessSettings';
 import QuickAccessVisibility from '@/components/hud/QuickAccessVisibility';
 import SidebarOrientationShortcut from '@/components/hud/SidebarOrientationShortcut';
 
-const defaults = '["Profile","AffiliateCenter"]';
+import FastAccessPinGroup from '@/components/hud/FastAccessPinGroup';
+import { displayIds, fastAccessGroups, readFastAccess } from '@/components/hud/fastAccessCatalog';
+
 const changeEvent = 'sa-nav-shortcuts-change';
-const memberProfile = { page: 'Profile', label: 'Member Profile', Icon: UserCircle };
 function subscribe(notify) {
   window.addEventListener(changeEvent, notify);
   window.addEventListener('storage', notify);
   return () => { window.removeEventListener(changeEvent, notify); window.removeEventListener('storage', notify); };
 }
 
-export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNavigate }) {
+export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNavigate, profile, onStatusChange, theme, onThemeToggle, notifications = [], unreadCount = 0 }) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
   const key = `sa-nav-shortcuts:${user?.id}`;
-  const stored = useSyncExternalStore(subscribe, () => { try { return localStorage.getItem(key) ?? defaults; } catch { return defaults; } });
+  const stored = useSyncExternalStore(subscribe, () => { try { return localStorage.getItem(key); } catch { return null; } });
   const tourKey = `${key}:orientation`;
-  const showTour = useSyncExternalStore(subscribe, () => { try { return localStorage.getItem(tourKey) !== 'off'; } catch { return true; } });
+  const showPulse = useSyncExternalStore(subscribe, () => { try { return localStorage.getItem(tourKey) !== 'off'; } catch { return true; } });
   if (!user?.id || isTourPreview()) return null;
-  const pages = [memberProfile, ...Object.values(catalog).filter(item => !item.action && !item.locked &&
-    (!item.adminOnly || user.role === 'admin') && (item.id !== 'leader' || leaderTier === 'verified144k'))];
-  let saved;
-  try { saved = JSON.parse(stored); } catch { saved = JSON.parse(defaults); }
-  const ids = Array.isArray(saved) ? [...new Set(saved.filter(id => typeof id === 'string'))] : JSON.parse(defaults);
-  const pinned = ids.flatMap(id => pages.find(item => item.page === id) || []);
+  const listed = fastAccessGroups.flatMap(group => group.items);
+  const extra = Object.values(catalog || {}).filter(item => !item.action && !item.locked && !listed.some(entry => entry.id === item.page) &&
+    (!item.adminOnly || user.role === 'admin') && (item.id !== 'leader' || leaderTier === 'verified144k')).map(item => ({ id: item.page, to: `/${item.page}`, label: item.label, Icon: item.Icon }));
+  const groups = [...fastAccessGroups, ...(extra.length ? [{ label: 'Other pages', items: extra }] : [])];
+  const items = new Map([...listed, ...extra].map(item => [item.id, item]));
+  const config = readFastAccess(stored);
+  const pinned = config.ids.flatMap(id => items.has(id) ? [items.get(id)] : []);
   const save = (storageKey, value) => {
     try { localStorage.setItem(storageKey, value); }
     catch { setError(true); return; }
     setError(false);
     window.dispatchEvent(new Event(changeEvent));
   };
-  return <div data-sidebar-quick-access role="group" aria-label={t('Quick access')} className={cn('relative flex shrink-0 items-center gap-1 border-t bg-background p-1 text-foreground', compact && 'flex-col')}>
-    <div className={cn('flex min-w-0 gap-0.5', compact ? 'max-h-28 w-full flex-col items-center overflow-y-auto' : 'max-h-[90px] flex-1 flex-wrap content-start overflow-y-auto md:max-h-[74px] [@media(pointer:coarse)]:max-h-[90px]')}>
-      <QuickAccessVisibility />
-      {showTour && <SidebarOrientationShortcut />}
-      {pinned.map(({ page, label, Icon }) => <Button key={page} asChild variant="ghost" size="icon" className="shrink-0 aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground">
-        <NavLink to={`/${page}`} end aria-label={t(label)} title={t(label)} onClick={onNavigate}><Icon aria-hidden="true" /></NavLink>
-      </Button>)}
+  return <div data-sidebar-quick-access role="group" aria-label={t('Icon Fast Access')} className="relative shrink-0 border-t bg-background p-1 text-foreground">
+    <div className={cn('flex justify-start gap-0.5', compact && 'max-h-[min(44dvh,12rem)] flex-wrap justify-center overflow-y-auto')}>
+      <SidebarOrientationShortcut pulse={showPulse} />
+      <Button type="button" variant="ghost" size="icon" className="shrink-0" title={t('Back to Top')} aria-label={t('Back to Top')} onClick={() => { onNavigate?.(); window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }}><ArrowUp aria-hidden="true" /></Button>
+      <FastAccessPinGroup userId={user.id} onNavigate={onNavigate} />
+      <Button type="button" variant="outline" size="icon" className="shrink-0" title={t('Customize Quick Access')} aria-label={t('Customize Quick Access')} aria-haspopup="dialog" onClick={() => { setError(false); setOpen(true); }}><SlidersHorizontal aria-hidden="true" /></Button>
     </div>
-    <Button type="button" variant="outline" size="icon" className="shrink-0" title={t('Manage quick access')} aria-label={t('Manage quick access')} aria-haspopup="dialog" onClick={() => { setError(false); setOpen(true); }}><SlidersHorizontal aria-hidden="true" /></Button>
-    {open && <QuickAccessSettings pages={pages} pinned={pinned} ids={ids} onSave={next => save(key, JSON.stringify(next))}
-      showTour={showTour} onToggleTour={value => save(tourKey, value ? 'on' : 'off')} error={error} onClose={() => setOpen(false)} />}
+    <div className={cn('flex min-w-0 gap-0.5 overflow-y-auto', compact ? 'max-h-28 flex-col items-center' : 'max-h-[90px] flex-wrap content-start md:max-h-[74px] [@media(pointer:coarse)]:max-h-[90px]')}>
+      {pinned.filter(item => !config.folded.includes(item.id)).map(item => {
+        const label = config.labels[item.id] || t(item.label);
+        const count = item.id === 'Messages' ? unreadCount : 0;
+        return item.to ? <Button key={item.id} asChild variant="ghost" size="icon" className="relative shrink-0 aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground">
+          <NavLink to={item.to} end aria-label={count ? `${label}, ${count} unread` : label} title={label} onClick={onNavigate}><item.Icon aria-hidden="true" />{count > 0 && <span className="absolute right-0 top-0 rounded-full bg-primary px-1 text-[10px] leading-4 text-primary-foreground">{count > 9 ? '9+' : count}</span>}</NavLink>
+        </Button> : <QuickAccessVisibility key={item.id} {...{ item, label, profile, onStatusChange, theme, onThemeToggle, notifications, onNavigate }} />;
+      })}
+    </div>
+    {open && <QuickAccessSettings {...{ groups, pinned, config, error, showPulse, displayIds }} onSave={next => save(key, JSON.stringify(next))}
+      onToggleTour={value => save(tourKey, value ? 'on' : 'off')} onReset={() => { save(tourKey, 'on'); save(key, 'null'); }} onClose={() => setOpen(false)} />}
   </div>;
 }

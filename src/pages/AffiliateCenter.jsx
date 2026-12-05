@@ -107,7 +107,7 @@ export default function AffiliateCenter() {
 function AffiliateContent() {
   const [selectedOffer, setSelectedOffer] = useState(null);
   const [createCampaignOpen, setCreateCampaignOpen] = useState(false);
-  const [inviteEmailOpen, setInviteEmailOpen] = useState(false);
+  const [inviteEmailOpen, setInviteEmailOpen] = useState(() => new URLSearchParams(window.location.search).has('invite'));
   const [activeTab, setActiveTab] = useState('links');
   const queryClient = useQueryClient();
 

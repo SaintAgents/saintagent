@@ -718,7 +718,7 @@ function AccountProfile() {
           </CardContent>
         </Card>
 
-        <Tabs key={openMysticalProfile ? locationKey : 'profile'} defaultValue={openMysticalProfile ? 'spiritual' : isOwnProfile && hash === '#digital-card' ? 'digital-card' : 'basic'} className="space-y-6" onValueChange={value => { if (value === 'linktree') setLinkTreeVisited(true); }}>
+        <Tabs key={openMysticalProfile ? locationKey : hash} defaultValue={openMysticalProfile ? 'spiritual' : isOwnProfile && ['#digital-card', '#projects', '#analytics'].includes(hash) ? hash.slice(1) : 'basic'} className="space-y-6" onValueChange={value => { if (value === 'linktree') setLinkTreeVisited(true); }}>
           <div className="flex flex-col gap-1 w-full max-w-4xl overflow-x-hidden">
             {/* Row 1 */}
             <TabsList className="flex overflow-x-auto scrollbar-hide justify-start w-full gap-1 h-auto p-1 flex-nowrap md:flex-wrap">

@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { getHackerVideoConfig } from '@/components/hud/videoLibrary';
-import { heroMedia, heroThemeMatches, isBackgroundVideoHidden, isConfiguredHeroImageHidden, routeHeroKey, useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
+import { heroMedia, heroThemeMatches, isBackgroundVideoHidden, isConfiguredHeroImageHidden, routeHeroKey, setQuickAccessVideoDefault, useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
 import { SurfaceMedia } from '@/components/hero/SurfaceHeroLayer';
 
 const STORAGE_KEY = 'videoBgSettings';
@@ -49,13 +49,16 @@ export default function VideoBackgroundLayer({ currentPageName, theme }) {
     return () => document.documentElement.removeAttribute('data-video-active');
   }, [active]);
 
+  const defaultMuted = (useScoped && scoped.mode === 'video' ? scoped.muted : config?.muted) !== false;
+  useEffect(() => { setQuickAccessVideoDefault(defaultMuted); }, [defaultMuted]);
+
   if (!active) return null;
-  if (useScoped) return <SurfaceMedia key={`${routeKey}:${scoped.mode}`} config={scoped} theme={theme} className={`${scoped.attachment === 'scrolls' ? 'absolute' : 'fixed'} inset-0 z-0`} />;
+  if (useScoped) return <SurfaceMedia key={`${routeKey}:${scoped.mode}`} config={scoped.mode === 'video' && heroes.videoMuted != null ? { ...scoped, muted: heroes.videoMuted } : scoped} theme={theme} className={`${scoped.attachment === 'scrolls' ? 'absolute' : 'fixed'} inset-0 z-0`} />;
 
   const opacity = config.opacity ?? 0.3;
   const playbackRate = config.speed ?? 1;
   const blurPx = config.blur ?? 0;
-  const isMuted = config.muted !== false;
+  const isMuted = heroes.videoMuted ?? defaultMuted;
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>

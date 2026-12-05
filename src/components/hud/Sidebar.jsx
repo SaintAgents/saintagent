@@ -20,6 +20,7 @@ import SidebarPageSearch from '@/components/hud/SidebarPageSearch';
 import SidebarNavFooter from '@/components/hud/SidebarNavFooter';
 import DetachedSidebarIcons from '@/components/hud/DetachedSidebarIcons';
 import SidebarQuickAccess from '@/components/hud/SidebarQuickAccess';
+import SidebarMemberInfo from '@/components/hud/SidebarMemberInfo';
 import SidebarGroupFlyout from '@/components/hud/SidebarGroupFlyout';
 import useSidebarNavigation from '@/components/hud/useSidebarNavigation';
 import useSidebarSectionSizes from '@/components/hud/useSidebarSectionSizes';
@@ -185,6 +186,7 @@ const NAV_GROUPS = [
 export { ALL_NAV_ITEMS, NAV_GROUPS };
 
 // Build flat NAV_ITEMS from groups for backward compatibility (popup nav, etc.)
+const SIMPLE_GROUPS = new Set(['participate', 'connect', 'build']);
 const NAV_ITEMS = [
   ALL_NAV_ITEMS.command,
   ...NAV_GROUPS.flatMap(g => g.items.map(id => ALL_NAV_ITEMS[id]).filter(Boolean)),
@@ -214,11 +216,14 @@ export default function Sidebar({
   startNavCollapsed = false,
   profile,
   onStatusChange,
+  notifications = [],
   onDMPolicyChange,
   theme,
   onThemeToggle
 }) {
   const { t } = useLanguage();
+  const [sidebarMode, setSidebarMode] = useState(() => { try { return localStorage.getItem('sa-sidebar-mode') || 'advanced'; } catch { return 'advanced'; } });
+  const changeMemberMode = value => { setSidebarMode(value); try { localStorage.setItem('sa-sidebar-mode', value); } catch { /* still apply while open */ } };
   const [status, setStatus] = useState(profile?.status || 'online');
   const [dmPolicy, setDMPolicy] = useState(profile?.dm_policy || 'everyone');
 
@@ -522,7 +527,7 @@ export default function Sidebar({
               })()}
 
               {/* Grouped Navigation */}
-              {NAV_GROUPS.map(group => {
+              {NAV_GROUPS.filter(group => sidebarMode !== 'simple' || SIMPLE_GROUPS.has(group.key) || group.items.includes(currentPage)).map(group => {
                 const groupItems = group.items
                   .map(id => ALL_NAV_ITEMS[id])
                   .filter(item => {
@@ -1121,11 +1126,12 @@ export default function Sidebar({
         {!popIconsOnly && <ActivityTicker placement="sidebar" />}
         <div className="shrink-0 border-b px-2"><BookmarkNavTab compact={popIconsOnly} popover /></div>
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {popIconsOnly ? <DetachedSidebarIcons items={NAV_ITEMS} role={currentUser?.role} leaderTier={profile?.leader_tier}
+          {popIconsOnly ? <DetachedSidebarIcons items={sidebarMode === 'simple' ? NAV_ITEMS.filter(item => item.id === currentPage || ['command', 'settings'].includes(item.id) || NAV_GROUPS.some(group => SIMPLE_GROUPS.has(group.key) && group.items.includes(item.id))) : NAV_ITEMS} role={currentUser?.role} leaderTier={profile?.leader_tier}
             currentPage={currentPage} unreadCount={unreadMessages?.length || 0} /> : renderSidebarContent(true)}
         </div>
         <div className={cn('shrink-0 pb-2', !popIconsOnly && 'px-2')}>
-          <SidebarQuickAccess catalog={ALL_NAV_ITEMS} leaderTier={profile?.leader_tier} compact={popIconsOnly} />
+          <SidebarQuickAccess catalog={ALL_NAV_ITEMS} {...{ profile, theme, notifications }} onStatusChange={async value => { await onStatusChange?.(value); setStatus(value); }} onThemeToggle={onThemeToggle} unreadCount={unreadMessages.length} leaderTier={profile?.leader_tier} compact={popIconsOnly} />
+          <SidebarMemberInfo compact={popIconsOnly} user={currentUser} {...{ profile, notifications }} mode={sidebarMode} onModeChange={changeMemberMode} />
           {!popIconsOnly && <SidebarNavFooter onChange={changeSidebarMode} />}
         </div>
 
@@ -1214,7 +1220,8 @@ export default function Sidebar({
       <div className="min-h-0 flex-1 overflow-y-auto">
         {renderSidebarContent(false)}
       </div>
-      <SidebarQuickAccess catalog={ALL_NAV_ITEMS} leaderTier={profile?.leader_tier} compact={isCollapsed} />
+      <SidebarQuickAccess catalog={ALL_NAV_ITEMS} {...{ profile, theme, notifications }} onStatusChange={async value => { await onStatusChange?.(value); setStatus(value); }} onThemeToggle={onThemeToggle} unreadCount={unreadMessages.length} leaderTier={profile?.leader_tier} compact={isCollapsed} />
+      {!isTourPreview() && <SidebarMemberInfo compact={isCollapsed} user={currentUser} {...{ profile, notifications }} mode={sidebarMode} onModeChange={changeMemberMode} />}
       <SidebarNavFooter compact={isCollapsed} onChange={value => changeSidebarMode(value, isCollapsed)} />
 
       {/* Nav popup */}

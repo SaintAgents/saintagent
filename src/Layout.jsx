@@ -450,6 +450,7 @@ function AuthenticatedLayout({ children, currentPageName }) {
       await base44.entities.UserProfile.update(profile.id, { status });
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       queryClient.invalidateQueries({ queryKey: ['profiles'] });
+      await queryClient.invalidateQueries({ queryKey: ['myProfile', currentUser.email] });
     }
   };
 
@@ -1854,6 +1855,7 @@ function AuthenticatedLayout({ children, currentPageName }) {
           startNavCollapsed={!tourPreview && (!onboardingFetched || initialWelcome.current || onboarding?.welcome_overview_pending === true)}
           profile={profile}
           onStatusChange={handleStatusChange}
+          notifications={notifications}
           onDMPolicyChange={handleDMPolicyChange}
           theme={theme}
           onThemeToggle={setTheme}
@@ -2014,6 +2016,9 @@ function AuthenticatedLayout({ children, currentPageName }) {
               {/* Mobile Menu Sheet */}
               <MobileMenuSheet 
                 theme={theme}
+                profile={profile}
+                notifications={notifications}
+                onStatusChange={handleStatusChange}
                 leaderTier={profile?.leader_tier}
                 open={mobileMenuOpen} 
                 onOpenChange={setMobileMenuOpen} 

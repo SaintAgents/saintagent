@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { VIDEO_LIBRARY, VIDEO_CATEGORIES, getHackerVideoConfig } from '@/components/hud/videoLibrary';
 import { HeroQuickToggle, openPageHero } from '@/components/hero/SurfaceHeroControls';
+import { useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
 import CommandDeckHeroLibrary from '@/components/hero/CommandDeckHeroLibrary';
 import { openSurfaceHero } from '@/components/hero/surfaceHeroSettings';
 import { isTourPreview } from '@/components/tour/tourPreviewTargets';
@@ -165,6 +166,9 @@ export default function VideoBackgroundToolbar({ theme, onThemeToggle, currentPa
 
   const hasAnyVideo = hackerMode ? Boolean(surfaceConfig.videoUrl && surfaceConfig.enabled)
     : SURFACES.some(({ key }) => videoSettings[key]?.videoUrl && videoSettings[key]?.enabled);
+
+  const { toolbarHidden } = useSurfaceHeroes();
+  if (toolbarHidden && !isTourPreview()) return null;
 
   // Collapsed state — small tab
   if (collapsed) {

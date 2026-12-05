@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/lib/AuthContext';
 import { createPageUrl } from '@/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { 
@@ -18,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { getStoredViewMode, VIEW_MODE_CONFIG } from './DeckViewModeSelector';
 import BookmarkNavTab from '@/components/hud/BookmarkNavTab';
 import SidebarQuickAccess from '@/components/hud/SidebarQuickAccess';
+import SidebarMemberInfo from '@/components/hud/SidebarMemberInfo';
 import { ALL_NAV_ITEMS } from '@/components/hud/Sidebar';
 import LanguageSwitcher from '@/components/language/LanguageSwitcher';
 import { useLanguage } from '@/components/language/LanguageProvider';
@@ -89,8 +92,10 @@ const SIMPLE_NAV_IDS = [
   'communityfeed', 'marketplace', 'events', 'activity', 'affiliate', 'broadcast', 'profile', 'settings'
 ];
 
-export default function MobileMenuSheet({ open, onOpenChange, theme: currentTheme, leaderTier }) {
+export default function MobileMenuSheet({ open, onOpenChange, theme: currentTheme, leaderTier, profile, notifications, onStatusChange }) {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const { data: unreadMessages = [] } = useQuery({ queryKey: ['unreadMessages', profile?.user_id || user?.email], enabled: false });
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState(getStoredViewMode);
   const [menuMode, setMenuMode] = useState(() => {
@@ -205,11 +210,10 @@ export default function MobileMenuSheet({ open, onOpenChange, theme: currentThem
             </div>
             <LanguageSwitcher mobile />
           </SheetHeader>
-          <SidebarQuickAccess catalog={ALL_NAV_ITEMS} leaderTier={leaderTier} onNavigate={() => onOpenChange(false)} />
           <div className="max-h-[40dvh] shrink-0 overflow-y-auto px-3">
             <BookmarkNavTab onNavigate={() => onOpenChange(false)} />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-20">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
             <div className="grid grid-cols-4 gap-2">
               {filteredMenuItems.map((item) => {
                 const Icon = item.icon;
@@ -259,6 +263,8 @@ export default function MobileMenuSheet({ open, onOpenChange, theme: currentThem
               })}
             </div>
           </div>
+          <SidebarQuickAccess catalog={ALL_NAV_ITEMS} {...{ leaderTier, profile, notifications, onStatusChange }} theme={currentTheme} onThemeToggle={switchTheme} unreadCount={unreadMessages.length} onNavigate={() => onOpenChange(false)} />
+          <SidebarMemberInfo {...{ profile, user, notifications }} mode={menuMode} onModeChange={handleMenuModeChange} onNavigate={() => onOpenChange(false)} />
         </SheetContent>
       </Sheet>
 
@@ -275,7 +281,6 @@ export default function MobileMenuSheet({ open, onOpenChange, theme: currentThem
           >
             <div className="shrink-0"><BookmarkNavTab compact onNavigate={() => setLeftSidebarOpen(false)} /></div>
             <div className="min-h-0 flex-1 overflow-y-auto">
-            <SidebarQuickAccess catalog={ALL_NAV_ITEMS} leaderTier={leaderTier} compact onNavigate={() => setLeftSidebarOpen(false)} />
             {filteredMenuItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -295,6 +300,8 @@ export default function MobileMenuSheet({ open, onOpenChange, theme: currentThem
               );
             })}
             </div>
+            <SidebarQuickAccess catalog={ALL_NAV_ITEMS} {...{ leaderTier, profile, notifications, onStatusChange }} theme={currentTheme} onThemeToggle={switchTheme} unreadCount={unreadMessages.length} compact onNavigate={() => setLeftSidebarOpen(false)} />
+            <SidebarMemberInfo compact {...{ profile, user, notifications }} mode={menuMode} onModeChange={handleMenuModeChange} onNavigate={() => setLeftSidebarOpen(false)} />
           </div>
         </div>
       )}
