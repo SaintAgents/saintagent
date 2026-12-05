@@ -1,4 +1,5 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef } from 'react';
+import { getActivityBannerLink } from '@/components/activity/activityBannerLink';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -26,9 +27,10 @@ export default function ActivityFeedBanner({ context = 'activity' }) {
       }
       return parsed.enabled ? parsed : null;
     } catch { return null; }
-  }, [settings]);
+  }, [settings, context]);
 
   if (!banner) return null;
+  const destination = getActivityBannerLink(banner.cta_url);
 
   const togglePlay = () => {
     if (!audioRef.current) return;
@@ -82,26 +84,24 @@ export default function ActivityFeedBanner({ context = 'activity' }) {
           )}
 
           <div className="flex items-center gap-3 mt-3 flex-wrap" style={{ justifyContent: banner.layout === 'center' ? 'center' : banner.layout === 'right' ? 'flex-end' : 'flex-start' }}>
-            {/* CTA Button */}
-            {banner.cta_text && banner.cta_url && (() => {
-              const isExternal = /^https?:\/\//.test(banner.cta_url) || /^www\./.test(banner.cta_url);
-              const href = isExternal && !/^https?:\/\//.test(banner.cta_url) ? `https://${banner.cta_url}` : banner.cta_url;
-              const btn = (
-                <Button size="sm" className="gap-2 font-semibold shadow-md" style={{ backgroundColor: banner.accent_color, color: banner.bg_color }}>
-                  {banner.cta_text}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Button>
-              );
-              return isExternal ? (
-                <a href={href} target="_blank" rel="noopener noreferrer">{btn}</a>
-              ) : (
-                <Link to={banner.cta_url}>{btn}</Link>
-              );
-            })()}
+            {/* One link covers the banner; audio stays independently interactive. */}
+            {destination && (
+              <Button asChild size="sm" className="gap-2 font-semibold shadow-md after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring" style={{ backgroundColor: banner.accent_color, color: banner.bg_color }}>
+                {destination.external ? (
+                  <a href={destination.href} target="_blank" rel="noopener noreferrer">
+                    {banner.cta_text?.trim() || 'Learn more'} <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                ) : (
+                  <Link to={destination.href}>
+                    {banner.cta_text?.trim() || 'Learn more'} <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </Button>
+            )}
 
             {/* Audio Player */}
             {banner.audio_url && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full" style={{ backgroundColor: 'rgba(0,0,0,0.3)', backdropFilter: 'blur(8px)' }}>
+              <div className="relative z-20 flex items-center gap-2 px-3 py-1.5 rounded-full" style={{ backgroundColor: 'rgba(0,0,0,0.3)', backdropFilter: 'blur(8px)' }}>
                 <button onClick={togglePlay} className="w-7 h-7 rounded-full flex items-center justify-center transition-colors" style={{ backgroundColor: banner.accent_color, color: banner.bg_color }}>
                   {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
                 </button>

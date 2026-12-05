@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Save, Upload, Trash2, Image, Music, Eye, Palette, RotateCcw, CheckCircle2, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import PreviousBannersList from './PreviousBannersList';
+import { getActivityBannerLink } from '@/components/activity/activityBannerLink';
 
 const DEFAULT_BANNER = {
   enabled: false,
@@ -75,18 +76,29 @@ export default function ActivityBannerManager() {
   };
 
   const handleSave = async () => {
-    setSaving(true);
-    const payload = { key: 'activity_banner', value: JSON.stringify(banner) };
-    if (settingId) {
-      await base44.entities.PlatformSetting.update(settingId, payload);
-    } else {
-      const created = await base44.entities.PlatformSetting.create(payload);
-      setSettingId(created.id);
+    const link = getActivityBannerLink(banner.cta_url);
+    if (banner.cta_url?.trim() && !link) {
+      toast.error('Enter a website address or an app path starting with /.');
+      return;
     }
-    await saveToHistory(banner);
-    queryClient.invalidateQueries({ queryKey: ['platformSettings', 'activity_banner'] });
-    setSaving(false);
-    toast.success('Banner saved');
+    setSaving(true);
+    const savedBanner = { ...banner, cta_url: link?.href || '' };
+    try {
+      const payload = { key: 'activity_banner', value: JSON.stringify(savedBanner) };
+      if (settingId) {
+        await base44.entities.PlatformSetting.update(settingId, payload);
+      } else {
+        const created = await base44.entities.PlatformSetting.create(payload);
+        setSettingId(created.id);
+      }
+      queryClient.invalidateQueries({ queryKey: ['platformSettings', 'activity_banner'] });
+      await saveToHistory(savedBanner);
+      toast.success('Banner saved');
+    } catch {
+      toast.error('Could not finish saving the banner. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleLoadPrevious = (prevBanner) => {
@@ -169,12 +181,13 @@ export default function ActivityBannerManager() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>CTA Button Text</Label>
-                <Input value={banner.cta_text} onChange={e => update('cta_text', e.target.value)} placeholder="Learn More" />
-              </div>
-              <div>
-                <Label>CTA Button URL</Label>
-                <Input value={banner.cta_url} onChange={e => update('cta_url', e.target.value)} placeholder="/Missions" />
+                <Label htmlFor="activity-banner-link-text">Link Button Text</Label>
+                <Input id="activity-banner-link-text" value={banner.cta_text} onChange={e => update('cta_text', e.target.value)} placeholder="Learn more" />
+                </div>
+                <div>
+                <Label htmlFor="activity-banner-url">Banner Link</Label>
+                <Input id="activity-banner-url" value={banner.cta_url} onChange={e => update('cta_url', e.target.value)} placeholder="https://example.org or /Missions" aria-describedby="activity-banner-link-hint" />
+                <p id="activity-banner-link-hint" className="mt-1 text-xs text-muted-foreground">Makes the whole banner clickable. Leave blank for no link.</p>
               </div>
             </div>
           </CardContent>
@@ -298,9 +311,9 @@ function ActivityBannerPreview({ banner }) {
         {banner.title && <h3 className="text-lg font-bold truncate" style={{ color: banner.text_color }}>{banner.title}</h3>}
         {banner.subtitle && <p className="text-xs mt-0.5 opacity-80 truncate" style={{ color: banner.text_color }}>{banner.subtitle}</p>}
         {banner.description && <p className="text-xs mt-1 opacity-70 line-clamp-2" style={{ color: banner.text_color }}>{banner.description}</p>}
-        {banner.cta_text && (
+        {getActivityBannerLink(banner.cta_url) && (
           <span className="mt-2 inline-block px-3 py-1 text-xs font-semibold rounded" style={{ backgroundColor: banner.accent_color, color: banner.bg_color }}>
-            {banner.cta_text}
+            {banner.cta_text?.trim() || 'Learn more'}
           </span>
         )}
       </div>
