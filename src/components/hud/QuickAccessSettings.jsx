@@ -16,7 +16,7 @@ export default function QuickAccessSettings({ groups, pinned, config, displayIds
     [order[index], order[target]] = [order[target], order[index]]; patch({ ids: order });
   }
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
-    <DialogContent data-readable-surface className="max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-xl [&[role=dialog][data-state=open]]:!z-[100001]" overlayClassName="z-[100000]">
+    <DialogContent data-readable-surface data-quick-access-panel className="max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-xl [&[role=dialog][data-state=open]]:!z-[100001]" overlayClassName="z-[100000]">
       <DialogTitle>Customize Quick Access</DialogTitle>
       <DialogDescription>Icon Fast Access · {count} visible · {ids.length} of {fastAccessLimit} shortcuts assigned. The four row controls stay in place.</DialogDescription>
       <label className="flex items-center justify-between gap-3 border-b pb-3 text-sm">Pulse the First Tour “!”<input type="checkbox" className="size-4 accent-primary" checked={showPulse} onChange={event => onToggleTour(event.target.checked)} /></label>

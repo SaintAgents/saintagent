@@ -712,8 +712,8 @@ html:root button[data-bookmark-nav-trigger]:focus-visible {
   outline-offset: -2px;
 }
 
-/* Match Quick Access to the sidebar in dark mode, including its icon controls. */
-html[data-theme='dark'] [data-sidebar-quick-access] {
+/* Match Quick Access and its neighboring member strip to the dark sidebar. */
+html[data-theme='dark'] :is([data-sidebar-quick-access], [data-sidebar-member-info]) {
   background-color: hsl(var(--sidebar-background)) !important;
   border-color: hsl(var(--sidebar-border)) !important;
   color: hsl(var(--sidebar-foreground)) !important;
@@ -731,6 +731,24 @@ html[data-theme='dark'] [data-sidebar-quick-access] :is(a, button):is(:hover, :f
 html[data-theme='dark'] [data-sidebar-quick-access] :is(a, button):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
+}
+
+/* The Quick Access panels are portalled outside the sidebar. */
+html:root[data-theme='dark'] [data-quick-access-panel][role='dialog'] {
+  color-scheme: dark;
+  background: hsl(var(--sidebar-background)) !important;
+  border-color: hsl(var(--sidebar-border)) !important;
+  color: hsl(var(--sidebar-foreground)) !important;
+}
+html:root[data-theme='dark'] [data-quick-access-panel] :is(input:not([type='checkbox']), select, option) {
+  background: hsl(var(--sidebar-accent)) !important;
+  border-color: hsl(var(--sidebar-border)) !important;
+  color: hsl(var(--sidebar-foreground)) !important;
+}
+html[data-theme='dark'] [data-sidebar-member-info] button,
+html[data-theme='dark'] [data-sidebar-member-info] .bg-muted {
+  background-color: hsl(var(--sidebar-accent)) !important;
+  color: hsl(var(--sidebar-accent-foreground)) !important;
 }
 
 /* Keep the profile menu opaque above the dashboard in every theme. */

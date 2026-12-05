@@ -20,7 +20,7 @@ export default function FastAccessPinGroup({ userId, onNavigate }) {
   }
   return <Popover open={open} onOpenChange={next => { if (next) setGroups(load()); setOpen(next); }}>
     <PopoverTrigger asChild><Button type="button" variant="ghost" size="icon" className="shrink-0" title="Pin to Group" aria-label="Pin to Group"><Pin aria-hidden="true" /></Button></PopoverTrigger>
-    <PopoverContent side="right" collisionPadding={12} className="z-[100010] max-h-[65dvh] w-72 max-w-[85vw] overflow-y-auto bg-popover text-popover-foreground">
+    <PopoverContent data-quick-access-panel side="right" collisionPadding={12} className="z-[100010] max-h-[65dvh] w-72 max-w-[85vw] overflow-y-auto bg-popover text-popover-foreground">
       <h3 className="font-semibold">Pin to Group</h3><p className="mb-3 break-words text-sm">Current page: {title}</p>
       {groups.map((group, index) => <section key={group.name} className="mb-3 border-b pb-2">
         <div className="flex items-center justify-between gap-2"><strong className="break-all text-sm">{group.name}</strong><Button type="button" variant="outline" size="sm" disabled={group.links.some(link => link.path === path)} onClick={() => save(groups.map((g, i) => i === index ? { ...g, links: [...g.links, {path, title}] } : g))}>{group.links.some(link => link.path === path) ? 'Pinned' : 'Pin here'}</Button></div>

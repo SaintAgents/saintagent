@@ -16,7 +16,7 @@ export default function SidebarMemberInfo({ compact, profile, user, notification
   const status = ({ focus: 'Focus', dnd: 'Do Not Disturb', online: 'Online', offline: 'Offline' })[profile?.status] || 'Online';
   const unread = notifications.some(notification => !notification.is_read);
   const modes = <Button type="button" variant="outline" size="sm" className="h-7 shrink-0 px-1.5" aria-label={`Navigation: ${mode}. Switch to ${mode === 'simple' ? 'Advanced' : 'Simple'}`} title={`Switch to ${mode === 'simple' ? 'Advanced' : 'Simple'} navigation`} onClick={() => onModeChange(mode === 'simple' ? 'advanced' : 'simple')}>{compact ? (mode === 'simple' ? 'S' : 'A') : mode === 'simple' ? 'Simple' : 'Advanced'}</Button>;
-  return <div aria-label="Member information" className={cn('relative shrink-0 border-t bg-background p-1.5 text-foreground', compact ? 'flex flex-col items-center gap-1' : 'flex items-center gap-2')}>
+  return <div data-sidebar-member-info aria-label="Member information" className={cn('relative shrink-0 border-t bg-background p-1.5 text-foreground', compact ? 'flex flex-col items-center gap-1' : 'flex items-center gap-2')}>
     <Link to="/Matches" onClick={onNavigate} className="relative grid min-h-10 min-w-10 shrink-0 place-items-center" aria-label={`AI Matching · ${name} · ${status}${unread ? ' · Unread notifications' : ''}`} title={`AI Matching · ${name} · ${status}${unread ? ' · Unread notifications' : ''}`}>
       <Avatar className="size-8"><AvatarImage src={profile?.avatar_url} alt="" /><AvatarFallback>{name.slice(0, 1)}</AvatarFallback></Avatar>
       <Sparkles className="absolute -bottom-0.5 left-0 size-3 text-primary" aria-hidden="true" />
