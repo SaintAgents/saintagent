@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sparkles } from "lucide-react";
 import DestinyCardReadings from '@/components/destiny/DestinyCardReadings';
+import PlanetaryRulingCardSelect from '@/components/destiny/PlanetaryRulingCardSelect';
 
 const ZODIAC_SIGNS = [
   "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
@@ -22,7 +23,8 @@ export default function StepMystical({ data, onComplete, user, allStepData }) {
     numerology_personality: data.numerology_personality || '',
     birthday: allStepData?.[2]?.birth_date || '',
     birth_card: data.birth_card || '',
-    sun_card: data.sun_card || ''
+    sun_card: data.sun_card || allStepData?.[2]?.sun_card || '',
+    planetary_ruling_card: data.planetary_ruling_card
   });
 
   // Auto-populate from profile (calculated in Step1Identity)
@@ -38,7 +40,7 @@ export default function StepMystical({ data, onComplete, user, allStepData }) {
             birthday: prev.birthday || profile.birthday || '',
             birth_card: profile.birth_card || prev.birth_card,
             sun_card: profile.sun_card || prev.sun_card,
-            planetary_ruling_card: profile.planetary_ruling_card,
+            planetary_ruling_card: prev.planetary_ruling_card ?? profile.planetary_ruling_card,
             astrological_sign: prev.astrological_sign || profile.astrological_sign || '',
             numerology_life_path: prev.numerology_life_path || (profile.numerology_life_path ? String(profile.numerology_life_path) : ''),
             numerology_personality: prev.numerology_personality || (profile.numerology_personality ? String(profile.numerology_personality) : '')
@@ -67,6 +69,7 @@ export default function StepMystical({ data, onComplete, user, allStepData }) {
         astrological_sign: formData.astrological_sign,
         rising_sign: formData.rising_sign,
         moon_sign: formData.moon_sign,
+        ...(formData.planetary_ruling_card !== undefined && { planetary_ruling_card: formData.planetary_ruling_card }),
         numerology_life_path: formData.numerology_life_path ? parseInt(formData.numerology_life_path) : null,
         numerology_personality: formData.numerology_personality ? parseInt(formData.numerology_personality) : null
       });
@@ -174,7 +177,8 @@ export default function StepMystical({ data, onComplete, user, allStepData }) {
           </div>
         </div>
 
-        <DestinyCardReadings profile={formData} />
+        <DestinyCardReadings profile={formData} showEmpty />
+        <PlanetaryRulingCardSelect value={formData.planetary_ruling_card} onChange={card => setFormData(prev => ({ ...prev, planetary_ruling_card: card }))} />
       </div>
 
       <Button type="submit" className="w-full bg-violet-600 hover:bg-violet-700">

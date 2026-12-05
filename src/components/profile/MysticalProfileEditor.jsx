@@ -5,6 +5,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { base44 } from '@/api/base44Client';
+import DestinyCardReadings from '@/components/destiny/DestinyCardReadings';
+import PlanetaryRulingCardSelect from '@/components/destiny/PlanetaryRulingCardSelect';
 import { RefreshCw, Loader2, Sparkles, Upload, X, Image } from 'lucide-react';
 import {
   calcBirthCards, calcPlayingCards, calcSunSign, calcLifePath,
@@ -25,13 +27,6 @@ const TAROT_MAJOR_ARCANA = [
   'XII - The Hanged Man','XIII - Death','XIV - Temperance','XV - The Devil',
   'XVI - The Tower','XVII - The Star','XVIII - The Moon','XIX - The Sun',
   'XX - Judgement','XXI - The World'
-];
-
-const SUITS = ['Hearts', 'Diamonds', 'Clubs', 'Spades'];
-const RANKS = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King'];
-const ALL_PLAYING_CARDS = [
-  ...SUITS.flatMap(suit => RANKS.map(rank => `${rank} of ${suit}`)),
-  'Joker'
 ];
 
 export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
@@ -290,7 +285,7 @@ export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
           </div>
 
           <div>
-            <Label>Birth Card 1 (Tarot)</Label>
+            <Label>Tarot Birth Card 1</Label>
             <Select
               value={formData.birth_card}
               onValueChange={(v) => setFormData({ ...formData, birth_card: v })}
@@ -308,7 +303,7 @@ export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
           </div>
 
           <div>
-            <Label>Birth Card 2 (Tarot)</Label>
+            <Label>Tarot Birth Card 2</Label>
             <Select
               value={formData.birth_card_2}
               onValueChange={(v) => setFormData({ ...formData, birth_card_2: v })}
@@ -325,29 +320,8 @@ export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
             <p className="text-xs text-violet-500 mt-1">Secondary birth card</p>
           </div>
 
-          <div>
-            <Label>Birth Card (Sun Card)</Label>
-            <p className="mt-2 text-sm font-medium">{calcPlayingCards(formData.birthday)?.sun_card || formData.sun_card || 'Add your birthday to calculate'}</p>
-            <p className="text-xs text-violet-500 mt-1">Cards of Destiny — calculated from your birthday</p>
-          </div>
-
-          <div>
-            <Label>Planetary Ruling Card (optional)</Label>
-            <Select
-              value={formData.planetary_ruling_card || 'none'}
-              onValueChange={(v) => setFormData({ ...formData, planetary_ruling_card: v === 'none' ? '' : v })}
-            >
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Select a card" />
-              </SelectTrigger>
-              <SelectContent className="max-h-64">
-                <SelectItem value="none">None</SelectItem>
-                {ALL_PLAYING_CARDS.map((c) => (
-                  <SelectItem key={c} value={c}>{c}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <DestinyCardReadings profile={formData} showEmpty />
+          <PlanetaryRulingCardSelect value={formData.planetary_ruling_card} onChange={card => setFormData(prev => ({ ...prev, planetary_ruling_card: card }))} />
 
           {/* Human Design Section */}
           <div>
