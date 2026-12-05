@@ -24,7 +24,7 @@ export default function ProfileHeroUpload({ onSave }) {
     }
   }
 
-  return <div className="absolute right-2 top-2 z-20 flex max-w-[64%] flex-col items-end gap-1 sm:right-3 sm:top-3">
+  return <div className="absolute left-1/2 top-1/2 z-20 flex w-max max-w-[50%] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 text-center md:top-[44%]">
     <input ref={input} type="file" accept="image/*" hidden onChange={save} />
     <Button type="button" variant="outline" className="min-h-11 whitespace-normal" onClick={() => input.current?.click()} disabled={busy}>
       {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Edit aria-hidden="true" />}
