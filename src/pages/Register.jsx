@@ -17,6 +17,8 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [otpCode, setOtpCode] = useState('');
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -44,7 +46,9 @@ export default function Register() {
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
+    if (loading || resending || otpCode.length !== 6) return;
     setError('');
+    setResent(false);
     setLoading(true);
     try {
       const result = await base44.auth.verifyOtp({ email, otpCode });
@@ -58,11 +62,18 @@ export default function Register() {
   };
 
   const handleResendOtp = async () => {
+    if (loading || resending) return;
     setError('');
+    setResent(false);
+    setResending(true);
     try {
       await base44.auth.resendOtp(email);
+      setOtpCode('');
+      setResent(true);
     } catch (err) {
-      setError('Failed to resend code');
+      setError('Could not send a new code. Please try again.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -78,23 +89,24 @@ export default function Register() {
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-600 mb-4 shadow-lg shadow-violet-200">
               <Sparkles className="w-7 h-7 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900">Verify your email</h1>
-            <p className="text-slate-500 mt-1">We sent a code to <strong>{email}</strong></p>
+            <h1 className="text-2xl font-bold text-slate-900">Confirm your email address</h1>
+            <p className="text-slate-500 mt-1">Enter the 6-digit code we sent to <strong className="break-all">{email}</strong> to confirm your email and continue.</p>
           </div>
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-8">
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div>
                 <Label htmlFor="otp">Verification Code</Label>
-                <Input id="otp" type="text" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder="Enter 6-digit code" required autoFocus />
+                <Input id="otp" type="text" inputMode="numeric" autoComplete="one-time-code" value={otpCode} onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="Enter 6-digit code" required autoFocus />
               </div>
-              {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
-              <Button type="submit" disabled={loading} className="w-full bg-violet-600 hover:bg-violet-700">
-                {loading ? 'Verifying...' : 'Verify'}
+              {error && <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+              <Button type="submit" disabled={loading || resending || otpCode.length !== 6} className="w-full bg-violet-600 hover:bg-violet-700">
+                {loading ? 'Confirming…' : 'Confirm email and continue'}
               </Button>
             </form>
-            <button onClick={handleResendOtp} className="mt-4 w-full text-center text-sm text-violet-600 hover:underline">
-              Didn't get a code? Resend
+            <button type="button" onClick={handleResendOtp} disabled={loading || resending} className="mt-4 w-full text-center text-sm text-violet-600 hover:underline disabled:opacity-50">
+              {resending ? 'Sending…' : 'Didn’t get a code? Send a new one'}
             </button>
+            {resent && <p role="status" className="mt-2 text-center text-sm text-slate-600">New code sent. Enter the latest code from your inbox.</p>}
           </div>
         </div>
       </div>
