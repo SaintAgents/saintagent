@@ -3,6 +3,8 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { createPageUrl } from '@/utils';
 import { isSharedCirclePost, safeReturnTo } from '@/lib/authReturnTo';
+import { useAuth } from '@/lib/AuthContext';
+import { Link } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ChevronRight, ChevronLeft, Sparkles } from "lucide-react";
@@ -71,37 +73,36 @@ export default function Onboarding() {
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState(0);
   const [stepData, setStepData] = useState({});
+  const [hydrated, setHydrated] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const finishingOnboarding = useRef(false);
-
-  // Fetch user
-  const { data: user } = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me()
-  });
-
-  // Fetch onboarding progress
-  const { data: progressRecords } = useQuery({
-    queryKey: ['onboardingProgress', user?.email],
+  const { user, isLoadingAuth, authError } = useAuth();
+  const resumeRequested = new URLSearchParams(window.location.search).get('resume') === '1';
+  const progressKey = ['onboardingProgress', user?.email];
+  const { data: progressRecords, isError: progressError, refetch: retryProgress } = useQuery({
+    queryKey: progressKey,
     queryFn: () => base44.entities.OnboardingProgress.filter({ user_id: user.email }),
-    enabled: !!user
+    enabled: !!user?.email
   });
   const progress = progressRecords?.[0];
+  const shouldRedirect = progress?.status === 'complete' || (progress?.status === 'skipped' && !resumeRequested);
 
-  // Load saved progress
   useEffect(() => {
-    if (progress) {
-      setCurrentStep(progress.current_step || 0);
-      setStepData(progress.step_data || {});
-    }
-  }, [progress]);
+    if (hydrated || !progressRecords || shouldRedirect) return;
+    const savedStep = progress?.current_step ?? 0;
+    // Older Finish Later records stored the end of the wizard rather than the paused step.
+    const firstUnfinished = STEPS.findIndex(step => !progress?.completed_steps?.includes(step.id));
+    setCurrentStep(STEPS[savedStep] ? savedStep : (firstUnfinished < 0 ? STEPS.length - 1 : firstUnfinished));
+    setStepData(progress?.step_data || {});
+    setHydrated(true);
+  }, [hydrated, progress, progressRecords, shouldRedirect]);
 
-  // If progress already complete or skipped, go to Command Deck
   useEffect(() => {
-    if (!finishingOnboarding.current && (progress?.status === 'complete' || progress?.status === 'skipped')) {
+    if (!finishingOnboarding.current && shouldRedirect) {
       try { localStorage.setItem('onboardingComplete', '1'); } catch {}
       window.location.href = nextPage;
     }
-  }, [progress, nextPage]);
+  }, [shouldRedirect, nextPage]);
 
   // Save progress mutation
   const saveProgressMutation = useMutation({
@@ -115,25 +116,33 @@ export default function Onboarding() {
         });
       }
     },
-    onSuccess: (_record, data) => {
-      if (data.welcome_overview_pending) finishingOnboarding.current = true;
-      queryClient.invalidateQueries({ queryKey: ['onboardingProgress'] });
+    onSuccess: (record, data) => {
+      if (data.status === 'complete') finishingOnboarding.current = true;
+      queryClient.setQueryData(progressKey, [record]);
     }
   });
 
   const handleStepComplete = async (data) => {
+    if (saveProgressMutation.isPending || leaving) return;
     const newStepData = { ...stepData, [currentStep]: data };
     setStepData(newStepData);
 
     const completedSteps = [...new Set([...(progress?.completed_steps || []), currentStep])];
     
-    await saveProgressMutation.mutateAsync({
-      current_step: currentStep + 1,
-      completed_steps: completedSteps,
-      step_data: newStepData,
-      status: currentStep === STEPS.length - 1 ? 'complete' : 'in_progress',
-      ...(currentStep === STEPS.length - 1 && { welcome_overview_pending: true })
-    });
+    const isLastStep = currentStep === STEPS.length - 1;
+    if (isLastStep) setLeaving(true);
+    try {
+      await saveProgressMutation.mutateAsync({
+        current_step: currentStep + 1,
+        completed_steps: completedSteps,
+        step_data: newStepData,
+        status: isLastStep ? 'complete' : (progress?.status === 'skipped' ? 'skipped' : 'in_progress'),
+        ...(isLastStep && { welcome_overview_pending: progress?.status !== 'skipped' || progress.welcome_overview_pending === true })
+      });
+    } catch {
+      setLeaving(false);
+      return;
+    }
 
     if (currentStep === STEPS.length - 1) {
               // Onboarding complete: process affiliate referral first
@@ -299,6 +308,22 @@ export default function Onboarding() {
     }
   }, [currentStep]);
 
+  if (!isLoadingAuth && !user) {
+    return <div className="p-8 text-center" role="status">
+      <p>{authError?.type === 'transient' ? 'Could not confirm your session.' : 'Sign in to continue onboarding.'}</p>
+      {authError?.type === 'transient'
+        ? <Button className="mt-3" onClick={() => window.location.reload()}>Retry</Button>
+        : <Button className="mt-3" asChild><Link to={`/login?${new URLSearchParams({ returnTo: window.location.pathname + window.location.search })}`}>Sign in</Link></Button>}
+    </div>;
+  }
+  if (progressError && !progressRecords) {
+    return <div className="p-8 text-center" role="status">
+      <p>Could not load your onboarding progress.</p>
+      <Button className="mt-3" onClick={() => retryProgress()}>Retry</Button>
+    </div>;
+  }
+  if (!hydrated || shouldRedirect) return <p className="p-8 text-center" role="status">Loading onboarding…</p>;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-3xl">
@@ -325,6 +350,8 @@ export default function Onboarding() {
           <Progress value={progressPercent} className="h-2" />
         </div>
 
+        {saveProgressMutation.isError && <p role="alert" className="mb-4 text-sm text-destructive">Could not save your progress. Please try again.</p>}
+        <fieldset disabled={saveProgressMutation.isPending || leaving} className="min-w-0">
         {/* Step Content */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-8 mb-6">
           {CurrentStepComponent && (
@@ -348,7 +375,7 @@ export default function Onboarding() {
         </div>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Button
             variant="ghost"
             onClick={handleBack}
@@ -370,14 +397,21 @@ export default function Onboarding() {
             <Button
               variant="ghost"
               onClick={async () => {
-                // Mark onboarding as skipped (not 'complete') so rewards aren't given
-                await saveProgressMutation.mutateAsync({
-                  current_step: STEPS.length,
-                  completed_steps: progress?.completed_steps || [],
-                  step_data: stepData,
-                  status: 'skipped',
-                  welcome_overview_pending: true
-                });
+                setLeaving(true);
+                finishingOnboarding.current = true;
+                try {
+                  await saveProgressMutation.mutateAsync({
+                    current_step: currentStep,
+                    completed_steps: progress?.completed_steps || [],
+                    step_data: stepData,
+                    status: 'skipped',
+                    welcome_overview_pending: progress?.status !== 'skipped' || progress.welcome_overview_pending === true
+                  });
+                } catch {
+                  finishingOnboarding.current = false;
+                  setLeaving(false);
+                  return;
+                }
 
                 // Ensure basic profile exists
                 try {
@@ -412,7 +446,7 @@ export default function Onboarding() {
               }}
               className="text-amber-600 hover:text-amber-700"
             >
-              Skip All — Finish Later
+              {leaving ? 'Saving…' : 'Finish later'}
             </Button>
           </div>
         </div>
@@ -443,6 +477,7 @@ export default function Onboarding() {
             )}
           </div>
         </div>
+        </fieldset>
       </div>
 
       {/* AI Onboarding Assistant */}

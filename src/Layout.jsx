@@ -40,6 +40,7 @@ import SurfaceOpacityController from '@/components/hud/SurfaceOpacityController'
 import MeetingReminderService from '@/components/MeetingReminderService';
 import { createPageUrl } from '@/utils';
 import FirstVisitTour from '@/components/tour/FirstVisitTour';
+import ResumeOnboardingBanner from '@/components/onboarding/ResumeOnboardingBanner';
 import WelcomeCourse from '@/components/tour/WelcomeCourse';
 import WalkthroughManager from '@/components/walkthrough/WalkthroughManager';
 import AnnouncementBanner from '@/components/hud/AnnouncementBanner';
@@ -1908,6 +1909,7 @@ function AuthenticatedLayout({ children, currentPageName }) {
           currentPageName === 'CommandDeck' && cmdViewMode === 'analytics' ? "cmd-analytics" : ""
         )}>
         <AnnouncementBanner />
+        {!tourPreview && onboarding?.status === 'skipped' && ['CommandDeck', 'Settings'].includes(currentPageName) && <ResumeOnboardingBanner />}
         {!tourPreview && <MobilePullRefresh page={currentPageName} />}
         {currentPageName === 'CommandDeck' ? 
           React.cloneElement(children, { theme, onThemeToggle: setTheme }) : 
