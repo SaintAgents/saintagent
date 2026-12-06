@@ -1164,8 +1164,22 @@ export default function Sidebar({
       {!isCollapsed && onResize && <SidebarResizeHandle width={width} onResize={onResize} onDraggingChange={onResizeDraggingChange} />}
       {/* Logo */}
       <div data-sidebar-brand className={cn("flex items-center justify-between py-2 border-b border-slate-100", isCollapsed ? "px-px" : "px-2")}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={cn("order-last shrink-0", isCollapsed && "h-8 w-5")}
+          data-sidebar-nav-toggle
+          onClick={onToggle}
+          aria-expanded={!isCollapsed}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar to icon toolbar"}
+          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar to icon toolbar"}
+        >
+          {isCollapsed ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
+        </Button>
         <div
-          className="flex items-center gap-2 cursor-pointer"
+          data-sidebar-logo
+          className="mr-auto flex min-w-0 items-center gap-2 cursor-pointer"
           onClick={() => {
             if (isCollapsed) {
               onToggle?.();
@@ -1182,10 +1196,10 @@ export default function Sidebar({
             />
           </div>
           {!isCollapsed && (
-            <span className="font-bold text-xl text-slate-900">SaintAgent</span>
+            <span className="truncate font-bold text-xl text-slate-900">SaintAgent</span>
           )}
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           {!isCollapsed && !isTourPreview() && <Button variant="ghost" size="icon" title="Configure side navigation background" aria-label="Configure side navigation background" onClick={() => openSurfaceHero('sidebar', 'Side navigation')}><ImageIcon aria-hidden="true" /></Button>}
           {!isCollapsed && (
             <Button 
@@ -1198,19 +1212,6 @@ export default function Sidebar({
               <Maximize2 className="w-4 h-4 text-slate-400" />
             </Button>
           )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={cn("shrink-0", isCollapsed && "h-8 w-5")}
-            data-sidebar-nav-toggle
-            onClick={onToggle}
-            aria-expanded={!isCollapsed}
-            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            {isCollapsed ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
-          </Button>
         </div>
       </div>
 

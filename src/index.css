@@ -668,6 +668,20 @@ html[data-theme='hacker'] #app-topbar [data-collapsed-view-modes] button[aria-pr
   border-color: currentColor !important;
 }
 
+/* Foldables and other touch devices: keep the landscape toggle first and within reach. */
+@media (min-width: 768px) and (orientation: landscape) and (pointer: coarse) {
+  [data-sidebar-brand] > [data-sidebar-nav-toggle] {
+    order: -1;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: 2px;
+  }
+  [data-sidebar-logo] > span { font-size: 0.8125rem; }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (pointer: coarse) {
+  [data-sidebar]:not([data-sidebar-collapsed]) ~ main.canopy-page { padding-inline-start: 16rem; }
+}
+
 /* Keep navigation controls legible on the dark sidebar and in detached navigation. */
 html[data-theme='dark'] [data-sidebar-nav-footer] {
   background: hsl(var(--sidebar-background)) !important;
