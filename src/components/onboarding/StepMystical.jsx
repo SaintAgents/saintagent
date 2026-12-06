@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sparkles } from "lucide-react";
 import DestinyCardReadings from '@/components/destiny/DestinyCardReadings';
 import PlanetaryRulingCardSelect from '@/components/destiny/PlanetaryRulingCardSelect';
+import { calcPlayingCards } from '@/lib/mysticalCalc';
 
 const ZODIAC_SIGNS = [
   "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
@@ -53,11 +54,13 @@ export default function StepMystical({ data, onComplete, user, allStepData }) {
     loadFromProfile();
   }, [user?.email]);
 
+  const calculated = calcPlayingCards(formData.birthday);
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const next = { ...formData, ...calculated };
 
     if (!user?.email) {
-      onComplete(formData);
+      onComplete(next);
       return;
     }
     
@@ -69,13 +72,13 @@ export default function StepMystical({ data, onComplete, user, allStepData }) {
         astrological_sign: formData.astrological_sign,
         rising_sign: formData.rising_sign,
         moon_sign: formData.moon_sign,
-        ...(formData.planetary_ruling_card !== undefined && { planetary_ruling_card: formData.planetary_ruling_card }),
+        ...(calculated || (next.planetary_ruling_card !== undefined && { planetary_ruling_card: next.planetary_ruling_card })),
         numerology_life_path: formData.numerology_life_path ? parseInt(formData.numerology_life_path) : null,
         numerology_personality: formData.numerology_personality ? parseInt(formData.numerology_personality) : null
       });
     }
     
-    onComplete(formData);
+    onComplete(next);
   };
 
   return (
@@ -178,7 +181,7 @@ export default function StepMystical({ data, onComplete, user, allStepData }) {
         </div>
 
         <DestinyCardReadings profile={formData} showEmpty />
-        <PlanetaryRulingCardSelect value={formData.planetary_ruling_card} onChange={card => setFormData(prev => ({ ...prev, planetary_ruling_card: card }))} />
+        {!calculated && <PlanetaryRulingCardSelect value={formData.planetary_ruling_card} onChange={card => setFormData(prev => ({ ...prev, planetary_ruling_card: card }))} />}
       </div>
 
       <Button type="submit" className="w-full bg-violet-600 hover:bg-violet-700">

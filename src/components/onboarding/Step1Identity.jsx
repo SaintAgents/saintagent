@@ -111,6 +111,7 @@ export default function Step1Identity({ data, onComplete, user }) {
     // Prepare profile data with calculated mystical values
     const profileData = {
       ...formData,
+      birthday: formData.birth_date,
       ...calcPlayingCards(formData.birth_date),
       astrological_sign: calculatedZodiac,
       numerology_life_path: calculatedLifePath,

@@ -3,9 +3,10 @@ import { getDestinyCardMeaning } from '@/components/destiny/destinyCardsData';
 import { calcPlayingCards } from '@/lib/mysticalCalc';
 
 export default function DestinyCardReadings({ profile, className, showEmpty = false }) {
-  const birth = calcPlayingCards(profile?.birthday)?.sun_card
-    || [profile?.sun_card, profile?.birth_card].find(getDestinyCardMeaning);
-  const cards = [['Birth Card (Sun Card)', birth], ['Planetary Ruling Card', profile?.planetary_ruling_card]]
+  const calculated = calcPlayingCards(profile?.birthday);
+  const birth = calculated?.sun_card || [profile?.sun_card, profile?.birth_card].find(getDestinyCardMeaning);
+  const ruling = calculated?.planetary_ruling_card || profile?.planetary_ruling_card;
+  const cards = [['Birth Card (Sun Card)', birth], ['Planetary Ruling Card', ruling]]
     .map(([label, card]) => ({ label, card, reading: getDestinyCardMeaning(card) }))
     .filter(({ reading }) => reading);
   if (!cards.length && !showEmpty) return null;

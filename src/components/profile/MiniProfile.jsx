@@ -34,7 +34,6 @@ import TipButton from '@/components/creator/TipButton';
 import TestimonialButton from '@/components/TestimonialButton';
 import CallButton from '@/components/CallButton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import DestinyCardReadings from '@/components/destiny/DestinyCardReadings';
 
 
 // Default fallback hero image
@@ -386,7 +385,6 @@ export default function MiniProfile({
                   )}
                 </div>
               </TooltipProvider>
-              <DestinyCardReadings profile={profile} className="mt-2" />
               {miniBadges?.length > 0 && (
                 <div className="mt-1">
                   <BadgesBar badges={miniBadges} max={4} defaultIfEmpty={false} />

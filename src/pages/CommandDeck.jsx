@@ -73,7 +73,6 @@ import GGGBalanceCard from '@/components/hud/GGGBalanceCard.jsx';
 import BookingRequestModal from '@/components/meetings/BookingRequestModal';
 import RescheduleDialog from '@/components/meetings/RescheduleDialog';
 import DeckViewModeSelector, { VIEW_MODE_CONFIG, getDefaultCustomCards } from '@/components/hud/DeckViewModeSelector';
-import DestinyCardReadings from '@/components/destiny/DestinyCardReadings';
 import { getDestinyCardMeaning } from '@/components/destiny/destinyCardsData';
 import NewsCard from '@/components/news/NewsCard';
 import { Newspaper, Image, MessageCircle, Mic } from 'lucide-react';import VideosDashboardCard from '@/components/videos/VideosDashboardCard';
@@ -1396,7 +1395,6 @@ export default function CommandDeck({ theme, onThemeToggle }) {
                           </div>
                         </div>
                       )}
-                      <DestinyCardReadings profile={profile} className="col-span-full" />
                       {profile?.human_design_type &&
                       <div className="flex items-center gap-2">
                           <div className="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center shrink-0">⚡</div>

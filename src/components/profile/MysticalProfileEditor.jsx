@@ -60,10 +60,7 @@ export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
         updates.birth_card = tarotCards.birth_card;
         updates.birth_card_2 = tarotCards.birth_card_2;
       }
-      const playingCards = calcPlayingCards(birthday);
-      if (playingCards) {
-        updates.sun_card = playingCards.sun_card;
-      }
+      Object.assign(updates, calcPlayingCards(birthday));
       updates.astrological_sign = calcSunSign(birthday) || undefined;
       updates.numerology_life_path = calcLifePath(birthday) || undefined;
     }
@@ -321,7 +318,7 @@ export default function MysticalProfileEditor({ profile, onSave, onCancel }) {
           </div>
 
           <DestinyCardReadings profile={formData} showEmpty />
-          <PlanetaryRulingCardSelect value={formData.planetary_ruling_card} onChange={card => setFormData(prev => ({ ...prev, planetary_ruling_card: card }))} />
+          {!calcPlayingCards(formData.birthday) && <PlanetaryRulingCardSelect value={formData.planetary_ruling_card} onChange={card => setFormData(prev => ({ ...prev, planetary_ruling_card: card }))} />}
 
           {/* Human Design Section */}
           <div>

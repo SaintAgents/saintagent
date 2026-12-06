@@ -39,7 +39,6 @@ import CommunityStatsCard from '@/components/profile/CommunityStatsCard';
 import XPProgressCard from '@/components/progression/XPProgressCard';
 import CallButton from '@/components/CallButton';
 import useProfileHeroImage from '@/components/profile/useProfileHeroImage';
-import DestinyCardReadings from '@/components/destiny/DestinyCardReadings';
 import { getDestinyCardMeaning } from '@/components/destiny/destinyCardsData';
 
 
@@ -565,7 +564,7 @@ export default function ProfileDrawer({ userId, onClose, offsetIndex = 0 }) {
           }
 
           {/* Mystical Identifiers */}
-          {(profile.mystical_identifier || profile.astrological_sign || profile.birth_card || profile.sun_card || profile.planetary_ruling_card || profile.birthday) &&
+          {(profile.mystical_identifier || profile.astrological_sign || profile.rising_sign || profile.moon_sign || profile.numerology_life_path || profile.numerology_personality || (profile.birth_card && !getDestinyCardMeaning(profile.birth_card))) &&
           <div className="mb-6">
               <h3 className="font-semibold text-slate-900 dark:text-white mb-2">Mystical Profile</h3>
               <div className="space-y-2 text-sm">
@@ -611,7 +610,6 @@ export default function ProfileDrawer({ userId, onClose, offsetIndex = 0 }) {
                     <span className="font-medium dark:text-white">{profile.birth_card}</span>
                   </div>
               }
-                <DestinyCardReadings profile={profile} />
               </div>
             </div>
           }

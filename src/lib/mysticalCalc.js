@@ -1,4 +1,5 @@
 // Deterministic mystical profile calculations — no LLM needed
+import { getPlanetaryRulingCard } from '@/components/destiny/destinyCardsData';
 
 const TAROT_MAJOR = [
   '0 - The Fool','I - The Magician','II - The High Priestess','III - The Empress',
@@ -67,11 +68,15 @@ export function calcPlayingCards(dateStr) {
   if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
   const date = new Date(`${dateStr}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== dateStr) return null;
-  const index = 55 - 2 * (date.getUTCMonth() + 1) - date.getUTCDate();
-  if (index === 0) return { sun_card: 'Joker' };
+  const month = date.getUTCMonth() + 1;
+  const day = date.getUTCDate();
+  const index = 55 - 2 * month - day;
   const ranks = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King'];
   const suits = ['Hearts', 'Clubs', 'Diamonds', 'Spades'];
-  return { sun_card: `${ranks[(index - 1) % 13]} of ${suits[Math.floor((index - 1) / 13)]}` };
+  return {
+    sun_card: index === 0 ? 'Joker' : `${ranks[(index - 1) % 13]} of ${suits[Math.floor((index - 1) / 13)]}`,
+    planetary_ruling_card: getPlanetaryRulingCard(month, day),
+  };
 }
 
 /**
