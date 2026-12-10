@@ -734,11 +734,17 @@ html:root button[data-bookmark-nav-trigger]:focus-visible {
   }
 }
 
-/* Match Quick Access and its neighboring member strip to the dark sidebar. */
-html[data-theme='dark'] :is([data-sidebar-quick-access], [data-sidebar-member-info]) {
-  background-color: hsl(var(--sidebar-background)) !important;
+/* Match Quick Access and the member strip to the sidebar's Obsidian surface. */
+html:root[data-theme='dark'] :is([data-sidebar-quick-access], [data-sidebar-member-info]) {
+  background: var(--obsidian, hsl(0 0% 2%)) !important;
   border-color: hsl(var(--sidebar-border)) !important;
   color: hsl(var(--sidebar-foreground)) !important;
+}
+html:root[data-theme='dark'] [data-sidebar-member-info] p {
+  color: hsl(var(--sidebar-foreground)) !important;
+}
+html:root[data-theme='dark'] [data-sidebar-member-info] p.text-muted-foreground {
+  color: var(--text-secondary, hsl(215 20% 74%)) !important;
 }
 html[data-theme='dark'] [data-sidebar-quick-access] :is(a, button) {
   background-color: hsl(var(--sidebar-background)) !important;
@@ -767,10 +773,10 @@ html:root[data-theme='dark'] [data-quick-access-panel] :is(input:not([type='chec
   border-color: hsl(var(--sidebar-border)) !important;
   color: hsl(var(--sidebar-foreground)) !important;
 }
-html[data-theme='dark'] [data-sidebar-member-info] button,
-html[data-theme='dark'] [data-sidebar-member-info] .bg-muted {
+html:root[data-theme='dark'] [data-sidebar-member-info] button,
+html:root[data-theme='dark'] [data-sidebar-member-info] .bg-muted {
   background-color: hsl(var(--sidebar-accent)) !important;
-  color: hsl(var(--sidebar-accent-foreground)) !important;
+  color: hsl(var(--sidebar-foreground)) !important;
 }
 
 /* Keep the profile menu opaque above the dashboard in every theme. */
