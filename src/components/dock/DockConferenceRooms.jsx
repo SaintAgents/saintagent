@@ -41,7 +41,7 @@ export default function DockConferenceRooms({user, visible, invite}) {
     </div>}
     {!call && (create ? <form className="grid gap-2" onSubmit={start}>
       <label>Room name <input name="title" required maxLength={100} defaultValue={invite ? `Call with ${invite.name}`.slice(0,100) : ''} /></label>
-      <label>Member email <input type="email" name="email" required maxLength={254} defaultValue={invite?.id || ''} /></label>
+      <label>Member email {invite ? '' : '(optional)'} <input type="email" name="email" required={Boolean(invite)} maxLength={254} defaultValue={invite?.id || ''} /></label>
       <button disabled={busy || preview}>{busy ? 'Starting…' : 'Start audio call'}</button><button type="button" onClick={() => setCreate(false)}>Cancel</button>
     </form> : <button disabled={preview || busy} onClick={() => setCreate(true)}>Create room</button>)}
     {!call && !invite && visible && !create && <ConferenceList tab="all" userId={user.id} onPick={code => { if (!busy && !preview) run(() => open(code)); }} />}

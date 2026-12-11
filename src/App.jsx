@@ -55,8 +55,9 @@ const PUBLIC_PATHS = new Set([
   '/register', '/forgot-password', '/reset-password', '/mfa'
 ]);
 
+const JoinCall = React.lazy(() => import('@/pages/JoinCall'));
 const isPublicPath = (pathname) => {
-  return PUBLIC_PATHS.has(pathname.toLowerCase()) || /^\/(?:linktree(?:\/[^/]+)?|(?:v|vcard|member)\/[^/]+)\/?$/i.test(pathname);
+  return PUBLIC_PATHS.has(pathname.toLowerCase()) || /^\/(?:linktree(?:\/[^/]+)?|(?:v|vcard|member|joincall)\/[^/]+)\/?$/i.test(pathname);
 };
 
 // Loading spinner component
@@ -85,7 +86,8 @@ const AuthenticatedApp = () => {
     if (!user && authError?.type !== 'transient' && authError?.type !== 'user_not_registered') {
       const sharedCircle = /^\/circles\/?$/i.test(location.pathname) && new URLSearchParams(location.search).has('group');
       const commandCenter = /^\/mycommandcenter\/?$/i.test(location.pathname);
-      window.location.replace(sharedCircle || commandCenter ? `/login?${new URLSearchParams({ returnTo: location.pathname + location.search })}` : '/Join' + location.search);
+      const conferenceInvite = /^\/conferenceportal\/?$/i.test(location.pathname) && new URLSearchParams(location.search).has('call');
+      window.location.replace(sharedCircle || commandCenter || conferenceInvite ? `/login?${new URLSearchParams({ returnTo: location.pathname + location.search })}` : '/Join' + location.search);
     }
   }, [isPublic, isLoadingAuth, user, authError?.type, location.pathname, location.search]);
 
@@ -179,6 +181,7 @@ const AppRoutes = () => (
     <Route path="/vcard/:saNumber" element={<VCardLanding />} />
     <Route path="/v/:saNumber" element={<VCardLanding />} />
     <Route path="/member/:memberId" element={<PublicMemberProfile />} />
+    <Route path="/JoinCall/:code" element={<JoinCall />} />
     <Route path="/LinkTree" element={<PublicLinkTree />} />
     <Route path="/LinkTree/:userId" element={<PublicLinkTree />} />
     <Route path="/LinkTreeEditor" element={<LayoutWrapper currentPageName="LinkTreeEditor"><LinkTreeEditor /></LayoutWrapper>} />
