@@ -122,13 +122,13 @@ function useHackerDraggablePopups() {
       };
       
       // Observe for new dialogs
-      document.querySelectorAll('[role="dialog"], [data-radix-dialog-content]').forEach(setupDraggable);
+      document.querySelectorAll('[role="dialog"]:not([data-managed-position]), [data-radix-dialog-content]:not([data-managed-position])').forEach(setupDraggable);
     };
     
     // Run on theme changes and periodically check for new dialogs
     const observer = new MutationObserver(() => {
       if (document.documentElement.getAttribute('data-theme') === 'hacker') {
-        document.querySelectorAll('[role="dialog"], [data-radix-dialog-content]').forEach(el => {
+        document.querySelectorAll('[role="dialog"]:not([data-managed-position]), [data-radix-dialog-content]:not([data-managed-position])').forEach(el => {
           if (!el.dataset.hackerDraggable) {
             el.dataset.hackerDraggable = 'true';
             let isDragging = false;
