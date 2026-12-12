@@ -1,5 +1,6 @@
 import React from 'react';
-import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
+import { CircleMarker, GeoJSON, MapContainer, Tooltip } from 'react-leaflet';
+import worldLand from '@/components/globalimpact/worldLand.json';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import 'leaflet/dist/leaflet.css';
@@ -20,7 +21,7 @@ export default function ImpactOpportunityMap({ rows, select, selected, demo, rec
   const zoom = markers.size === 1 ? 5 : demo ? 5 : 2;
   return <div className="space-y-2">
     <MapContainer key={center.join(',')} center={center} zoom={zoom} scrollWheelZoom={false} className="impact-map">
-      <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      <GeoJSON data={worldLand} interactive={false} attribution='<a href="https://www.naturalearthdata.com/">Natural Earth</a>' pathOptions={{ color: 'hsl(var(--impact-ink, var(--foreground)))', opacity: 0.55, weight: 1, fillColor: 'hsl(var(--impact-ink, var(--foreground)))', fillOpacity: 0.2 }} />
       {[...markers.entries()].map(([key,group]) => <CircleMarker key={key} center={group.point} radius={9} pathOptions={{color:'#0369a1',fillOpacity:0.9}} eventHandlers={{ click:() => select(group.rows[0].id) }}><Tooltip>{group.rows[0].region} · {group.rows.length} {group.rows.length === 1 ? recordLabel.slice(0, -1).replace(/ie$/, 'y') : recordLabel}</Tooltip></CircleMarker>)}
     </MapContainer>
     <p className="impact-muted text-xs">{locations.isFetching ? 'Looking up regions…' : locations.isError ? 'Map locations could not be loaded.' : markers.size ? 'Pins mark known regions, not exact sites.' : `No ${recordLabel} on this page have a mapped region.`}</p>
