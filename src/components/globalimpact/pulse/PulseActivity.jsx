@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { categories, categoryInfo, formatTime } from '@/components/live/activity';
+import { categories, categoryInfo, formatTime, hasProjectDestination, memberTarget, safePath } from '@/components/live/activity';
+import { useActivity } from '@/components/live/useActivity';
 import LiveActivityDialog from '@/components/live/LiveActivityDialog';
 import PulseNewMembersDialog from '@/components/globalimpact/pulse/PulseNewMembersDialog';
 
@@ -7,6 +8,11 @@ export default function PulseActivity({ title, events, query, demo = false, onDe
   const [filter, setFilter] = useState('all');
   const demoFilters = demo ? [...new Set(events.map(event => event.category))] : [];
   const [selected, setSelected] = useState(null);
+  const activity = useActivity();
+  const open = event => {
+    if (activity && !demo && event.category !== 'signals' && (memberTarget(event) || safePath(event.action_path) || hasProjectDestination(event))) activity.open(event);
+    else setSelected(event);
+  };
   const shown = events.filter(event => filter === 'all' || event.category === filter).slice(0, 12);
   return <section className="mt-4 border-t pt-3" aria-label={title}>
     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -25,7 +31,7 @@ export default function PulseActivity({ title, events, query, demo = false, onDe
     {query?.isPending ? <p role="status" className="impact-muted text-sm">Loading activity…</p> : query?.isError ? <p role="alert" className="impact-muted text-sm">Activity could not be loaded. <button type="button" className="underline" onClick={() => query.refetch()}>Retry</button></p> : !shown.length ? <p className="impact-muted text-sm">No updates for this filter yet.</p> : <div className={demo ? 'impact-pulse flex gap-2 overflow-x-auto py-1' : 'impact-grid py-1'}>
       {shown.map(event => {
         const [label, Icon] = categoryInfo(event);
-        return <button type="button" key={event.id} onClick={() => setSelected(event)} className={`impact-control min-w-0 text-left ${demo ? 'impact-event' : ''}`}>
+        return <button type="button" key={event.id} onClick={() => open(event)} className={`impact-control min-w-0 text-left ${demo ? 'impact-event' : ''}`}>
           {event.is_demo && event.image_url && <img className="mb-2 h-20 w-full object-cover" src={event.image_url} alt="" loading="lazy" />}
           <span className="impact-kicker flex items-center gap-1.5"><Icon size={14} aria-hidden="true" />{event.is_demo ? `Demo · ${label}` : label}</span>
           <strong className="block break-words text-sm">{event.headline}</strong>

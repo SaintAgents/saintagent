@@ -8,7 +8,7 @@ import useEventToasts from '@/components/live/useEventToasts';
 import EventToastCard from '@/components/live/EventToastCard';
 import LiveActivityDialog from '@/components/live/LiveActivityDialog';
 import ActivityTicker from '@/components/live/ActivityTicker';
-import { actionable, eligible, localRead, localWrite, safePath } from '@/components/live/activity';
+import { actionable, eligible, hasProjectDestination, localRead, localWrite, memberTarget, safePath } from '@/components/live/activity';
 import { makeDemoActivity } from '@/components/live/demoActivity';
 import DemoActivityToasts from '@/components/live/DemoActivityToasts';
 
@@ -44,9 +44,9 @@ export default function LiveActivity({ children, user, profile, profileReady, di
   const placement = pinned ? 'sidebar' : prefs.placement;
   const ticker = !closed && prefs.enabled && (!dnd || pinned);
   const open = event => {
-    if (event.category !== 'signals' && event.category === 'new_members' && event.profile_user_id) {
-      document.dispatchEvent(new CustomEvent('openProfile', { detail:{ userId:event.profile_user_id } }));
-    } else if (event.category !== 'signals' && safePath(event.action_path)) navigate(event.action_path);
+    const profileId = memberTarget(event);
+    if (profileId) document.dispatchEvent(new CustomEvent('openProfile', { detail:{ userId:profileId } }));
+    else if (event.category !== 'signals' && safePath(event.action_path)) navigate(event.action_path);
     else setDialog(event);
   };
   const eventId = new URLSearchParams(location.search).get('liveEvent');
@@ -64,6 +64,6 @@ export default function LiveActivity({ children, user, profile, profileReady, di
       {demo && playDemo && config.enabled && !dnd && !prefs.suppress && <DemoActivityToasts events={samples.slice(0, 3)} open={open} />}
       {visible.map(event => <EventToastCard key={event.id} {...{ event, dismiss, open }} duration={event.category === 'sign_ins' ? 6500 : (Number(config.priority_durations?.[event.priority]) || config.duration_ms) * (actionable(event) ? 1.6 : 1)} />)}
     </div>
-    {(dialog || deepLink) && <LiveActivityDialog dialog={dialog || deepLink} close={() => { if (deepLink) setDismissedLink(eventId); setDialog(null); }} preferences={preferences} state={state} />}
+    {(dialog || deepLink) && <LiveActivityDialog dialog={dialog || deepLink} eventKey={hasProjectDestination(dialog || deepLink) ? (dialog || deepLink).source_key : undefined} close={() => { if (deepLink) setDismissedLink(eventId); setDialog(null); }} preferences={preferences} state={state} />}
   </ActivityContext.Provider>;
 }

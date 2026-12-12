@@ -1,0 +1,30 @@
+{
+  "name": "LiveProjectDestination",
+  "type": "object",
+  "properties": {
+    "source_key": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "milestone_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_key",
+    "project_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

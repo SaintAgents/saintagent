@@ -21,6 +21,7 @@ export default function LiveActivityPreferences({ prefs, preferences, onSaved, p
           {Object.entries(toastFrequencies).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
+      <p className="text-xs text-muted-foreground">This sets the minimum gap between live activity popups. Ticker speed is separate.</p>
       {check('Show me a welcome toast when I sign in', 'welcomeToast', false, draft.suppress)}
       {check('Show me when other members sign in', 'memberSignInToasts', false, draft.suppress)}
       {check('Let other members see when I sign in', 'shareSignIn')}

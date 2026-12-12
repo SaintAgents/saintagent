@@ -13,7 +13,9 @@ export const activityToastInterval = frequency => toastFrequencies[frequency]?.[
 export const prefDefaults = { enabled: true, placement: 'bottom', showInCanopy: false, speed: 'normal', toastFrequency: 'live', suppress: false, welcomeToast: true, memberSignInToasts: true, shareSignIn: true, demo: true, categories: [] };
 export const categoryInfo = event => categories[event.category] || ['Welcome', Bell];
 export const safePath = path => typeof path === 'string' && /^\/(?![/\\])/.test(path) && !/[\\\s]/.test(path) ? path : null;
-export const actionable = event => !!(safePath(event.action_path) || event.category === 'signals' || (event.category === 'new_members' && event.profile_user_id));
+export const memberTarget = event => ['new_members', 'sign_ins'].includes(event.category) ? event.profile_user_id : null;
+export const hasProjectDestination = event => !event.is_demo && ['funding', 'projects'].includes(event.category) && /^[a-f0-9]{64}$/.test(event.source_key || '');
+export const actionable = event => !!(safePath(event.action_path) || event.category === 'signals' || memberTarget(event) || hasProjectDestination(event));
 export const formatTime = date => date && Number.isFinite(Date.parse(date)) ? new Intl.DateTimeFormat(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }).format(new Date(date)) : '';
 export const priorityIndex = event => Math.max(0, priorities.indexOf(event.priority));
 export function eligible(event, config, prefs) {
