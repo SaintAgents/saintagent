@@ -45,14 +45,14 @@ export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNav
     setError(false);
     window.dispatchEvent(new Event(changeEvent));
   };
-  return <div data-sidebar-quick-access role="group" aria-label={t('Icon Fast Access')} className="relative shrink-0 border-t bg-background p-1 text-foreground">
-    <div className={cn('flex justify-start gap-0.5', compact && 'max-h-[min(44dvh,12rem)] flex-wrap justify-center overflow-y-auto')}>
+  const quickControls = <div className={cn('flex justify-start gap-0.5', compact && 'max-h-[min(44dvh,12rem)] flex-wrap justify-center overflow-y-auto')}>
       <SidebarOrientationShortcut pulse={showPulse} />
       <Button type="button" variant="ghost" size="icon" className="shrink-0" title={t('Back to Top')} aria-label={t('Back to Top')} onClick={() => { onNavigate?.(); window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }}><ArrowUp aria-hidden="true" /></Button>
       <FastAccessPinGroup userId={user.id} onNavigate={onNavigate} />
       <Button type="button" variant="outline" size="icon" className="shrink-0" title={t('Customize Quick Access')} aria-label={t('Customize Quick Access')} aria-haspopup="dialog" onClick={() => { setError(false); setOpen(true); }}><SlidersHorizontal aria-hidden="true" /></Button>
-    </div>
-    {visible.length > 0 && <SidebarSectionSizer label={t('Icon Fast Access')} open topHandle maxSize={maxSize} {...sizing}
+    </div>;
+  return <div data-sidebar-quick-access role="group" aria-label={t('Icon Fast Access')} className="relative shrink-0 border-t bg-background p-1 text-foreground">
+    <SidebarSectionSizer label={t('Icon Fast Access')} open={visible.length > 0} topHandle fixedContent={quickControls} maxSize={maxSize} {...sizing}
       defaultSizeClass={compact ? '[--section-default-size:112px]' : '[--section-default-size:90px] md:[--section-default-size:74px] [@media(pointer:coarse)]:[--section-default-size:90px]'}>
     <div className={cn('flex min-w-0 gap-0.5', compact ? 'flex-col items-center' : 'flex-wrap content-start')}>
       {visible.map(item => {
@@ -63,7 +63,7 @@ export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNav
         </Button> : <QuickAccessVisibility key={item.id} {...{ item, label, profile, onStatusChange, theme, onThemeToggle, notifications, onNavigate }} />;
       })}
     </div>
-    </SidebarSectionSizer>}
+    </SidebarSectionSizer>
     {open && <QuickAccessSettings {...{ groups, pinned, config, error, showPulse, displayIds }} onSave={next => save(key, JSON.stringify(next))}
       onToggleTour={value => save(tourKey, value ? 'on' : 'off')} onReset={() => { save(tourKey, 'on'); save(key, 'null'); }} onClose={() => setOpen(false)} />}
   </div>;

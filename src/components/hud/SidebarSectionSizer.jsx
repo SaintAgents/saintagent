@@ -1,7 +1,7 @@
 import { useId, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
-export default function SidebarSectionSizer({ label, open, height, onResize, fill = false, topHandle = false, maxSize = 900, defaultSizeClass, children }) {
+export default function SidebarSectionSizer({ label, open, height, onResize, fill = false, topHandle = false, maxSize = 900, defaultSizeClass, fixedContent, children }) {
   const id = useId();
   const body = useRef(null);
   const drag = useRef(null);
@@ -14,14 +14,7 @@ export default function SidebarSectionSizer({ label, open, height, onResize, fil
   const automatic = open && fill && !sized;
   const direction = topHandle ? -1 : 1;
   const keyStep = topHandle ? 44 : 24;
-  return <div className={cn('flex', topHandle ? 'flex-col-reverse' : 'flex-col', automatic ? 'min-h-32 flex-1' : 'shrink-0')}>
-    <div id={id} ref={body} className={cn(
-      fill && open && 'flex min-h-0 flex-col',
-      automatic && 'flex-1',
-      (sized || topHandle) && (fill ? 'overflow-hidden' : 'overflow-y-auto'),
-      topHandle && defaultSizeClass,
-    )} style={topHandle ? { maxHeight: `min(${sized ? `${height}px` : 'var(--section-default-size, 100%)'}, max(${min}px, ${cap}))` } : sized ? { height, maxHeight: `min(900px, max(${min}px, ${cap}))` } : undefined}>{children}</div>
-    {open && <div role="separator" tabIndex={0} aria-controls={id} aria-orientation="horizontal"
+  const handle = open && <div role="separator" tabIndex={0} aria-controls={id} aria-orientation="horizontal"
       aria-label={`Resize ${label}`} title={`Drag up or down to resize ${label}; double-click to reset`}
       className={cn('group flex h-3 shrink-0 touch-none cursor-ns-resize select-none items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring', topHandle && '[@media(pointer:coarse)]:h-7')}
       onPointerDown={event => {
@@ -39,6 +32,16 @@ export default function SidebarSectionSizer({ label, open, height, onResize, fil
         if (!next) return;
         event.preventDefault();
         next();
-      }}><span aria-hidden="true" className="pointer-events-none h-0.5 w-7 bg-muted-foreground group-hover:bg-primary group-focus-visible:bg-primary" /></div>}
+      }}><span aria-hidden="true" className="pointer-events-none h-0.5 w-7 bg-muted-foreground group-hover:bg-primary group-focus-visible:bg-primary" /></div>;
+  return <div className={cn('flex flex-col', automatic ? 'min-h-32 flex-1' : 'shrink-0')}>
+    {topHandle && handle}
+    {fixedContent}
+    <div id={id} ref={body} className={cn(
+      fill && open && 'flex min-h-0 flex-col',
+      automatic && 'flex-1',
+      (sized || topHandle) && (fill ? 'overflow-hidden' : 'overflow-y-auto'),
+      topHandle && defaultSizeClass,
+    )} style={topHandle ? { maxHeight: `min(${sized ? `${height}px` : 'var(--section-default-size, 100%)'}, max(${min}px, ${cap}))` } : sized ? { height, maxHeight: `min(900px, max(${min}px, ${cap}))` } : undefined}>{children}</div>
+    {!topHandle && handle}
   </div>;
 }
