@@ -1130,7 +1130,7 @@ export default function Sidebar({
             currentPage={currentPage} unreadCount={unreadMessages?.length || 0} /> : renderSidebarContent(true)}
         </div>
         <div className={cn('shrink-0 pb-2', !popIconsOnly && 'px-2')}>
-          <SidebarQuickAccess catalog={ALL_NAV_ITEMS} {...{ profile, theme, notifications }} onStatusChange={async value => { await onStatusChange?.(value); setStatus(value); }} onThemeToggle={onThemeToggle} unreadCount={unreadMessages.length} leaderTier={profile?.leader_tier} compact={popIconsOnly} />
+          <SidebarQuickAccess catalog={ALL_NAV_ITEMS} {...{ profile, theme, notifications }} onStatusChange={async value => { await onStatusChange?.(value); setStatus(value); }} onThemeToggle={onThemeToggle} unreadCount={unreadMessages.length} leaderTier={profile?.leader_tier} compact={popIconsOnly} sizing={sectionSize(popIconsOnly ? 'quickAccessCompact' : 'quickAccess', true)} maxSize={Math.floor(popSize.height * 0.4)} />
           <SidebarMemberInfo compact={popIconsOnly} user={currentUser} {...{ profile, notifications }} mode={sidebarMode} onModeChange={changeMemberMode} />
           {!popIconsOnly && <SidebarNavFooter onChange={changeSidebarMode} />}
         </div>
@@ -1221,7 +1221,7 @@ export default function Sidebar({
       <div className="min-h-0 flex-1 overflow-y-auto">
         {renderSidebarContent(false)}
       </div>
-      <SidebarQuickAccess catalog={ALL_NAV_ITEMS} {...{ profile, theme, notifications }} onStatusChange={async value => { await onStatusChange?.(value); setStatus(value); }} onThemeToggle={onThemeToggle} unreadCount={unreadMessages.length} leaderTier={profile?.leader_tier} compact={isCollapsed} />
+      <SidebarQuickAccess catalog={ALL_NAV_ITEMS} {...{ profile, theme, notifications }} onStatusChange={async value => { await onStatusChange?.(value); setStatus(value); }} onThemeToggle={onThemeToggle} unreadCount={unreadMessages.length} leaderTier={profile?.leader_tier} compact={isCollapsed} sizing={sectionSize('quickAccess', false)} />
       {!isTourPreview() && <SidebarMemberInfo compact={isCollapsed} user={currentUser} {...{ profile, notifications }} mode={sidebarMode} onModeChange={changeMemberMode} />}
       <SidebarNavFooter compact={isCollapsed} onChange={value => changeSidebarMode(value, isCollapsed)} />
 

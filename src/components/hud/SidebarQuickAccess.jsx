@@ -7,6 +7,7 @@ import { useLanguage } from '@/components/language/LanguageProvider';
 import { cn } from '@/lib/utils';
 import { isTourPreview } from '@/components/tour/tourPreviewTargets';
 import QuickAccessSettings from '@/components/hud/QuickAccessSettings';
+import SidebarSectionSizer from '@/components/hud/SidebarSectionSizer';
 import QuickAccessVisibility from '@/components/hud/QuickAccessVisibility';
 import SidebarOrientationShortcut from '@/components/hud/SidebarOrientationShortcut';
 
@@ -20,7 +21,7 @@ function subscribe(notify) {
   return () => { window.removeEventListener(changeEvent, notify); window.removeEventListener('storage', notify); };
 }
 
-export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNavigate, profile, onStatusChange, theme, onThemeToggle, notifications = [], unreadCount = 0 }) {
+export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNavigate, profile, onStatusChange, theme, onThemeToggle, notifications = [], unreadCount = 0, sizing, maxSize }) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -37,6 +38,7 @@ export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNav
   const items = new Map([...listed, ...extra].map(item => [item.id, item]));
   const config = readFastAccess(stored);
   const pinned = config.ids.flatMap(id => items.has(id) ? [items.get(id)] : []);
+  const visible = pinned.filter(item => !config.folded.includes(item.id));
   const save = (storageKey, value) => {
     try { localStorage.setItem(storageKey, value); }
     catch { setError(true); return; }
@@ -50,8 +52,10 @@ export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNav
       <FastAccessPinGroup userId={user.id} onNavigate={onNavigate} />
       <Button type="button" variant="outline" size="icon" className="shrink-0" title={t('Customize Quick Access')} aria-label={t('Customize Quick Access')} aria-haspopup="dialog" onClick={() => { setError(false); setOpen(true); }}><SlidersHorizontal aria-hidden="true" /></Button>
     </div>
-    <div className={cn('flex min-w-0 gap-0.5 overflow-y-auto', compact ? 'max-h-28 flex-col items-center' : 'max-h-[90px] flex-wrap content-start md:max-h-[74px] [@media(pointer:coarse)]:max-h-[90px]')}>
-      {pinned.filter(item => !config.folded.includes(item.id)).map(item => {
+    {visible.length > 0 && <SidebarSectionSizer label={t('Icon Fast Access')} open topHandle maxSize={maxSize} {...sizing}
+      defaultSizeClass={compact ? '[--section-default-size:112px]' : '[--section-default-size:90px] md:[--section-default-size:74px] [@media(pointer:coarse)]:[--section-default-size:90px]'}>
+    <div className={cn('flex min-w-0 gap-0.5', compact ? 'flex-col items-center' : 'flex-wrap content-start')}>
+      {visible.map(item => {
         const label = config.labels[item.id] || t(item.label);
         const count = item.id === 'Messages' ? unreadCount : 0;
         return item.to ? <Button key={item.id} asChild variant="ghost" size="icon" className="relative shrink-0 aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground">
@@ -59,6 +63,7 @@ export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNav
         </Button> : <QuickAccessVisibility key={item.id} {...{ item, label, profile, onStatusChange, theme, onThemeToggle, notifications, onNavigate }} />;
       })}
     </div>
+    </SidebarSectionSizer>}
     {open && <QuickAccessSettings {...{ groups, pinned, config, error, showPulse, displayIds }} onSave={next => save(key, JSON.stringify(next))}
       onToggleTour={value => save(tourKey, value ? 'on' : 'off')} onReset={() => { save(tourKey, 'on'); save(key, 'null'); }} onClose={() => setOpen(false)} />}
   </div>;
