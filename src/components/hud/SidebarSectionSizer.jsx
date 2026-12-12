@@ -8,8 +8,9 @@ export default function SidebarSectionSizer({ label, open, height, onResize, fil
   const min = topHandle ? 44 : fill ? 112 : 84;
   const cap = topHandle ? `min(40dvh, ${maxSize}px)` : 'calc(100dvh - 120px)';
   const maxHeight = () => Math.max(min, topHandle ? Math.min(maxSize, window.innerHeight * 0.4, body.current.scrollHeight) : Math.min(900, window.innerHeight - 120));
-  const resize = next => onResize(Math.round(Math.min(maxHeight(), Math.max(min, next))));
-  const current = () => body.current.getBoundingClientRect().height;
+  const resize = next => onResize(topHandle && next <= 0 ? 0 : Math.round(Math.min(maxHeight(), Math.max(min, next))));
+  const collapsed = topHandle && open && height === 0;
+  const current = () => topHandle && !collapsed ? Math.max(min, body.current.getBoundingClientRect().height) : body.current.getBoundingClientRect().height;
   const sized = open && Number.isFinite(height);
   const automatic = open && fill && !sized;
   const direction = topHandle ? -1 : 1;
@@ -28,19 +29,20 @@ export default function SidebarSectionSizer({ label, open, height, onResize, fil
       onLostPointerCapture={() => { drag.current = null; }}
       onDoubleClick={() => onResize(undefined)}
       onKeyDown={event => {
-        const next = { ArrowUp: () => resize(current() - direction * keyStep), ArrowDown: () => resize(current() + direction * keyStep), Home: () => resize(min), End: () => resize(maxHeight()), Enter: () => onResize(undefined) }[event.key];
+        const next = { ArrowUp: () => resize(current() - direction * keyStep), ArrowDown: () => resize(current() + direction * keyStep), Home: () => resize(topHandle ? 0 : min), End: () => resize(maxHeight()), Enter: () => onResize(undefined) }[event.key];
         if (!next) return;
         event.preventDefault();
         next();
       }}><span aria-hidden="true" className="pointer-events-none h-0.5 w-7 bg-muted-foreground group-hover:bg-primary group-focus-visible:bg-primary" /></div>;
   return <div className={cn('flex flex-col', automatic ? 'min-h-32 flex-1' : 'shrink-0')}>
     {topHandle && handle}
-    {fixedContent}
-    <div id={id} ref={body} className={cn(
+    {!collapsed && fixedContent}
+    <div id={id} ref={body} aria-hidden={collapsed || undefined} className={cn(
       fill && open && 'flex min-h-0 flex-col',
       automatic && 'flex-1',
       (sized || topHandle) && (fill ? 'overflow-hidden' : 'overflow-y-auto'),
       topHandle && defaultSizeClass,
+      collapsed && 'invisible',
     )} style={topHandle ? { maxHeight: `min(${sized ? `${height}px` : 'var(--section-default-size, 100%)'}, max(${min}px, ${cap}))` } : sized ? { height, maxHeight: `min(900px, max(${min}px, ${cap}))` } : undefined}>{children}</div>
     {!topHandle && handle}
   </div>;

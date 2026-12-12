@@ -52,7 +52,7 @@ export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNav
       <Button type="button" variant="outline" size="icon" className="shrink-0" title={t('Customize Quick Access')} aria-label={t('Customize Quick Access')} aria-haspopup="dialog" onClick={() => { setError(false); setOpen(true); }}><SlidersHorizontal aria-hidden="true" /></Button>
     </div>;
   return <div data-sidebar-quick-access role="group" aria-label={t('Icon Fast Access')} className="relative shrink-0 border-t bg-background p-1 text-foreground">
-    <SidebarSectionSizer label={t('Icon Fast Access')} open={visible.length > 0} topHandle fixedContent={quickControls} maxSize={maxSize} {...sizing}
+    <SidebarSectionSizer label={t('Icon Fast Access')} open topHandle fixedContent={quickControls} maxSize={maxSize} {...sizing}
       defaultSizeClass={compact ? '[--section-default-size:112px]' : '[--section-default-size:90px] md:[--section-default-size:74px] [@media(pointer:coarse)]:[--section-default-size:90px]'}>
     <div className={cn('flex min-w-0 gap-0.5', compact ? 'flex-col items-center' : 'flex-wrap content-start')}>
       {visible.map(item => {
