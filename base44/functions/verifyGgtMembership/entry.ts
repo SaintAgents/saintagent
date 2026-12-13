@@ -1,4 +1,15 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { secrets } from 'base44:runtime';
+
+async function keysMatch(expected: string, supplied: string) {
+  const encoder = new TextEncoder();
+  const [first, second] = await Promise.all([expected, supplied].map(async (value) =>
+    new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(value)))
+  ));
+  let difference = 0;
+  for (let i = 0; i < first.length; i++) difference |= first[i] ^ second[i];
+  return difference === 0;
+}
 
 export default async function(req: Request): Promise<Response> {
   const reply = (verified: boolean, status = 200) => Response.json({ verified }, {
@@ -8,10 +19,11 @@ export default async function(req: Request): Promise<Response> {
   if (req.method !== 'POST') return reply(false, 405);
 
   try {
+    const expected = secrets.get('SAINTAGENT_MEMBERSHIP_LOOKUP_KEY');
+    if (!expected) return reply(false, 503);
+    const supplied = req.headers.get('X-Membership-Lookup-Key');
+    if (!supplied || !(await keysMatch(expected, supplied))) return reply(false, 401);
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((error) => error.status === 401 ? null : Promise.reject(error));
-    if (!user) return reply(false, 401);
-    if (user.role !== 'admin') return reply(false, 403);
 
     const body = await req.json().catch(() => null);
     const raw = body?.sa_number;
@@ -22,7 +34,7 @@ export default async function(req: Request): Promise<Response> {
     }
 
     const canonical = number.padStart(6, '0');
-    const count = await base44.entities.UserProfile.count({
+    const count = await base44.asServiceRole.entities.UserProfile.count({
       sa_number: canonical,
       user_id: { $in: [email, email.toLowerCase()] },
     });
