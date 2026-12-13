@@ -1,8 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
-const searchable = ['display_name', 'handle', 'bio', 'sa_number', 'alias'];
 const text = (value: unknown) => typeof value === 'string' ? value.trim().slice(0, 100) : '';
-const regex = (value: string) => ({ $regex: `(?i)${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}` });
+const regex = (value: string, prefix = '') => ({ $regex: `(?i)${prefix}${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}` });
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -24,10 +23,23 @@ export default async function(req: Request): Promise<Response> {
     const clauses: object[] = [
       { $or: [{ profile_visibility: { $in: ['public', 'members_only'] } }, { profile_visibility: { $exists: false } }] },
       { 'visibility_settings.show_in_search': { $ne: false } },
-      { user_id: { $exists: true, $nin: [...active, ''] } },
+      { user_id: body.presence === 'online' ? { $in: [...active] } : { $exists: true, $nin: [...active, ''] } },
     ];
-    const search = text(body.search).replace(/^@/, '');
-    if (search) clauses.push({ $or: searchable.map(field => ({ [field]: regex(search) })) });
+    const rawSearch = text(body.search);
+    const search = rawSearch.replace(/^@/, '');
+    if (search) {
+      const matches: object[] = rawSearch.startsWith('@') ? [{ handle: regex(search, '^') }] : [
+        { display_name: regex(search, '(?:^|[\\s-])') }, { alias: regex(search, '(?:^|[\\s-])') },
+        { handle: regex(search, '^') },
+      ];
+      const number = search.replace(/^sa#\s*/i, '');
+      if (!rawSearch.startsWith('@') && /^\d+$/.test(number)) matches.push({ sa_number: regex(number, '^') });
+      if (!rawSearch.startsWith('@') && search.length >= 2) matches.push(
+        { rp_rank_code: regex(search, '^') },
+        { $and: [{ 'visibility_settings.show_skills': { $ne: false } }, { skills: regex(search, '(?:^|[\\s-])') }] },
+      );
+      clauses.push({ $or: matches });
+    }
     for (const field of ['rp_rank_code', 'region', 'human_design_type', 'enneagram_type', 'spiritual_practices']) {
       const value = text(body[field]);
       if (value && value !== 'all') clauses.push({ [field]: value });

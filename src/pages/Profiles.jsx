@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from "@/components/ui/input";
@@ -55,6 +55,12 @@ export default function Profiles({ embedded = false }) {
   const initialOnlineFilter = !embedded && urlParams.get('filter') === 'online';
   
   const [searchQuery, setSearchQuery] = useState('');
+  const [directorySearch, setDirectorySearch] = useState('');
+  const term = searchQuery.trim();
+  useEffect(() => {
+    const timer = setTimeout(() => setDirectorySearch(term), 200);
+    return () => clearTimeout(timer);
+  }, [term]);
   const [sortBy, setSortBy] = useState('rank');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [rankFilter, setRankFilter] = useState('all');
@@ -305,19 +311,16 @@ export default function Profiles({ embedded = false }) {
     return result;
   }, [profiles, searchQuery, sortBy, rankFilter, regionFilter, rpRange, skillFilter, astroFilter, humanDesignFilter, enneagramFilter, mbtiFilter, practiceFilter, locationFilter, currentProfile, showOnlineOnly, onlineUserIds]);
 
-  const isUserOnline = (profile) => {
-    if (profile.user_id?.includes('demo') || profile.user_id?.includes('saintagents.app')) return false;
-    return onlineUserIds.has(profile.user_id);
-  };
-
-  const onlineProfiles = filteredProfiles.filter(isUserOnline);
-  const offlineFilters = { search: searchQuery, sort: sortBy, rp_rank_code: rankFilter, region: regionFilter, minRP: rpRange[0], maxRP: rpRange[1], skills: skillFilter, astrological_sign: astroFilter, human_design_type: humanDesignFilter, enneagram_type: enneagramFilter, mbti_type: mbtiFilter, spiritual_practices: practiceFilter, location: locationFilter };
-
-  const showOfflineMembers = viewMode === 'grid' && !showOnlineOnly;
-  const offlineQuery = useOfflineMembers(offlineFilters, showOfflineMembers);
+  const directoryFilters = { search: directorySearch, sort: sortBy, rp_rank_code: rankFilter, region: regionFilter, minRP: rpRange[0], maxRP: rpRange[1], skills: skillFilter, astrological_sign: astroFilter, human_design_type: humanDesignFilter, enneagram_type: enneagramFilter, mbti_type: mbtiFilter, spiritual_practices: practiceFilter, location: locationFilter };
+  const isGrid = viewMode === 'grid';
+  const directoryWaiting = term !== directorySearch;
+  const showOfflineMembers = isGrid && !showOnlineOnly;
+  const onlineQuery = useOfflineMembers({ ...directoryFilters, presence: 'online' }, isGrid && !directoryWaiting);
+  const offlineQuery = useOfflineMembers(directoryFilters, showOfflineMembers && !directoryWaiting);
+  const onlineTotal = onlineQuery.data?.pages[0]?.total;
   const offlineTotal = offlineQuery.data?.pages[0]?.total;
-  const profileCount = showOfflineMembers
-    ? (offlineTotal == null ? undefined : onlineProfiles.length + offlineTotal)
+  const profileCount = isGrid
+    ? (!directoryWaiting && onlineTotal != null && (!showOfflineMembers || offlineTotal != null) ? onlineTotal + (showOfflineMembers ? offlineTotal : 0) : undefined)
     : (isLoading ? undefined : filteredProfiles.length);
 
   const activeFilterCount = [
@@ -780,13 +783,13 @@ export default function Profiles({ embedded = false }) {
         )}
 
         {/* Content based on view mode */}
-        {isLoading && !showOfflineMembers ? (
+        {isGrid && directoryWaiting ? <p role="status">Searching members…</p> : !isGrid && isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div key={i} className="h-48 bg-white dark:bg-[#0a0a0a] rounded-xl animate-pulse border border-slate-200 dark:border-slate-700" />
             ))}
           </div>
-        ) : filteredProfiles.length === 0 && (viewMode !== 'grid' || showOnlineOnly) ? (
+        ) : !isGrid && filteredProfiles.length === 0 ? (
           <div className="text-center py-20">
             <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
               <Filter className="w-10 h-10 text-slate-300 dark:text-slate-600" />
@@ -834,34 +837,10 @@ export default function Profiles({ embedded = false }) {
           </div>
         ) : (
           <div className="space-y-8">
-            {/* Online Users Section - Always show first */}
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Online Now</h2>
-                <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
-                  {isLoading ? '…' : onlineProfiles.length}
-                </Badge>
-              </div>
-              {isLoading ? <p role="status">Loading online members…</p> : onlineProfiles.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {onlineProfiles.map((profile) => (
-                    <ProfileDataSlate 
-                      key={profile.id} 
-                      profile={profile} 
-                      recentMissions={missionsByUser[profile.user_id]}
-                      onTagClick={handleTagClick}
-                      isOnline={true}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
-                  No users online right now
-                </div>
-              )}
-            </div>
-
+            <OfflineMemberResults query={onlineQuery} online renderMember={member => {
+              const profile = profiles.find(item => item.id === member.id);
+              return profile ? <ProfileDataSlate key={member.id} profile={profile} recentMissions={missionsByUser[profile.user_id]} onTagClick={handleTagClick} isOnline /> : null;
+            }} />
             {showOfflineMembers && <OfflineMemberResults query={offlineQuery} />}
           </div>
         )}
