@@ -228,8 +228,8 @@ export default function Profiles({ embedded = false }) {
 
     // RP range filter
     result = result.filter((p) => {
-      const rp = p.rp_points || 0;
-      return rp >= rpRange[0] && rp <= rpRange[1];
+      const rp = p.rank_points ?? 0;
+      return rp >= rpRange[0] && (rpRange[1] === 10000 || rp <= rpRange[1]);
     });
 
     // Skill filter
@@ -592,7 +592,7 @@ export default function Profiles({ embedded = false }) {
                     />
                   </div>
                   <span className="text-xs text-slate-500 dark:text-slate-400 min-w-[80px]">
-                    {rpRange[0]}-{rpRange[1]}
+                    {rpRange[0]}–{rpRange[1]}{rpRange[1] === 10000 ? '+' : ''}
                   </span>
                 </div>
 
@@ -830,11 +830,11 @@ export default function Profiles({ embedded = false }) {
           </div>
         ) : (
           <div className="space-y-8">
-            <OfflineMemberResults query={onlineQuery} online layout={viewMode} renderMember={member => {
+            {!(onlineTotal === 0 && showOfflineMembers && offlineTotal > 0) && <OfflineMemberResults query={onlineQuery} online layout={viewMode} renderMember={member => {
               const profile = profiles.find(item => item.id === member.id);
               return profile ? <ProfileDataSlate key={member.id} profile={profile} recentMissions={missionsByUser[profile.user_id]} onTagClick={handleTagClick} isOnline /> : null;
-            }} />
-            {showOfflineMembers && <OfflineMemberResults query={offlineQuery} layout={viewMode} />}
+            }} />}
+            {showOfflineMembers && !(offlineTotal === 0 && onlineTotal > 0) && <OfflineMemberResults query={offlineQuery} layout={viewMode} />}
           </div>
         )}
       </div>

@@ -54,8 +54,8 @@ export default async function(req: Request): Promise<Response> {
       if (field === 'location' && value && value !== 'all') clauses.push({ 'visibility_settings.show_location': { $ne: false } });
     }
     const { minRP, maxRP } = body;
-    if (Number.isFinite(minRP) && minRP > 0) clauses.push({ rp_points: { $gte: minRP } });
-    if (Number.isFinite(maxRP) && maxRP < 10000) clauses.push({ $or: [{ rp_points: { $lte: maxRP } }, { rp_points: { $exists: false } }] });
+    if (Number.isFinite(minRP) && minRP > 0) clauses.push({ rank_points: { $gte: minRP } });
+    if (Number.isFinite(maxRP) && maxRP < 10000) clauses.push({ $or: [{ rank_points: { $lte: maxRP } }, { rank_points: { $exists: false } }] });
     const query = { $and: clauses };
     const cursor = typeof body.cursor === 'string' ? body.cursor.slice(0, 2048) : undefined;
     const sorts: Record<string, string> = { name: 'display_name', recent: '-updated_date', influence: '-influence_score' };

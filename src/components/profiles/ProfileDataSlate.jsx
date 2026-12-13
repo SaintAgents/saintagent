@@ -129,7 +129,7 @@ export default function ProfileDataSlate({ profile, recentMissions = [], onTagCl
               status={profile.status}
               leaderTier={profile.leader_tier}
               rpRankCode={rankCode}
-              rpPoints={profile.rp_points}
+              rpPoints={profile.rank_points}
             />
           </Link>
 
