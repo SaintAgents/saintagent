@@ -39,7 +39,7 @@ export default function NetworkMapView({ profiles, currentUserId, onNodeClick })
     const rankOrder = ['guardian', 'ascended', 'oracle', 'sage', 'master', 'practitioner', 'adept', 'initiate', 'seeker'];
     
     return profiles.map((profile, i) => {
-      const rankIdx = rankOrder.indexOf(profile.rp_rank_code || 'seeker');
+      const rankIdx = rankOrder.indexOf(profile.rank_code || 'seeker');
       const angle = (i / profiles.length) * Math.PI * 2 + (rankIdx * 0.5);
       const radius = 100 + rankIdx * 30 + Math.random() * 50;
       
@@ -49,7 +49,7 @@ export default function NetworkMapView({ profiles, currentUserId, onNodeClick })
         x: centerX + Math.cos(angle) * radius,
         y: centerY + Math.sin(angle) * radius,
         radius: 20 - rankIdx * 1.5 + 8,
-        color: RANK_COLORS[profile.rp_rank_code] || RANK_COLORS.seeker,
+        color: RANK_COLORS[profile.rank_code] || RANK_COLORS.seeker,
       };
     });
   }, [profiles]);
@@ -164,7 +164,7 @@ export default function NetworkMapView({ profiles, currentUserId, onNodeClick })
           
           ctx.font = '10px Inter, sans-serif';
           ctx.fillStyle = node.color;
-          ctx.fillText(node.profile.rp_rank_code || 'seeker', node.x, node.y - node.radius - 22);
+          ctx.fillText(node.profile.rank_code || 'seeker', node.x, node.y - node.radius - 22);
         }
       });
       

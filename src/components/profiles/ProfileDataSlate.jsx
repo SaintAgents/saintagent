@@ -45,7 +45,7 @@ const BADGE_ICONS = {
 
 export default function ProfileDataSlate({ profile, recentMissions = [], onTagClick, isOnline: isOnlineProp }) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const rankCode = profile.rp_rank_code || 'seeker';
+  const rankCode = profile.rank_code || 'seeker';
   const rankConfig = RANK_CONFIG[rankCode] || RANK_CONFIG.seeker;
   // Use passed prop if available, otherwise calculate
   const isOnline = isOnlineProp !== undefined ? isOnlineProp : (profile.status === 'online' || profile.last_seen_at && new Date(profile.last_seen_at) > new Date(Date.now() - 5 * 60 * 1000));
@@ -123,7 +123,7 @@ export default function ProfileDataSlate({ profile, recentMissions = [], onTagCl
             userId={profile.user_id}
             status={profile.status}
             leaderTier={profile.leader_tier}
-            rpRankCode={profile.rp_rank_code}
+            rpRankCode={rankCode}
             rpPoints={profile.rp_points}
           />
 

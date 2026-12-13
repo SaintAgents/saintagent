@@ -35,12 +35,16 @@ export default async function(req: Request): Promise<Response> {
       const number = search.replace(/^sa#\s*/i, '');
       if (!rawSearch.startsWith('@') && /^\d+$/.test(number)) matches.push({ sa_number: regex(number, '^') });
       if (!rawSearch.startsWith('@') && search.length >= 2) matches.push(
-        { rp_rank_code: regex(search, '^') },
+        { rank_code: regex(search, '^') },
         { $and: [{ 'visibility_settings.show_skills': { $ne: false } }, { skills: regex(search, '(?:^|[\\s-])') }] },
       );
       clauses.push({ $or: matches });
     }
-    for (const field of ['rp_rank_code', 'region', 'human_design_type', 'enneagram_type', 'spiritual_practices']) {
+    const rank = text(body.rank_code);
+    if (rank && rank !== 'all') clauses.push(rank === 'seeker'
+      ? { $or: [{ rank_code: 'seeker' }, { rank_code: { $exists: false } }] }
+      : { rank_code: rank });
+    for (const field of ['region', 'human_design_type', 'enneagram_type', 'spiritual_practices']) {
       const value = text(body[field]);
       if (value && value !== 'all') clauses.push({ [field]: value });
     }
@@ -57,11 +61,11 @@ export default async function(req: Request): Promise<Response> {
     const sorts: Record<string, string> = { name: 'display_name', recent: '-updated_date', influence: '-influence_score' };
     const sort = Object.hasOwn(sorts, body.sort) ? sorts[body.sort] : '-rank_points';
     const [page, totals] = await Promise.all([
-      db.UserProfile.filter(query, { sort, cursor, limit: 24, fields: ['id', 'display_name', 'handle', 'avatar_url', 'rp_rank_code', 'profile_visibility', 'sa_number'] }),
+      db.UserProfile.filter(query, { sort, cursor, limit: 24, fields: ['id', 'display_name', 'handle', 'avatar_url', 'rank_code', 'profile_visibility', 'sa_number'] }),
       cursor ? null : db.UserProfile.aggregate({ query, countDistinct: 'user_id' }),
     ]);
     const total = totals?.rows?.[0]?.count_distinct_user_id ?? (cursor ? undefined : 0);
-    const items = page.items.map(row => ({ id: row.id, name: row.display_name, handle: row.handle, avatar: row.avatar_url, rank: row.rp_rank_code, publicCard: row.profile_visibility !== 'members_only' && /^[a-z0-9_-]+$/i.test(row.sa_number || '') ? String(row.sa_number) : undefined }));
+    const items = page.items.map(row => ({ id: row.id, name: row.display_name, handle: row.handle, avatar: row.avatar_url, rank: row.rank_code || 'seeker', publicCard: row.profile_visibility !== 'members_only' && /^[a-z0-9_-]+$/i.test(row.sa_number || '') ? String(row.sa_number) : undefined }));
     return Response.json({ items, total, nextCursor: page.has_more ? page.next_cursor : null });
   } catch (error) {
     console.error('Offline directory unavailable', error?.status ?? error?.name);

@@ -211,13 +211,13 @@ export default function Profiles({ embedded = false }) {
         p.alias?.toLowerCase().includes(query) ||
         p.location?.toLowerCase().includes(query) ||
         p.skills?.some(s => s.toLowerCase().includes(query)) ||
-        p.rp_rank_code?.toLowerCase().includes(query)
+        (p.rank_code || 'seeker').includes(query)
       );
     }
 
     // Rank filter
     if (rankFilter !== 'all') {
-      result = result.filter((p) => p.rp_rank_code === rankFilter);
+      result = result.filter((p) => (p.rank_code || 'seeker') === rankFilter);
     }
 
     // Region filter
@@ -289,8 +289,8 @@ export default function Profiles({ embedded = false }) {
     result.sort((a, b) => {
       switch (sortBy) {
         case 'rank':
-          const aRankIdx = RANK_ORDER.indexOf(a.rp_rank_code || 'seeker');
-          const bRankIdx = RANK_ORDER.indexOf(b.rp_rank_code || 'seeker');
+          const aRankIdx = RANK_ORDER.indexOf(a.rank_code || 'seeker');
+          const bRankIdx = RANK_ORDER.indexOf(b.rank_code || 'seeker');
           if (aRankIdx !== bRankIdx) return aRankIdx - bRankIdx;
           return (b.rank_points || 0) - (a.rank_points || 0);
         case 'influence':
@@ -311,7 +311,7 @@ export default function Profiles({ embedded = false }) {
     return result;
   }, [profiles, searchQuery, sortBy, rankFilter, regionFilter, rpRange, skillFilter, astroFilter, humanDesignFilter, enneagramFilter, mbtiFilter, practiceFilter, locationFilter, currentProfile, showOnlineOnly, onlineUserIds]);
 
-  const directoryFilters = { search: directorySearch, sort: sortBy, rp_rank_code: rankFilter, region: regionFilter, minRP: rpRange[0], maxRP: rpRange[1], skills: skillFilter, astrological_sign: astroFilter, human_design_type: humanDesignFilter, enneagram_type: enneagramFilter, mbti_type: mbtiFilter, spiritual_practices: practiceFilter, location: locationFilter };
+  const directoryFilters = { search: directorySearch, sort: sortBy, rank_code: rankFilter, region: regionFilter, minRP: rpRange[0], maxRP: rpRange[1], skills: skillFilter, astrological_sign: astroFilter, human_design_type: humanDesignFilter, enneagram_type: enneagramFilter, mbti_type: mbtiFilter, spiritual_practices: practiceFilter, location: locationFilter };
   const isGrid = viewMode === 'grid';
   const directoryWaiting = term !== directorySearch;
   const showOfflineMembers = isGrid && !showOnlineOnly;
