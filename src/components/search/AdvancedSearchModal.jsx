@@ -24,7 +24,7 @@ import AISuggestedFilters from "./AISuggestedFilters";
 import { searchAppPages } from '@/components/hud/sidebarSettingsSearch';
 import RecentPageSearches from '@/components/search/RecentPageSearches';
 import useRecentPageSearches from '@/components/search/useRecentPageSearches';
-import useMemberSearch, { memberSearchPath } from '@/components/search/useMemberSearch';
+import useMemberSearch, { isMemberDirectoryQuery, memberSearchPath } from '@/components/search/useMemberSearch';
 
 const TAB_CONFIG = [
   { id: 'all', label: 'All', icon: LayoutGrid },
@@ -89,18 +89,22 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
 
 
   
-  // Use the inline query exactly when search opens, even if it was cleared.
+  const browsingMembers = isMemberDirectoryQuery(query);
   useEffect(() => {
-    if (open) setQuery(initialQuery);
-  }, [open, initialQuery]);
-
-  useEffect(() => {
-    if (!open || !continuedTab) return;
-    setTab(continuedTab);
+    if (!open) return;
+    const directory = isMemberDirectoryQuery(initialQuery);
+    setQuery(directory ? '' : initialQuery);
+    if (!directory && !continuedTab) return;
+    setTab(directory ? 'people' : continuedTab);
     setFilters({});
     setSortBy('relevance');
     setSortOrder('desc');
-  }, [open, continuedTab]);
+    if (directory) setShowFilters(true);
+  }, [open, initialQuery, continuedTab]);
+
+  useEffect(() => {
+    if (open && browsingMembers) { setTab('people'); setShowFilters(true); }
+  }, [open, browsingMembers]);
 
   // Fetch current user
   const { data: currentUser } = useQuery({
@@ -468,7 +472,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
             <div className="relative flex-1" {...focusProps}>
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
               <Input
-                placeholder="Search site features, people, missions, and more…"
+                placeholder={tab === 'people' ? 'Filter members by name, handle, or SA number…' : 'Search site features, people, missions, and more…'}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) saveRecentSearch(query); }}
@@ -498,7 +502,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
           </div>
 
           {/* Quick Pages */}
-          {!query && !hasActiveFilters && (
+          {tab !== 'people' && !query && !hasActiveFilters && (
             <div className="flex items-center gap-2 mt-3 overflow-x-auto pb-1">
               <span className="text-xs text-slate-500 shrink-0">Quick:</span>
               {QUICK_PAGES.map(page => (
@@ -626,7 +630,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
               {/* Sort bar */}
               {(query || hasActiveFilters || tab === 'people') && tab !== 'pages' && (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-                  <span className="text-sm text-slate-500" aria-live="polite">{!isLoading && !(tab === 'people' && memberSearch.isError && !profiles.length) && `${activeCount} results`}</span>
+                  <span className="text-sm text-slate-500" aria-live="polite">{!isLoading && !(tab === 'people' && memberSearch.isError && !profiles.length) && `${activeCount} ${tab === 'people' ? 'members' : 'results'}`}</span>
                   <SortOptionsPanel
                     activeTab={tab}
                     sortBy={sortBy}
@@ -637,7 +641,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
               )}
 
               {/* Recent searches when empty */}
-              {!query && !hasActiveFilters && recentSearches.length > 0 && (
+              {tab !== 'people' && !query && !hasActiveFilters && recentSearches.length > 0 && (
                 <div className="mb-4">
                   <p className="text-xs text-slate-500 mb-2 flex items-center gap-1">
                     <Clock className="w-3 h-3" /> Recent searches

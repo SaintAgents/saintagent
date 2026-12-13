@@ -12,6 +12,8 @@ import QuickCreateModal from '@/components/hud/QuickCreateModal';
 import CommandCanopy from '@/components/canopy/CommandCanopy';
 import ProfileDrawer from '@/components/ProfileDrawer';
 import SearchModal from '@/components/SearchModal';
+import AdvancedSearchModal from '@/components/search/AdvancedSearchModal';
+import { isMemberDirectoryQuery } from '@/components/search/useMemberSearch';
 import FloatingChatWidget from '@/components/FloatingChatWidget';
 import FloatingPanel from '@/components/hud/FloatingPanel';
 import ProjectDetailCard from '@/components/projects/ProjectDetailCard';
@@ -1942,12 +1944,14 @@ function AuthenticatedLayout({ children, currentPageName }) {
                   ))}
 
       {/* Search Modal */}
-      <SearchModal
+      {searchOpen && isMemberDirectoryQuery(canopySearch) ? <AdvancedSearchModal
+        open initialQuery={canopySearch} onClose={() => setSearchOpen(false)} onSelect={handleSearchSelect}
+      /> : <SearchModal
         open={searchOpen}
         initialQuery={canopySearch}
         onClose={() => setSearchOpen(false)}
         onSelect={handleSearchSelect}
-      />
+      />}
 
       {/* Floating Chat Widget */}
       {floatingChat && (

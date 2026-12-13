@@ -70,7 +70,7 @@ import MastersMessagesTicker from './MastersMessagesTicker';
 import QuickStartGuideModal from '../onboarding/QuickStartGuideModal';
 import SaintBrowser from '../browser/SaintBrowser';
 import AdvancedSearchModal from '../search/AdvancedSearchModal';
-import useMemberSearch, { memberSearchPath } from '@/components/search/useMemberSearch';
+import useMemberSearch, { isMemberDirectoryQuery, memberSearchPath } from '@/components/search/useMemberSearch';
 import { searchAppPages } from '@/components/hud/sidebarSettingsSearch';
 import RecentPageSearches from '@/components/search/RecentPageSearches';
 import useRecentPageSearches from '@/components/search/useRecentPageSearches';
@@ -269,6 +269,7 @@ export default function TopBar({
     { name: 'Mentorship', label: 'Mentorship', description: 'Mentorship sessions' },
   ];
 
+  const browsingMembers = isMemberDirectoryQuery(searchQuery);
   const inlineMemberSearch = useMemberSearch({ search: searchQuery, enabled: !!searchQuery.trim() && !isCollapsed && !isHidden && !advancedSearchOpen });
   const searchProfilesLoading = inlineMemberSearch.isLoading;
 
@@ -301,7 +302,7 @@ export default function TopBar({
 
   // Filter results based on query - use simple includes for broad matching
   const filterResults = (items, fields) => {
-    if (!searchQuery.trim()) return [];
+    if (browsingMembers || !searchQuery.trim()) return [];
     const term = searchQuery.toLowerCase().trim().replace(/^@/, '');
     return items.filter(item => 
       fields.some(f => item[f] && String(item[f]).toLowerCase().includes(term))
@@ -309,11 +310,11 @@ export default function TopBar({
   };
 
   // Filter pages based on query - require at least 2 chars for pages
-  const filteredPages = searchQuery.trim().length >= 2
+  const filteredPages = !browsingMembers && searchQuery.trim().length >= 2
     ? searchAppPages(APP_PAGES, searchQuery).slice(0, 5)
     : [];
 
-  const filteredProfiles = inlineMemberSearch.rows.slice(0, 8);
+  const filteredProfiles = browsingMembers ? inlineMemberSearch.rows : inlineMemberSearch.rows.slice(0, 8);
   const filteredListings = filterResults(searchListings, ['title', 'description', 'owner_name']);
   const filteredMissions = filterResults(searchMissions, ['title', 'description', 'objective']);
   const filteredCircles = filterResults(searchCircles, ['name', 'description']);
@@ -396,7 +397,7 @@ export default function TopBar({
           // The inline results are anchored to the expanded bar. Hand them off before hiding it.
           if (!isCollapsed && searchQuery.trim() && !advancedSearchOpen) {
             searchHistory.remember(searchQuery);
-            setContinuedSearchTab(filteredProfiles.length || /^(members?|people)$/i.test(searchQuery.trim()) ? 'people' : 'all');
+            setContinuedSearchTab(filteredProfiles.length || browsingMembers ? 'people' : 'all');
             setAdvancedSearchOpen(true);
           }
           onToggleCollapse?.();
@@ -605,7 +606,10 @@ export default function TopBar({
             style={{ zIndex: 999999, pointerEvents: 'auto', minHeight: '100px' }}
             onMouseDown={(e) => e.preventDefault()}
           >
-            <RecentPageSearches inline suggestions={searchHistory.suggestions} onSelect={setSearchQuery} />
+            {browsingMembers ? <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b bg-popover px-3 py-2 text-popover-foreground">
+              <span className="text-sm font-semibold">{inlineMemberSearch.isSuccess ? `${inlineMemberSearch.total} members` : 'Members'}</span>
+              <Button type="button" variant="outline" size="sm" onClick={() => setAdvancedSearchOpen(true)}>Filter members</Button>
+            </div> : <RecentPageSearches inline suggestions={searchHistory.suggestions} onSelect={setSearchQuery} />}
             {searchProfilesLoading && totalResults === 0 ? (
               <div className="p-6 text-center text-slate-500">
                 <div className="w-6 h-6 border-2 border-violet-300 border-t-violet-600 rounded-full animate-spin mx-auto mb-2" />
@@ -614,7 +618,7 @@ export default function TopBar({
             ) : totalResults === 0 ? (
               <div className="p-6 text-center text-slate-500">
                 <Search className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                <p>{inlineMemberSearch.isError ? 'People search is unavailable.' : `No results found for “${searchQuery}”`}</p>
+                <p>{inlineMemberSearch.isError ? 'People search is unavailable.' : browsingMembers ? 'No members to display.' : `No results found for “${searchQuery}”`}</p>
               </div>
             ) : (
               <div className="py-2">
@@ -725,8 +729,11 @@ export default function TopBar({
               </div>
             )}
 
+            {browsingMembers && inlineMemberSearch.hasNextPage && <Button type="button" variant="ghost" className="w-full" disabled={inlineMemberSearch.isFetchingNextPage} onClick={() => inlineMemberSearch.fetchNextPage()}>
+              {inlineMemberSearch.isFetchingNextPage ? 'Loading…' : inlineMemberSearch.isFetchNextPageError ? 'Retry loading members' : `Load more members (${filteredProfiles.length} of ${inlineMemberSearch.total})`}
+            </Button>}
             {/* View All button */}
-            {totalResults > 0 && (
+            {!browsingMembers && totalResults > 0 && (
               <button
                 onClick={() => {
                   setAdvancedSearchOpen(true);

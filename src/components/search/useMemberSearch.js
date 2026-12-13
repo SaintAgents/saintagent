@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 
+export const isMemberDirectoryQuery = value => /^(?:all\s+)?(?:members?|people|member directory)$/i.test((value || '').trim());
+
 export const memberSearchPath = member => `/Profile?directoryMember=${encodeURIComponent(member.id)}`;
 
 export default function useMemberSearch({ search, enabled, filters, sortBy, sortOrder }) {
-  const term = search.trim();
+  const term = isMemberDirectoryQuery(search) ? '' : search.trim();
   const [debounced, setDebounced] = useState(term);
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(term), 250);
