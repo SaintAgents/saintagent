@@ -23,7 +23,6 @@ import SidePanel from '@/components/hud/SidePanel';
 
 import GlobalPhotoViewer from '@/components/profile/GlobalPhotoViewer';
 import HeroGalleryViewer from '@/components/hud/HeroGalleryViewer';
-import { useLiveStatus } from '@/components/community/LiveStatusIndicator';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import MobileTabBar from '@/components/hud/MobileTabBar';
 import MobilePullRefresh from '@/components/hud/MobilePullRefresh';
@@ -383,9 +382,6 @@ function AuthenticatedLayout({ children, currentPageName }) {
   //   const i = setInterval(update, 300000);
   //   return () => clearInterval(i);
   // }, [profile?.id]);
-
-  // Initialize live status tracking
-  useLiveStatus(!tourPreview, profile);
 
   // Fetch notifications with real-time subscription (rely on subscription for updates)
   const { data: notifications = [] } = useQuery({

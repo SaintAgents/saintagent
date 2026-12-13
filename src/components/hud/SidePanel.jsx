@@ -747,7 +747,7 @@ export default function SidePanel({
                   {onlineUserDetails.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {onlineUserDetails.slice(0, 8).map((u) => (
-                        <Link key={u.id} to={memberSearchPath(u)} className="relative" title={u.name} aria-label={`View ${u.name || 'member'}’s profile`}>
+                        <Link key={u.id} to={u.isSelf ? '/Profile' : memberSearchPath(u)} className="relative" title={u.name} aria-label={`View ${u.name || 'member'}’s profile`}>
                           <Avatar className="w-7 h-7 ring-2 ring-emerald-400 ring-offset-1">
                             <AvatarImage src={u.avatar} alt="" />
                             <AvatarFallback className="bg-emerald-100 text-emerald-700 text-[10px]">
@@ -1218,7 +1218,7 @@ export default function SidePanel({
                 {onlineUserDetails.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {onlineUserDetails.slice(0, 12).map((u) => (
-                      <Link key={u.id} to={memberSearchPath(u)} className="relative group" title={u.name} aria-label={`View ${u.name || 'member'}’s profile`}>
+                      <Link key={u.id} to={u.isSelf ? '/Profile' : memberSearchPath(u)} className="relative group" title={u.name} aria-label={`View ${u.name || 'member'}’s profile`}>
                         <Avatar className="w-7 h-7 ring-2 ring-emerald-400 ring-offset-1">
                           <AvatarImage src={u.avatar} alt="" />
                           <AvatarFallback className="bg-emerald-100 text-emerald-700 text-[10px] font-medium">

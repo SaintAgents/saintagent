@@ -1,5 +1,4 @@
-import React, { useEffect, useRef } from 'react';
-import { presenceAvatar } from '@/components/community/presenceAvatar';
+import React from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from "@/lib/utils";
@@ -67,32 +66,7 @@ export default function LiveStatusIndicator({ userId, showDropdown = false, size
     }
   });
 
-  // Heartbeat effect - update every 5 minutes when online (generous interval to avoid rate limits)
-  useEffect(() => {
-    if (!currentUser?.email || userId !== currentUser.email) return;
-    
-    const heartbeat = async () => {
-      try {
-        const existing = await base44.entities.LiveStatus.filter({ user_id: currentUser.email }, '-updated_date', 1);
-        if (existing?.[0] && existing[0].status !== 'offline') {
-          await base44.entities.LiveStatus.update(existing[0].id, {
-            last_heartbeat: new Date().toISOString()
-          });
-        }
-      } catch (err) {
-        // Silently skip on rate limit
-        console.warn('LiveStatus heartbeat skipped:', err?.message);
-      }
-    };
 
-    // Initial heartbeat after 30s delay to avoid competing with page load
-    const initialTimeout = setTimeout(heartbeat, 30000);
-    const interval = setInterval(heartbeat, 300000); // 5 minutes
-    return () => {
-      clearTimeout(initialTimeout);
-      clearInterval(interval);
-    };
-  }, [currentUser?.email, userId]);
 
   const status = liveStatus?.status || 'offline';
   const config = STATUS_CONFIG[status] || STATUS_CONFIG.offline;
@@ -144,100 +118,4 @@ export default function LiveStatusIndicator({ userId, showDropdown = false, size
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
-
-// Hook to initialize and maintain live status
-export function useLiveStatus(enabled = true, profile) {
-  const queryClient = useQueryClient();
-  const profileRef = useRef(profile);
-  useEffect(() => { profileRef.current = profile; }, [profile]);
-
-  const { data: currentUser } = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me(),
-    enabled
-  });
-
-  useEffect(() => {
-    if (!enabled || !currentUser?.email) return;
-    let isMounted = true;
-    let retryTimeout = null;
-    const avatarFields = (record) => {
-      const current = profileRef.current;
-      if (current?.user_id !== currentUser.email) return {};
-      const avatar = presenceAvatar(current, record?.visible_to);
-      return (record?.avatar_url || '') === avatar ? {} : { avatar_url: avatar };
-    };
-
-    const initStatus = async (attempt = 0) => {
-      if (!isMounted) return;
-      try {
-        const existing = await base44.entities.LiveStatus.filter({ user_id: currentUser.email }, '-updated_date', 1);
-        if (!isMounted) return;
-        
-        const now = new Date().toISOString();
-        if (!existing?.length) {
-          await base44.entities.LiveStatus.create({
-            user_id: currentUser.email,
-            status: 'online',
-            last_heartbeat: now,
-            ...avatarFields()
-          }).catch(() => {});
-        } else {
-          await base44.entities.LiveStatus.update(existing[0].id, {
-            status: 'online',
-            last_heartbeat: now,
-            ...avatarFields(existing[0])
-          }).catch(() => {});
-        }
-        if (isMounted) {
-          queryClient.invalidateQueries({ queryKey: ['liveStatus', currentUser.email] });
-        }
-      } catch (err) {
-        console.warn('LiveStatus init attempt', attempt + 1, 'skipped:', err?.message);
-        if (isMounted && attempt < 2) {
-          const delay = (attempt + 1) * 15000;
-          retryTimeout = setTimeout(() => initStatus(attempt + 1), delay);
-        }
-      }
-    };
-
-    // Delay init by 15 seconds to let the main page load first
-    const initDelay = setTimeout(() => initStatus(0), 15000);
-
-    // Recurring heartbeat every 4 minutes to stay within the 10-min online window
-    let heartbeatInterval = null;
-    const startHeartbeat = () => {
-      heartbeatInterval = setInterval(async () => {
-        if (!isMounted || document.visibilityState === 'hidden') return;
-        try {
-          const existing = await base44.entities.LiveStatus.filter({ user_id: currentUser.email }, '-updated_date', 1);
-          if (existing?.[0] && isMounted) {
-            await base44.entities.LiveStatus.update(existing[0].id, {
-              last_heartbeat: new Date().toISOString(),
-              ...avatarFields(existing[0])
-            }).catch(() => {});
-          }
-        } catch {}
-      }, 240000); // 4 minutes
-    };
-    const heartbeatDelay = setTimeout(startHeartbeat, 20000);
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        initStatus(0);
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      isMounted = false;
-      clearTimeout(initDelay);
-      clearTimeout(heartbeatDelay);
-      if (retryTimeout) clearTimeout(retryTimeout);
-      if (heartbeatInterval) clearInterval(heartbeatInterval);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, [enabled, currentUser?.email]);
 }

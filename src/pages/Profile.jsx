@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import RecordKeepActions from '@/components/watch/RecordKeepActions';
 import { deepDiveTarget } from '@/components/deepdive/deepDiveTargets';
 import ProfileHeroLogo from '@/components/profile/ProfileHeroLogo';
@@ -171,25 +172,13 @@ function AccountProfile() {
     return () => { window.removeEventListener('popstate', check); clearInterval(t); };
   }, []);
 
-  const { data: currentUser } = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: async () => {
-      try { return await base44.auth.me(); } catch { return null; }
-    },
-    staleTime: 1800000,
-    gcTime: 3600000,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-  });
+  const { user: currentUser } = useAuth();
 
-  // Current user's profile (for friend requests)
+  // Reuse the signed-in profile already loaded by the app layout.
   const { data: currentUserProfiles } = useQuery({
-    queryKey: ['myProfile'],
-    queryFn: async () => {
-      const user = await base44.auth.me();
-      return base44.entities.UserProfile.filter({ user_id: user.email });
-    },
-    enabled: !!currentUser,
+    queryKey: ['myProfile', currentUser?.email],
+    queryFn: () => base44.entities.UserProfile.filter({ user_id: currentUser.email }, '-updated_date', 1),
+    enabled: !!currentUser?.email,
     staleTime: 1800000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -202,7 +191,7 @@ function AccountProfile() {
   const isOwnProfile = !viewingUserId || viewingUserId === currentUser?.email;
 
   const profileQueryKey = ['userProfile', targetUserId];
-  const { data: profiles, isLoading: profilesLoading, isFetching: isRefreshingProfile, refetch: refreshProfile } = useQuery({
+  const { data: profiles, isError: profileLoadFailed, isLoading: profilesLoading, isFetching: isRefreshingProfile, refetch: refreshProfile } = useQuery({
     queryKey: profileQueryKey,
     queryFn: async () => {
       if (viewingUserId) {
@@ -510,8 +499,12 @@ function AccountProfile() {
     retry: false
   });
 
-  // Show loading spinner while profile is being fetched to prevent white flash
-  if (profilesLoading || (!profile && profiles === undefined)) {
+  if (profileLoadFailed && !profile) return <div className="mx-auto max-w-2xl space-y-3 p-6" role="alert">
+    <p>Could not load this profile.</p>
+    <Button variant="outline" disabled={isRefreshingProfile} onClick={() => refreshProfile()}>Retry</Button>
+  </div>;
+  // Show loading spinner only while the profile request is pending.
+  if (profilesLoading) {
     return (<div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-600" /></div>);
   }
   const profileNotFound = viewingUserId && profiles !== undefined && datingProfiles !== undefined && !profile;

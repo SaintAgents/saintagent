@@ -61,11 +61,11 @@ export default async function(req: Request): Promise<Response> {
     const sorts: Record<string, string> = { name: 'display_name', recent: '-updated_date', influence: '-influence_score' };
     const sort = Object.hasOwn(sorts, body.sort) ? sorts[body.sort] : '-rank_points';
     const [page, totals] = await Promise.all([
-      db.UserProfile.filter(query, { sort, cursor, limit: 24, fields: ['id', 'display_name', 'handle', 'avatar_url', 'rank_code', 'profile_visibility', 'sa_number'] }),
+      db.UserProfile.filter(query, { sort, cursor, limit: 24, fields: ['id', 'user_id', 'display_name', 'handle', 'avatar_url', 'rank_code', 'profile_visibility', 'sa_number'] }),
       cursor ? null : db.UserProfile.aggregate({ query, countDistinct: 'user_id' }),
     ]);
     const total = totals?.rows?.[0]?.count_distinct_user_id ?? (cursor ? undefined : 0);
-    const items = page.items.map(row => ({ id: row.id, name: row.display_name, handle: row.handle, avatar: row.avatar_url, rank: row.rank_code || 'seeker', publicCard: row.profile_visibility !== 'members_only' && /^[a-z0-9_-]+$/i.test(row.sa_number || '') ? String(row.sa_number) : undefined }));
+    const items = page.items.map(row => ({ id: row.id, name: row.display_name, handle: row.handle, avatar: row.avatar_url, isSelf: row.user_id === user.email || row.user_id === user.id, rank: row.rank_code || 'seeker', publicCard: row.profile_visibility !== 'members_only' && /^[a-z0-9_-]+$/i.test(row.sa_number || '') ? String(row.sa_number) : undefined }));
     return Response.json({ items, total, nextCursor: page.has_more ? page.next_cursor : null });
   } catch (error) {
     console.error('Offline directory unavailable', error?.status ?? error?.name);
