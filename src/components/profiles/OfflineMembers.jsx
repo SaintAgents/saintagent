@@ -24,7 +24,7 @@ export default function OfflineMembers({ filters }) {
   return <OfflineMemberResults query={query} />;
 }
 
-export function OfflineMemberResults({ query, online = false, renderMember }) {
+export function OfflineMemberResults({ query, online = false, layout = 'grid', renderMember }) {
   const members = query.data?.pages.flatMap(page => page.items) ?? [];
   const total = query.data?.pages[0]?.total;
   const heading = online ? 'Online Now' : 'Offline';
@@ -38,7 +38,7 @@ export function OfflineMemberResults({ query, online = false, renderMember }) {
     {query.isPending && <p role="status">Loading {label} members…</p>}
     {query.isError && !members.length && <div role="alert">{heading} members couldn’t be loaded. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button></div>}
     {query.isSuccess && !members.length && <p>No {label} members match these filters.</p>}
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className={layout === 'list' ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}>
       {members.map(member => renderMember?.(member) ?? <article key={member.id} data-readable-surface className="flex min-w-0 items-center gap-3 rounded-xl border bg-card p-4 text-card-foreground">
         <Link to={member.publicCard ? `/Profile?member=${encodeURIComponent(member.publicCard)}` : memberSearchPath(member)} aria-label={`View ${member.name || 'member'}’s profile`} className="grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
           <Avatar><AvatarImage src={member.avatar} alt="" /><AvatarFallback><UserRound aria-hidden="true" className="size-4" /></AvatarFallback></Avatar>

@@ -21,6 +21,7 @@ import {
   X,
   Filter,
   Grid3X3,
+  List,
   Network,
   Heart,
   Zap,
@@ -65,7 +66,7 @@ export default function Profiles({ embedded = false }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [rankFilter, setRankFilter] = useState('all');
   const [regionFilter, setRegionFilter] = useState('all');
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'network' | 'dating'
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list' | 'network' | 'dating'
   const [rpRange, setRpRange] = useState([0, 10000]);
   const [skillFilter, setSkillFilter] = useState('');
   // Advanced mystical/spiritual filters
@@ -312,14 +313,14 @@ export default function Profiles({ embedded = false }) {
   }, [profiles, searchQuery, sortBy, rankFilter, regionFilter, rpRange, skillFilter, astroFilter, humanDesignFilter, enneagramFilter, mbtiFilter, practiceFilter, locationFilter, currentProfile, showOnlineOnly, onlineUserIds]);
 
   const directoryFilters = { search: directorySearch, sort: sortBy, rank_code: rankFilter, region: regionFilter, minRP: rpRange[0], maxRP: rpRange[1], skills: skillFilter, astrological_sign: astroFilter, human_design_type: humanDesignFilter, enneagram_type: enneagramFilter, mbti_type: mbtiFilter, spiritual_practices: practiceFilter, location: locationFilter };
-  const isGrid = viewMode === 'grid';
+  const isDirectoryView = viewMode === 'grid' || viewMode === 'list';
   const directoryWaiting = term !== directorySearch;
-  const showOfflineMembers = isGrid && !showOnlineOnly;
-  const onlineQuery = useOfflineMembers({ ...directoryFilters, presence: 'online' }, isGrid && !directoryWaiting);
+  const showOfflineMembers = isDirectoryView && !showOnlineOnly;
+  const onlineQuery = useOfflineMembers({ ...directoryFilters, presence: 'online' }, isDirectoryView && !directoryWaiting);
   const offlineQuery = useOfflineMembers(directoryFilters, showOfflineMembers && !directoryWaiting);
   const onlineTotal = onlineQuery.data?.pages[0]?.total;
   const offlineTotal = offlineQuery.data?.pages[0]?.total;
-  const profileCount = isGrid
+  const profileCount = isDirectoryView
     ? (!directoryWaiting && onlineTotal != null && (!showOfflineMembers || offlineTotal != null) ? onlineTotal + (showOfflineMembers ? offlineTotal : 0) : undefined)
     : (isLoading ? undefined : filteredProfiles.length);
 
@@ -481,34 +482,26 @@ export default function Profiles({ embedded = false }) {
             </Select>
 
             {/* View Mode Toggle */}
-            <div className="flex items-center rounded-xl border border-slate-200 dark:border-[rgba(0,255,136,0.2)] overflow-hidden">
-              <button
-                onClick={() => setViewMode('grid')}
-                className={cn(
-                  "p-2 transition-colors",
-                  viewMode === 'grid' ? "bg-violet-600 text-white" : "bg-slate-50 dark:bg-[#0a0a0a] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                )}
-              >
-                <Grid3X3 className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setViewMode('network')}
-                className={cn(
-                  "p-2 transition-colors border-x border-slate-200 dark:border-[rgba(0,255,136,0.2)]",
-                  viewMode === 'network' ? "bg-violet-600 text-white" : "bg-slate-50 dark:bg-[#0a0a0a] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                )}
-              >
-                <Network className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setViewMode('dating')}
-                className={cn(
-                  "p-2 transition-colors",
-                  viewMode === 'dating' ? "bg-rose-500 text-white" : "bg-slate-50 dark:bg-[#0a0a0a] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                )}
-              >
-                <Heart className="w-4 h-4" />
-              </button>
+            <div role="group" aria-label="Profile results view" className="flex shrink-0 items-center divide-x overflow-hidden rounded-xl border bg-card text-card-foreground">
+              {[
+                { mode: 'grid', label: 'Grid', Icon: Grid3X3 },
+                { mode: 'list', label: 'List', Icon: List },
+                { mode: 'network', label: 'Network map', Icon: Network },
+                { mode: 'dating', label: 'Dating', Icon: Heart },
+              ].map(({ mode, label, Icon }) => (
+                <button key={mode} type="button" aria-label={label} title={label} aria-pressed={viewMode === mode}
+                  data-state={viewMode === mode ? 'active' : 'inactive'}
+                  className={cn('flex h-9 items-center justify-center gap-1.5 px-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+                    viewMode === mode ? 'bg-primary font-semibold text-primary-foreground' : 'hover:bg-muted')}
+                  onClick={() => {
+                    if (viewMode === mode) return;
+                    setViewMode(mode);
+                    window.base44NativeBridge?.haptics?.selection();
+                  }}>
+                  <Icon className="size-4" aria-hidden="true" />
+                  {(mode === 'grid' || mode === 'list') && <span>{label}</span>}
+                </button>
+              ))}
             </div>
 
             {/* Online Toggle */}
@@ -783,13 +776,13 @@ export default function Profiles({ embedded = false }) {
         )}
 
         {/* Content based on view mode */}
-        {isGrid && directoryWaiting ? <p role="status">Searching members…</p> : !isGrid && isLoading ? (
+        {isDirectoryView && directoryWaiting ? <p role="status">Searching members…</p> : !isDirectoryView && isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div key={i} className="h-48 bg-white dark:bg-[#0a0a0a] rounded-xl animate-pulse border border-slate-200 dark:border-slate-700" />
             ))}
           </div>
-        ) : !isGrid && filteredProfiles.length === 0 ? (
+        ) : !isDirectoryView && filteredProfiles.length === 0 ? (
           <div className="text-center py-20">
             <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
               <Filter className="w-10 h-10 text-slate-300 dark:text-slate-600" />
@@ -837,11 +830,11 @@ export default function Profiles({ embedded = false }) {
           </div>
         ) : (
           <div className="space-y-8">
-            <OfflineMemberResults query={onlineQuery} online renderMember={member => {
+            <OfflineMemberResults query={onlineQuery} online layout={viewMode} renderMember={member => {
               const profile = profiles.find(item => item.id === member.id);
               return profile ? <ProfileDataSlate key={member.id} profile={profile} recentMissions={missionsByUser[profile.user_id]} onTagClick={handleTagClick} isOnline /> : null;
             }} />
-            {showOfflineMembers && <OfflineMemberResults query={offlineQuery} />}
+            {showOfflineMembers && <OfflineMemberResults query={offlineQuery} layout={viewMode} />}
           </div>
         )}
       </div>
