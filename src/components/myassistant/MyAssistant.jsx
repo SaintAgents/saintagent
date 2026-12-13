@@ -16,6 +16,7 @@ import AssistantWindow from '@/components/myassistant/AssistantWindow';
 import AssistantLauncher from '@/components/myassistant/AssistantLauncher';
 import useAssistantConversation from '@/components/myassistant/useAssistantConversation';
 import useAssistantVoice from '@/components/myassistant/useAssistantVoice';
+import AssistantWalkthrough from '@/components/myassistant/AssistantWalkthrough';
 
 const defaults = { name: 'My Assistant', icon: 'sparkles', accent: 'primary', greeting: '', voice: '', autoOpen: false, briefing: false };
 const icons = { sparkles: Sparkles, compass: Compass, star: Star };
@@ -111,6 +112,7 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
       </div>}
       <RightSideTabs visible={open && displayTab === 'support' && !supportModal} panelOpen={open} onOpen={showSupport} onClose={close} onModalChange={setSupportModal} previewOnly={previewOnly} />
       {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <>
+        <AssistantWalkthrough key={pageKey} page={currentPage} voice={voice} />
         {settings.briefing && <Button className="mx-3 mt-2 self-start" size="sm" disabled={chat.loading || chat.sending} onClick={() => send('Give me a daily briefing on my active objectives, projects and missions, with the next three priorities and any blockers visible in my records.')}>Daily briefing</Button>}
         {!!count.data?.objective && <Button className="mx-3 mt-2 self-start" size="sm" onClick={() => { setInitialWork('objective'); setWorkDraft(''); setTab('work'); }}>Resume work · {count.data.objective} active</Button>}
         <AssistantMessages chat={chat} greeting={settings.greeting} onPrompt={send} voice={voice} onSupport={() => { voice.stop(); showSupport(); }} onReviewBio={setBioDraft} onSaveObjective={text => { setWorkDraft(text); setInitialWork('objective'); setTab('work'); }} />
