@@ -16,6 +16,7 @@ import AssistantWindow from '@/components/myassistant/AssistantWindow';
 import AssistantLauncher from '@/components/myassistant/AssistantLauncher';
 import useAssistantConversation from '@/components/myassistant/useAssistantConversation';
 import useAssistantVoice from '@/components/myassistant/useAssistantVoice';
+import AssistantConversationMode from '@/components/myassistant/AssistantConversationMode';
 import AssistantWalkthrough from '@/components/myassistant/AssistantWalkthrough';
 import useAssistantView from '@/components/myassistant/useAssistantView';
 
@@ -112,7 +113,7 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
         {tab === 'chat' && !settings.disabled && bioDraft === null && <Button size="sm" variant="ghost" disabled={chat.sending || chat.loading} onClick={() => { if (window.confirm('Start a new conversation? This stops resuming the current chat; it does not delete saved work or erase chat history.')) { chat.reset(); setInput(''); setSelected(null); setFile(null); setTranscriptReady(false); voice.stop(); } }}>New chat</Button>}
       </div>}
       <RightSideTabs currentPage={currentPage} readView={getAssistantView} visible={open && displayTab === 'support'} panelOpen={open} onOpen={showSupport} onClose={close} previewOnly={previewOnly} />
-      {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <>
+      {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <AssistantConversationMode onStart={voice.stop}>
         <AssistantWalkthrough key={pageKey} page={currentPage} voice={voice} />
         {settings.briefing && <Button className="mx-3 mt-2 self-start" size="sm" disabled={chat.loading || chat.sending} onClick={() => send('Give me a daily briefing on my active objectives, projects and missions, with the next three priorities and any blockers visible in my records.')}>Daily briefing</Button>}
         {!!count.data?.objective && <Button className="mx-3 mt-2 self-start" size="sm" onClick={() => { setInitialWork('objective'); setWorkDraft(''); setTab('work'); }}>Resume work · {count.data.objective} active</Button>}
@@ -128,11 +129,11 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
         {(voice.listening || voice.speaking || transcriptReady) && <p role="status" className="px-3 text-xs">{voice.listening ? 'Listening…' : voice.speaking ? 'Speaking…' : 'Review or edit the transcript before sending.'}</p>}
         <form className="flex shrink-0 items-center gap-1 border-t p-2" onSubmit={e => { e.preventDefault(); send(input); }}>
           <Input ref={field} aria-label="Message My Assistant" placeholder="Ask or say what you want to do…" value={input} maxLength={6000} onChange={e => setInput(e.target.value)} />
-          {voice.canListen && <Button type="button" size="icon" aria-pressed={voice.listening} aria-label={voice.listening ? 'Stop listening' : 'Speak to My Assistant'} onClick={() => voice.listen(text => { if (text.trim()) { setInput(current => [current.trim(), text.trim()].filter(Boolean).join(' ').slice(0, 6000)); setTranscriptReady(true); } })} disabled={chat.sending || chat.loading}>{voice.listening ? <MicOff /> : <Mic />}</Button>}
+          {voice.canListen && <Button type="button" size="icon" aria-pressed={voice.listening} aria-label={voice.listening ? 'Stop dictation' : 'Dictate a message'} onClick={() => voice.listen(text => { if (text.trim()) { setInput(current => [current.trim(), text.trim()].filter(Boolean).join(' ').slice(0, 6000)); setTranscriptReady(true); } })} disabled={chat.sending || chat.loading}>{voice.listening ? <MicOff /> : <Mic />}</Button>}
           {voice.canSpeak && <Button size="icon" type="button" aria-label="Stop reading aloud" onClick={voice.stop}><VolumeX /></Button>}
           <Button type="submit" size="sm" disabled={!input.trim() || voice.listening || chat.sending || chat.loading || !!chat.retry}>Send</Button>
         </form>
-      </> : <div className="min-h-0 flex-1 overflow-auto">{tab === 'work' ? <AssistantSavedWork userId={userId} initialKind={initialWork} initialText={workDraft} onResume={text => { setInput(`Help me resume this objective: ${text}`); setActivated(true); focusInput.current = true; setTab('chat'); }} /> : tab === 'actions' ? <AssistantActionHistory userId={userId} /> : <AssistantSettings settings={settings} onChange={saveSettings} voices={voice.voices} />}</div>)}
+      </AssistantConversationMode> : <div className="min-h-0 flex-1 overflow-auto">{tab === 'work' ? <AssistantSavedWork userId={userId} initialKind={initialWork} initialText={workDraft} onResume={text => { setInput(`Help me resume this objective: ${text}`); setActivated(true); focusInput.current = true; setTab('chat'); }} /> : tab === 'actions' ? <AssistantActionHistory userId={userId} /> : <AssistantSettings settings={settings} onChange={saveSettings} voices={voice.voices} />}</div>)}
     </AssistantWindow>
   </>;
 }
