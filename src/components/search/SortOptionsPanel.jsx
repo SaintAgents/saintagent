@@ -21,7 +21,6 @@ const SORT_OPTIONS = {
     { value: 'display_name', label: 'Name' },
     { value: 'follower_count', label: 'Followers' },
     { value: 'rank_points', label: 'Rank Points' },
-    { value: 'ggg_balance', label: 'GGG Balance' },
     { value: 'created_date', label: 'Joined Date' },
   ],
   missions: [

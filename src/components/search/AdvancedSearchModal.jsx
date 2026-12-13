@@ -24,6 +24,7 @@ import AISuggestedFilters from "./AISuggestedFilters";
 import { searchAppPages } from '@/components/hud/sidebarSettingsSearch';
 import RecentPageSearches from '@/components/search/RecentPageSearches';
 import useRecentPageSearches from '@/components/search/useRecentPageSearches';
+import useMemberSearch, { memberSearchPath } from '@/components/search/useMemberSearch';
 
 const TAB_CONFIG = [
   { id: 'all', label: 'All', icon: LayoutGrid },
@@ -76,7 +77,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
   const navigate = useNavigate();
   const [query, setQuery] = useState(initialQuery);
   const [tab, setTab] = useState('all');
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(() => window.matchMedia('(min-width: 768px)').matches);
   const [filters, setFilters] = useState({});
   const [expandedSections, setExpandedSections] = useState(['location']);
   const [sortBy, setSortBy] = useState('relevance');
@@ -102,13 +103,8 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
     staleTime: 300000
   });
 
-  // Fetch all data
-  const { data: profiles = [], isLoading: loadingProfiles } = useQuery({
-    queryKey: ['searchProfiles'],
-    queryFn: () => base44.entities.UserProfile.list('-created_date', 500),
-    enabled: open,
-    staleTime: 30000
-  });
+  const memberSearch = useMemberSearch({ search: query, filters, sortBy, sortOrder, enabled: open && ['all', 'people'].includes(tab) });
+  const profiles = memberSearch.rows;
 
   const { data: listings = [], isLoading: loadingListings } = useQuery({
     queryKey: ['searchListings'],
@@ -152,8 +148,9 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
     staleTime: 30000
   });
 
-  const isLoading = loadingProfiles || loadingListings || loadingMissions || 
-                    loadingCircles || loadingEvents || loadingPosts || loadingProjects;
+  const isLoading = tab === 'people' ? memberSearch.isLoading : tab === 'all'
+    ? memberSearch.isLoading || loadingListings || loadingMissions || loadingCircles || loadingEvents || loadingPosts || loadingProjects
+    : ({ offers: loadingListings, missions: loadingMissions, circles: loadingCircles, events: loadingEvents, posts: loadingPosts, projects: loadingProjects })[tab];
 
   // Filter and search logic
   const applyFilters = useCallback((items, type) => {
@@ -200,37 +197,6 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
     }
 
     // Type-specific filters
-    if (type === 'profile') {
-      // Skills filter
-      if (filters.skills?.length > 0) {
-        result = result.filter(item => {
-          const userSkills = item.skills || [];
-          return filters.skills.some(skill => 
-            userSkills.some(s => s.toLowerCase().includes(skill.toLowerCase()))
-          );
-        });
-      }
-
-      // Engagement level
-      if (filters.engagementLevel && filters.engagementLevel !== 'any') {
-        result = result.filter(item => {
-          const activity = (item.follower_count || 0) + (item.following_count || 0);
-          switch (filters.engagementLevel) {
-            case 'beginner': return activity <= 10;
-            case 'active': return activity > 10 && activity <= 50;
-            case 'engaged': return activity > 50 && activity <= 100;
-            case 'power': return activity > 100;
-            default: return true;
-          }
-        });
-      }
-
-      // Rank filter
-      if (filters.rank) {
-        result = result.filter(item => item.rank_code === filters.rank);
-      }
-    }
-
     if (type === 'mission') {
       // Mission type filter
       if (filters.missionTypes?.length > 0) {
@@ -324,7 +290,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
   // Filtered and sorted results
   const filteredResults = useMemo(() => ({
     pages: filteredPages,
-    profiles: sortResults(applyFilters(profiles, 'profile'), 'profile'),
+    profiles,
     listings: sortResults(applyFilters(listings, 'listing'), 'listing'),
     missions: sortResults(applyFilters(missions, 'mission'), 'mission'),
     circles: sortResults(applyFilters(circles, 'circle'), 'circle'),
@@ -333,11 +299,15 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
     projects: sortResults(applyFilters(projects, 'project'), 'project'),
   }), [filteredPages, profiles, listings, missions, circles, events, posts, projects, applyFilters, sortResults]);
 
-  const totalResults = Object.values(filteredResults).reduce((sum, arr) => sum + arr.length, 0);
+  const totalResults = Object.values(filteredResults).reduce((sum, arr) => sum + arr.length, 0) - profiles.length + memberSearch.total;
+  const resultCount = key => key === 'all' ? totalResults : key === 'people' ? memberSearch.total
+    : filteredResults[key === 'offers' ? 'listings' : key]?.length ?? 0;
+  const activeCount = resultCount(tab);
 
   const handleSelect = (type, item) => {
     if (query) saveRecentSearch(query);
-    onSelect?.(type, item);
+    if (type === 'profile') navigate(memberSearchPath(item));
+    else onSelect?.(type, item);
     onClose();
   };
 
@@ -393,6 +363,12 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
 
   const renderResults = (type, items, limit = 5) => {
     if (items.length === 0) return null;
+    if (tab === 'people') return <div className="space-y-1">
+      {items.map(item => <SearchResultCard key={item.id} type={type} item={item} onClick={handleSelect} />)}
+      {memberSearch.hasNextPage && <Button variant="outline" disabled={memberSearch.isFetchingNextPage} onClick={() => memberSearch.fetchNextPage()}>
+        {memberSearch.isFetchingNextPage ? 'Loading…' : `Load more people (${items.length} of ${memberSearch.total})`}
+      </Button>}
+    </div>;
 
     // "All" tab: show limited items with "show all" link
     if (tab === 'all') {
@@ -543,15 +519,11 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
 
         {/* Tabs */}
         <div className="px-4 pt-2 border-b shrink-0">
-          <Tabs value={tab} onValueChange={setTab}>
-            <TabsList className="w-full justify-start bg-transparent gap-1 h-auto p-0 pb-2">
+          <Tabs value={tab} onValueChange={setTab} className="overflow-x-auto">
+            <TabsList className="min-w-full w-max justify-start bg-transparent gap-1 h-auto p-0 pb-2">
               {TAB_CONFIG.map(t => {
                 const Icon = t.icon;
-                const count = t.id === 'all' ? totalResults : 
-                              t.id === 'pages' ? filteredResults.pages.length :
-                              t.id === 'people' ? filteredResults.profiles.length :
-                              t.id === 'offers' ? filteredResults.listings.length :
-                              filteredResults[t.id]?.length || 0;
+                const count = resultCount(t.id);
                 return (
                   <TabsTrigger 
                     key={t.id} 
@@ -577,8 +549,8 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
           {/* Filters Panel */}
           {showFilters && (
             <div 
-              className="border-r shrink-0 flex flex-col overflow-hidden relative"
-              style={{ width: filterPanelWidth, minWidth: 250, maxWidth: 500 }}
+              className="w-full shrink-0 flex flex-col overflow-hidden relative md:w-[var(--search-filter-width)] md:border-r"
+              style={{ '--search-filter-width': `${filterPanelWidth}px` }}
             >
               <ScrollArea className="flex-1 h-full">
                 <div className="p-4 space-y-4">
@@ -612,7 +584,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
               </ScrollArea>
               {/* Resize handle */}
               <div
-                className="absolute right-0 top-0 bottom-0 w-2 cursor-col-resize hover:bg-violet-200 transition-colors flex items-center justify-center group"
+                className="absolute right-0 top-0 bottom-0 w-2 cursor-col-resize hover:bg-violet-200 transition-colors hidden md:flex items-center justify-center group"
                 onMouseDown={(e) => {
                   e.preventDefault();
                   setIsResizing(true);
@@ -810,7 +782,11 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
                       )}
                     </div>
                   )}
-                  {tab === 'people' && renderResults('profile', filteredResults.profiles, 100)}
+                  {['all', 'people'].includes(tab) && memberSearch.isError && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+                    <span>{profiles.length ? 'Could not load more people.' : 'Could not load people.'}</span>
+                    <Button variant="outline" size="sm" onClick={() => memberSearch.isFetchNextPageError ? memberSearch.fetchNextPage() : memberSearch.refetch()}>Retry</Button>
+                  </div>}
+                  {tab === 'people' && renderResults('profile', profiles)}
                   {tab === 'missions' && renderResults('mission', filteredResults.missions, 100)}
                   {tab === 'circles' && renderResults('circle', filteredResults.circles, 100)}
                   {tab === 'offers' && renderResults('listing', filteredResults.listings, 100)}
@@ -819,17 +795,17 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
                   {tab === 'projects' && renderResults('project', filteredResults.projects, 100)}
 
                   {/* No results */}
-                  {totalResults === 0 && query && (
+                  {activeCount === 0 && (query || tab === 'people' || hasActiveFilters) && tab !== 'pages' && !(tab === 'people' && memberSearch.isError) && (
                     <div className="text-center py-12">
                       <Search className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                       <p className="text-slate-500">
-                        No results found for "{query}". Try a different search term.
+                        {tab === 'people' ? 'No people match this search. Try another name or clear your filters.' : query ? `No results found for “${query}”. Try a different search term.` : 'No results match these filters.'}
                       </p>
                     </div>
                   )}
                   
                   {/* Empty state - no query */}
-                  {!query && !hasActiveFilters && totalResults === 0 && (
+                  {tab === 'all' && !query && !hasActiveFilters && totalResults === 0 && !memberSearch.isError && (
                     <div className="text-center py-12">
                       <Search className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                       <p className="text-slate-500">Start typing to search across the platform.</p>
@@ -856,7 +832,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
         {/* Footer */}
         <div className="border-t p-3 bg-slate-50 flex items-center justify-between text-xs text-slate-500 shrink-0">
           <div className="flex items-center gap-3">
-            <span>{totalResults} results found</span>
+            <span>{isLoading ? 'Searching…' : tab === 'people' && memberSearch.isError && !profiles.length ? 'People unavailable' : `${activeCount} results found`}</span>
             {sortBy !== 'relevance' && (
               <span className="text-violet-600">
                 Sorted by {sortBy.replace('_', ' ')} ({sortOrder === 'asc' ? '↑' : '↓'})
