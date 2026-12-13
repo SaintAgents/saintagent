@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { memberSearchPath } from '@/components/search/useMemberSearch';
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +39,9 @@ export default function MiniDatingCard({ profile, datingProfile, onLike, onPass,
       <div className="p-4">
         {/* Avatar and basic info */}
         <div className="flex items-start gap-3 mb-3">
-          <div className="relative">
+          <Link to={memberSearchPath(profile)} onClick={event => event.stopPropagation()}
+            aria-label={`View ${profile.display_name || 'member'}’s profile`}
+            className="relative shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
             <Avatar className="w-14 h-14 border-2 border-rose-300 dark:border-rose-700">
               <AvatarImage src={profile.avatar_url} />
               <AvatarFallback className="bg-gradient-to-br from-rose-100 to-pink-100 text-rose-700 font-semibold">
@@ -48,7 +52,7 @@ export default function MiniDatingCard({ profile, datingProfile, onLike, onPass,
             {profile.status === 'online' && (
               <div className="absolute bottom-0 right-0 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white dark:border-[#0a0a0a] animate-pulse" />
             )}
-          </div>
+          </Link>
           
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-slate-900 dark:text-white truncate">

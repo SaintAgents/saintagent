@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { memberSearchPath } from '@/components/search/useMemberSearch';
 import { deepDiveTarget } from '@/components/deepdive/deepDiveTargets';
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -116,16 +118,20 @@ export default function ProfileDataSlate({ profile, recentMissions = [], onTagCl
         {/* Top Row: Avatar + Name + Rank */}
         <div className="flex items-start gap-3 mb-3">
           {/* Avatar with RankedAvatar component for consistent sigils */}
-          <RankedAvatar
-            src={profile.avatar_url}
-            name={profile.display_name}
-            size={56}
-            userId={profile.user_id}
-            status={profile.status}
-            leaderTier={profile.leader_tier}
-            rpRankCode={rankCode}
-            rpPoints={profile.rp_points}
-          />
+          <Link to={memberSearchPath(profile)} onClick={event => event.stopPropagation()}
+            aria-label={`View ${profile.display_name || 'member'}’s profile`}
+            className="relative size-14 shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+            <RankedAvatar
+              src={profile.avatar_url}
+              name={profile.display_name}
+              size={56}
+              userId={profile.user_id}
+              status={profile.status}
+              leaderTier={profile.leader_tier}
+              rpRankCode={rankCode}
+              rpPoints={profile.rp_points}
+            />
+          </Link>
 
           {/* Name and handle */}
           <div className="flex-1 min-w-0">
