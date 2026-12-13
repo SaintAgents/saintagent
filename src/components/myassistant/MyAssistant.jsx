@@ -17,6 +17,7 @@ import AssistantLauncher from '@/components/myassistant/AssistantLauncher';
 import useAssistantConversation from '@/components/myassistant/useAssistantConversation';
 import useAssistantVoice from '@/components/myassistant/useAssistantVoice';
 import AssistantWalkthrough from '@/components/myassistant/AssistantWalkthrough';
+import readAssistantView from '@/components/myassistant/readAssistantView';
 
 const defaults = { name: 'My Assistant', icon: 'sparkles', accent: 'primary', greeting: '', voice: '', autoOpen: false, briefing: false };
 const icons = { sparkles: Sparkles, compass: Compass, star: Star, brain: Brain, eye: Eye };
@@ -96,7 +97,7 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
     if (!file && !selection && target && Object.hasOwn(routes, target)) { setInput(''); setTranscriptReady(false); navigate(routes[target]); return; }
     voice.stop();
     setInput('');
-    if (await chat.send(text, { page: currentPage, recordHint, selectedText: selection || undefined, file })) {
+    if (await chat.send(text, { page: currentPage, view: readAssistantView(), recordHint, selectedText: selection || undefined, file })) {
       setSelected(null); setFile(null); setTranscriptReady(false);
     } else setInput(previous => previous || text);
   }
@@ -109,7 +110,7 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
         {[['chat', 'Chat'], ['support', 'Saint Support'], ['work', count.isSuccess ? `Saved work · ${count.data.memory || 0} memories` : 'Saved work'], ['actions', 'Actions'], ['settings', 'Settings']].filter(([id]) => !settings.disabled || id === 'support' || id === 'settings').map(([id, label]) => <Button size="sm" variant={tab === id ? 'default' : 'ghost'} className="aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-current" aria-pressed={tab === id} key={id} onClick={() => { setInitialWork('memory'); setWorkDraft(''); if (id === 'chat') setActivated(true); if (id === 'support') voice.stop(); setTab(id); }}>{label}</Button>)}
         {tab === 'chat' && !settings.disabled && bioDraft === null && <Button size="sm" variant="ghost" disabled={chat.sending || chat.loading} onClick={() => { if (window.confirm('Start a new conversation? This stops resuming the current chat; it does not delete saved work or erase chat history.')) { chat.reset(); setInput(''); setSelected(null); setFile(null); setTranscriptReady(false); voice.stop(); } }}>New chat</Button>}
       </div>}
-      <RightSideTabs visible={open && displayTab === 'support'} panelOpen={open} onOpen={showSupport} onClose={close} previewOnly={previewOnly} />
+      <RightSideTabs currentPage={currentPage} visible={open && displayTab === 'support'} panelOpen={open} onOpen={showSupport} onClose={close} previewOnly={previewOnly} />
       {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <>
         <AssistantWalkthrough key={pageKey} page={currentPage} voice={voice} />
         {settings.briefing && <Button className="mx-3 mt-2 self-start" size="sm" disabled={chat.loading || chat.sending} onClick={() => send('Give me a daily briefing on my active objectives, projects and missions, with the next three priorities and any blockers visible in my records.')}>Daily briefing</Button>}
