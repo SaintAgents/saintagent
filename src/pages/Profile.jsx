@@ -136,8 +136,10 @@ import {
 
 export default function Profile() {
   const { search } = useLocation();
-  const memberId = new URLSearchParams(search).get('member');
-  return memberId ? <PublicMemberProfile memberId={memberId} /> : <AccountProfile />;
+  const params = new URLSearchParams(search);
+  const directoryMember = params.get('directoryMember');
+  const memberId = directoryMember || params.get('member');
+  return memberId ? <PublicMemberProfile memberId={memberId} directory={!!directoryMember} /> : <AccountProfile />;
 }
 
 function AccountProfile() {

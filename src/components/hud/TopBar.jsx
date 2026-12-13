@@ -70,6 +70,7 @@ import MastersMessagesTicker from './MastersMessagesTicker';
 import QuickStartGuideModal from '../onboarding/QuickStartGuideModal';
 import SaintBrowser from '../browser/SaintBrowser';
 import AdvancedSearchModal from '../search/AdvancedSearchModal';
+import useMemberSearch, { memberSearchPath } from '@/components/search/useMemberSearch';
 import { searchAppPages } from '@/components/hud/sidebarSettingsSearch';
 import RecentPageSearches from '@/components/search/RecentPageSearches';
 import useRecentPageSearches from '@/components/search/useRecentPageSearches';
@@ -156,6 +157,7 @@ export default function TopBar({
   const [datingSearching, setDatingSearching] = useState(false);
   const [browserOpen, setBrowserOpen] = useState(false);
   const [advancedSearchOpen, setAdvancedSearchOpen] = useState(false);
+  const [continuedSearchTab, setContinuedSearchTab] = useState(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const searchRef = useRef(null);
   const [currentTheme, setCurrentTheme] = useState('light');
@@ -267,15 +269,8 @@ export default function TopBar({
     { name: 'Mentorship', label: 'Mentorship', description: 'Mentorship sessions' },
   ];
 
-  // Search data - always enabled, cached for 10 min so it's ready when user types
-  const { data: searchProfiles = [], isLoading: searchProfilesLoading } = useQuery({
-    queryKey: ['allProfiles'],
-    queryFn: () => base44.entities.UserProfile.list('-created_date', 500),
-    staleTime: 600000,
-    gcTime: 1200000,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-  });
+  const inlineMemberSearch = useMemberSearch({ search: searchQuery, enabled: !!searchQuery.trim() && !isCollapsed && !isHidden && !advancedSearchOpen });
+  const searchProfilesLoading = inlineMemberSearch.isLoading;
 
   const { data: searchListings = [] } = useQuery({
     queryKey: ['topbarSearchListings'],
@@ -318,7 +313,7 @@ export default function TopBar({
     ? searchAppPages(APP_PAGES, searchQuery).slice(0, 5)
     : [];
 
-  const filteredProfiles = filterResults(searchProfiles, ['handle', 'display_name', 'user_id', 'sa_number', 'alias', 'bio']);
+  const filteredProfiles = inlineMemberSearch.rows.slice(0, 8);
   const filteredListings = filterResults(searchListings, ['title', 'description', 'owner_name']);
   const filteredMissions = filterResults(searchMissions, ['title', 'description', 'objective']);
   const filteredCircles = filterResults(searchCircles, ['name', 'description']);
@@ -331,7 +326,7 @@ export default function TopBar({
     setShowResults(false);
     setSearchQuery('');
     if (type === 'profile') {
-      window.location.href = createPageUrl('Profile') + `?id=${item.user_id}`;
+      window.location.href = memberSearchPath(item);
     } else if (type === 'listing') {
       window.location.href = createPageUrl('ListingDetail') + `?id=${item.id}`;
     } else if (type === 'mission') {
@@ -395,7 +390,17 @@ export default function TopBar({
       </CanopyHint>}
       {/* Collapse/Expand Toggle */}
       <button
-        onClick={() => onToggleCollapse?.()}
+        type="button"
+        data-topbar-collapse
+        onClick={() => {
+          // The inline results are anchored to the expanded bar. Hand them off before hiding it.
+          if (!isCollapsed && searchQuery.trim() && !advancedSearchOpen) {
+            searchHistory.remember(searchQuery);
+            setContinuedSearchTab(filteredProfiles.length || /^(members?|people)$/i.test(searchQuery.trim()) ? 'people' : 'all');
+            setAdvancedSearchOpen(true);
+          }
+          onToggleCollapse?.();
+        }}
         className="flex items-center justify-center w-6 h-6 md:w-7 md:h-7 rounded-md hover:bg-slate-200/60 transition-colors shrink-0"
         style={{ zIndex: 10001, position: 'relative', pointerEvents: 'auto' }}
         title={isCollapsed ? "Expand top bar" : "Collapse top bar"}
@@ -609,7 +614,7 @@ export default function TopBar({
             ) : totalResults === 0 ? (
               <div className="p-6 text-center text-slate-500">
                 <Search className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                <p>No results found for "{searchQuery}"</p>
+                <p>{inlineMemberSearch.isError ? 'People search is unavailable.' : `No results found for “${searchQuery}”`}</p>
               </div>
             ) : (
               <div className="py-2">
@@ -1264,8 +1269,10 @@ export default function TopBar({
       {/* Advanced Search Modal */}
       <AdvancedSearchModal
         open={advancedSearchOpen}
+        continuedTab={continuedSearchTab}
         onClose={() => {
           setAdvancedSearchOpen(false);
+          setContinuedSearchTab(null);
           setSearchQuery('');
         }}
         onSelect={handleSearchSelect}

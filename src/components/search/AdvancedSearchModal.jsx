@@ -73,7 +73,7 @@ const APP_PAGES = [
 // Quick action pages
 const QUICK_PAGES = APP_PAGES.slice(0, 7);
 
-export default function AdvancedSearchModal({ open, onClose, onSelect, initialQuery = '' }) {
+export default function AdvancedSearchModal({ open, onClose, onSelect, initialQuery = '', continuedTab }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState(initialQuery);
   const [tab, setTab] = useState('all');
@@ -89,12 +89,18 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
 
 
   
-  // Sync query when initialQuery changes (e.g., when modal opens with a query)
+  // Use the inline query exactly when search opens, even if it was cleared.
   useEffect(() => {
-    if (open && initialQuery) {
-      setQuery(initialQuery);
-    }
+    if (open) setQuery(initialQuery);
   }, [open, initialQuery]);
+
+  useEffect(() => {
+    if (!open || !continuedTab) return;
+    setTab(continuedTab);
+    setFilters({});
+    setSortBy('relevance');
+    setSortOrder('desc');
+  }, [open, continuedTab]);
 
   // Fetch current user
   const { data: currentUser } = useQuery({
@@ -449,7 +455,10 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-6xl p-0 h-[90vh] max-h-[90vh] overflow-hidden flex flex-col" aria-describedby={undefined}>
+      <DialogContent className="sm:max-w-6xl p-0 h-[90dvh] max-h-[90dvh] overflow-hidden flex flex-col" aria-describedby={undefined}
+        onInteractOutside={event => {
+          if (event.target instanceof Element && event.target.closest('[data-topbar-collapse]')) event.preventDefault();
+        }}>
         <div className="sr-only">
           <h2>Advanced Search</h2>
         </div>
@@ -545,11 +554,11 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
         </div>
 
         {/* Content */}
-        <div className="flex flex-1 min-h-0 overflow-hidden">
+        <div className="flex flex-1 min-h-0 flex-col overflow-hidden md:flex-row">
           {/* Filters Panel */}
           {showFilters && (
             <div 
-              className="w-full shrink-0 flex flex-col overflow-hidden relative md:w-[var(--search-filter-width)] md:border-r"
+              className="relative flex max-h-[35%] w-full shrink-0 flex-col overflow-hidden border-b md:max-h-none md:w-[var(--search-filter-width)] md:border-b-0 md:border-r"
               style={{ '--search-filter-width': `${filterPanelWidth}px` }}
             >
               <ScrollArea className="flex-1 h-full">
@@ -612,12 +621,12 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
           )}
 
           {/* Results */}
-          <ScrollArea className="flex-1 h-full min-w-0">
-            <div className="p-4 overflow-hidden">
+          <ScrollArea className="min-h-0 min-w-0 flex-1 md:h-full">
+            <div className="p-4">
               {/* Sort bar */}
-              {(query || hasActiveFilters) && tab !== 'pages' && (
-                <div className="flex items-center justify-between mb-4 pb-3 border-b">
-                  <span className="text-sm text-slate-500">{totalResults} results</span>
+              {(query || hasActiveFilters || tab === 'people') && tab !== 'pages' && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                  <span className="text-sm text-slate-500" aria-live="polite">{!isLoading && !(tab === 'people' && memberSearch.isError && !profiles.length) && `${activeCount} results`}</span>
                   <SortOptionsPanel
                     activeTab={tab}
                     sortBy={sortBy}

@@ -6,11 +6,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import PublicProfileState from '@/components/publicprofile/PublicProfileState';
 
-export default function PublicMemberProfile({ memberId: legacyId }) {
+export default function PublicMemberProfile({ memberId: legacyId, directory = false }) {
   const { memberId = legacyId } = useParams();
   const query = useQuery({
-    queryKey: ['public-contact', memberId], retry: false,
-    queryFn: async () => (await base44.functions.invoke('getContactCard', { id: memberId })).data,
+    queryKey: [directory ? 'directory-member' : 'public-contact', memberId], retry: false,
+    queryFn: async () => (directory
+      ? await base44.functions.invoke('searchMembers', { memberId })
+      : await base44.functions.invoke('getContactCard', { id: memberId })).data,
   });
   const status = query.error?.status || query.error?.response?.status;
   const profile = query.data;
