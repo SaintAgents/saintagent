@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.62';
-import { voiceSessionProof, voiceStatus, voiceUser } from '../../shared/assistantVoiceSession.ts';
+import { voiceStatus, voiceUser } from '../../shared/assistantVoiceSession.ts';
 
 const PROFILE = 'c41db0d191b799dace5a448e';
 const VOICE = 'Introduce yourself as My Assistant, SaintAgent’s AI, and ask what to work on. Speak warmly and briefly. Stop when interrupted. Handle small talk directly; delegate SaintAgent questions and work requests. Never guess or claim to see the screen or text chat.';
@@ -16,12 +16,12 @@ export default async function(req: Request): Promise<Response> {
     if (typeof sdp !== 'string' || !sdp.startsWith('v=0') || sdp.length > 48000 || !/^m=audio\s/m.test(sdp) || !/^m=application\s/m.test(sdp)) return Response.json({error:'No usable audio connection was offered. Try again.'}, {status:400});
     stage = 'create voice session';
     const session = await api.asServiceRole.voice.createSession({sdp, mcpProfileId:PROFILE, voiceInstructions:VOICE, agentInstructions:AGENT});
-    stage = 'sign voice session';
+    stage = 'register voice session owner';
     try {
-      const proof = await voiceSessionProof(user.id, session.sessionId);
-      return Response.json({ sessionId: `${session.sessionId}.${proof}`, sdp: session.sdp, expiresAt: session.expiresAt }, {headers:{'Cache-Control':'no-store'}});
+      const record = await api.asServiceRole.entities.AssistantVoiceSession.create({ owner_id: user.id, provider_session_id: session.sessionId });
+      return Response.json({ sessionId: record.id, sdp: session.sdp, expiresAt: session.expiresAt }, {headers:{'Cache-Control':'no-store'}});
     } catch (error) {
-      await api.asServiceRole.voice.endSession(session.sessionId);
+      await api.asServiceRole.voice.endSession(session.sessionId).catch(() => {});
       throw error;
     }
   } catch (error) {

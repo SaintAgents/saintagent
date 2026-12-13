@@ -1,0 +1,30 @@
+{
+  "name": "AssistantVoiceSession",
+  "type": "object",
+  "description": "Server-managed ownership of a live assistant call. No audio or transcripts are stored.",
+  "properties": {
+    "owner_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "owner_id",
+    "provider_session_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}
