@@ -1,12 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { Send, Loader2, Shield, Smile, Target, Coins, TrendingUp, Heart, BellRing, BellOff, Bot, Sparkles, BookOpen, ArrowLeft, Globe, EyeOff, Camera } from 'lucide-react';
+import { Send, Loader2, Shield, Target, Coins, TrendingUp, Heart, BellRing, BellOff, Bot, Sparkles, BookOpen, ArrowLeft, Globe, EyeOff, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { base44 } from '@/api/base44Client';
 import ReactMarkdown from 'react-markdown';
-import BetaFeedbackModal from '@/components/feedback/BetaFeedbackModal';
 import ConciergeAgentChat from '@/components/support/ConciergeAgentChat';
 import LearnPanel from '@/components/learn/LearnPanel';
 import HelpPanelThemeOverrides from '@/components/hud/HelpPanelThemeOverrides';
@@ -137,8 +136,7 @@ PLATFORM KNOWLEDGE:
 
 Always guide users to explore features and complete their profiles for better matches. Encourage community participation and conscious connection.`;
 
-export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, onModalChange, previewOnly = false }) {
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
+export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, previewOnly = false }) {
   const [capturing, setCapturing] = useState(false);
 
   const handleScreenCapture = async () => {
@@ -179,7 +177,6 @@ export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, onM
     const scroll = helpScrollRef.current;
     if (visible && scroll) scroll.scrollTop = helpMessages.length <= 1 ? 0 : scroll.scrollHeight;
   }, [visible, helpMessages]);
-  useEffect(() => { onModalChange(feedbackOpen); }, [feedbackOpen, onModalChange]);
 
   // Pause automatic support openings without hiding the Support tab.
   const [helpSuppressed, setHelpSuppressed] = useState(() => {
@@ -320,7 +317,6 @@ export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, onM
 
   return <>
       <HelpPanelThemeOverrides />
-      <BetaFeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
       <div data-support-content className={cn('min-h-0 flex-1 flex-col overflow-hidden', visible ? 'flex' : 'hidden')}>
           {conciergeMode ? (
             <div className="flex flex-col h-full min-h-0 overflow-hidden">
@@ -484,14 +480,7 @@ export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, onM
                     Learn
                   </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setFeedbackOpen(true)}
-                  className="w-full mb-2 flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-lg bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors"
-                >
-                  <Smile className="w-3.5 h-3.5" />
-                  Submit Beta Feedback
-                </button>
+
                 <form onSubmit={(e) => { e.preventDefault(); sendHelpMessage(helpInput); }} className="flex gap-2">
                   <Input
                     ref={helpInputRef}

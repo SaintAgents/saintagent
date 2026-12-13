@@ -30,7 +30,6 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
   const [open, setOpen] = useState(false);
   const [activated, setActivated] = useState(false);
   const [tab, setTab] = useState(supportOnly ? 'support' : 'chat');
-  const [supportModal, setSupportModal] = useState(false);
   const showSupport = useCallback(() => { setTab('support'); setOpen(true); }, []);
   const [initialWork, setInitialWork] = useState('memory');
   const [input, setInput] = useState('');
@@ -105,12 +104,12 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
   const title = supportOnly ? 'Saint Support' : settings.name.trim() || defaults.name;
   return <>
     {!open && ((supportOnly || settings.disabled) ? <Button ref={launcher} data-deck-tour="help" onClick={showSupport} title="Open Saint Support" className={`fixed bottom-[calc(6rem+var(--activity-ticker-height,0px))] right-4 z-[170] gap-2 shadow-lg md:bottom-[calc(1.5rem+var(--activity-ticker-height,0px))] md:right-16 md:inline-flex ${settings.disabled && !supportOnly ? 'inline-flex' : 'hidden'}`} aria-label="Open Saint Support" aria-controls="sa-assistant-panel"><HelpCircle />Saint Support</Button> : <AssistantLauncher launcher={launcher} userId={userId} previewOnly={previewOnly} label={`Open ${title}`} onOpen={() => tab === 'support' ? showSupport() : show()} />)}
-    <AssistantWindow title={title} icon={Icon} accent={accents[settings.accent] || accents.primary} open={open && !supportModal} onClose={close}>
+    <AssistantWindow title={title} icon={Icon} accent={accents[settings.accent] || accents.primary} open={open} onClose={close}>
       {!supportOnly && <div className="flex shrink-0 flex-wrap items-center gap-1 border-b px-3 py-2">
         {[['chat', 'Chat'], ['support', 'Saint Support'], ['work', count.isSuccess ? `Saved work · ${count.data.memory || 0} memories` : 'Saved work'], ['actions', 'Actions'], ['settings', 'Settings']].filter(([id]) => !settings.disabled || id === 'support' || id === 'settings').map(([id, label]) => <Button size="sm" variant={tab === id ? 'default' : 'ghost'} className="aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-current" aria-pressed={tab === id} key={id} onClick={() => { setInitialWork('memory'); setWorkDraft(''); if (id === 'chat') setActivated(true); if (id === 'support') voice.stop(); setTab(id); }}>{label}</Button>)}
         {tab === 'chat' && !settings.disabled && bioDraft === null && <Button size="sm" variant="ghost" disabled={chat.sending || chat.loading} onClick={() => { if (window.confirm('Start a new conversation? This stops resuming the current chat; it does not delete saved work or erase chat history.')) { chat.reset(); setInput(''); setSelected(null); setFile(null); setTranscriptReady(false); voice.stop(); } }}>New chat</Button>}
       </div>}
-      <RightSideTabs visible={open && displayTab === 'support' && !supportModal} panelOpen={open} onOpen={showSupport} onClose={close} onModalChange={setSupportModal} previewOnly={previewOnly} />
+      <RightSideTabs visible={open && displayTab === 'support'} panelOpen={open} onOpen={showSupport} onClose={close} previewOnly={previewOnly} />
       {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <>
         <AssistantWalkthrough key={pageKey} page={currentPage} voice={voice} />
         {settings.briefing && <Button className="mx-3 mt-2 self-start" size="sm" disabled={chat.loading || chat.sending} onClick={() => send('Give me a daily briefing on my active objectives, projects and missions, with the next three priorities and any blockers visible in my records.')}>Daily briefing</Button>}
