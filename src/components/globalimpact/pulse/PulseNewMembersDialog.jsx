@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatTime } from '@/components/live/activity';
+import LiveEventAction from '@/components/live/LiveEventAction';
 
 export default function PulseNewMembersDialog({ event, close }) {
   const { user } = useAuth();
@@ -22,13 +23,13 @@ export default function PulseNewMembersDialog({ event, close }) {
         <p className="font-semibold">{event.headline}</p>
         {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
         {formatTime(event.created_date) && <p className="text-xs text-muted-foreground">{formatTime(event.created_date)}</p>}
-        {!event.is_demo && /^\/v\/[a-z0-9_-]+$/i.test(event.action_path || '') && <Link to={event.action_path} onClick={close} className="text-sm underline">Open announced profile</Link>}
+        {!event.is_demo && <div className="pt-2"><LiveEventAction event={event} close={close} /></div>}
       </div>
       {!event.is_demo && (query.isPending ? <p role="status">{user ? 'Loading new members…' : 'Sign in to see recent members.'}</p> : query.isError ? <p role="alert">New members couldn’t be loaded. <Button variant="outline" size="sm" onClick={() => query.refetch()}>Retry</Button></p> : !members.length ? <p>No public profiles from the last 30 days.</p> : null)}
       {!!members.length && <ul className="divide-y" aria-label="Recently joined members">{members.map(member => <li key={member.id || member.name} className="flex items-center gap-3 py-2">
         <Avatar><AvatarImage src={member.avatar} alt="" /><AvatarFallback>{member.name.charAt(0).toUpperCase()}</AvatarFallback></Avatar>
         <div className="min-w-0 break-words">
-          {event.is_demo ? <p className="font-medium">{member.name}</p> : <Link to={`/v/${encodeURIComponent(member.id)}`} className="font-medium underline" onClick={close}>{member.name}</Link>}
+          {event.is_demo ? <p className="font-medium">{member.name}</p> : <Link to={`/member/${encodeURIComponent(member.id)}`} className="font-medium underline" onClick={close}>{member.name}</Link>}
           <p className="text-xs text-muted-foreground">{event.is_demo ? member.note : `Joined ${formatTime(member.joinedAt)}`}</p>
         </div>
       </li>)}</ul>}

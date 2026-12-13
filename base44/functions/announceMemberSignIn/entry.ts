@@ -44,7 +44,7 @@ export default async function(req: Request): Promise<Response> {
     const prefs = user.live_activity_preferences;
     const records = [{ category: 'sign_ins', audience: 'personal', recipient_id: user.id, metric: stamp, headline: event_type === 'signup' ? 'Welcome to SaintAgent!' : 'Welcome back to SaintAgent!', description: 'You’re signed in.' }];
     if (event_type === 'login' && name && ['public', 'members_only'].includes(profile.profile_visibility ?? 'public') && !['offline', 'dnd'].includes(profile.status) && prefs?.shareSignIn !== false) {
-      records.push({ category: 'sign_ins', audience: 'members', profile_user_id: user.id, headline: `${name} just signed in` });
+      records.push({ category: 'sign_ins', audience: 'members', profile_user_id: user.id, action_path: `/Profile?directoryMember=${encodeURIComponent(profile.id)}`, headline: `${name} just signed in` });
     }
     await entities.LiveEvent.bulkCreate(records);
     return Response.json({ ok: true });

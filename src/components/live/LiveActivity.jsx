@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { ActivityContext } from '@/components/live/useActivity';
@@ -8,14 +8,13 @@ import useEventToasts from '@/components/live/useEventToasts';
 import EventToastCard from '@/components/live/EventToastCard';
 import LiveActivityDialog from '@/components/live/LiveActivityDialog';
 import ActivityTicker from '@/components/live/ActivityTicker';
-import { actionable, eligible, hasProjectDestination, localRead, localWrite, memberTarget, safePath } from '@/components/live/activity';
+import { actionable, eligible, localRead, localWrite } from '@/components/live/activity';
 import { makeDemoActivity } from '@/components/live/demoActivity';
 import DemoActivityToasts from '@/components/live/DemoActivityToasts';
 
 const pageOpenedAt = Date.now();
 const positions = { 'top-right':'top-20 right-4', 'top-left':'top-20 left-4', 'top-center':'top-20 left-1/2 -translate-x-1/2', 'bottom-right':'bottom-28 right-4', 'bottom-left':'bottom-28 left-4', 'bottom-center':'bottom-28 left-1/2 -translate-x-1/2' };
 export default function LiveActivity({ children, user, profile, profileReady, disabled, page }) {
-  const navigate = useNavigate();
   const location = useLocation();
   const [dialog, setDialog] = useState(null);
   const [closed, setClosed] = useState(false);
@@ -43,12 +42,7 @@ export default function LiveActivity({ children, user, profile, profileReady, di
   const pinned = page === 'ObservationDeck';
   const placement = pinned ? 'sidebar' : prefs.placement;
   const ticker = !closed && prefs.enabled && (!dnd || pinned);
-  const open = event => {
-    const profileId = memberTarget(event);
-    if (profileId) document.dispatchEvent(new CustomEvent('openProfile', { detail:{ userId:profileId } }));
-    else if (event.category !== 'signals' && safePath(event.action_path)) navigate(event.action_path);
-    else setDialog(event);
-  };
+  const open = event => setDialog(event);
   const eventId = new URLSearchParams(location.search).get('liveEvent');
   const [dismissedLink, setDismissedLink] = useState(null);
   const knownEvent = (events.data || []).find(event => event.id === eventId);
@@ -64,6 +58,6 @@ export default function LiveActivity({ children, user, profile, profileReady, di
       {demo && playDemo && config.enabled && !dnd && !prefs.suppress && <DemoActivityToasts events={samples.slice(0, 3)} open={open} />}
       {visible.map(event => <EventToastCard key={event.id} {...{ event, dismiss, open }} duration={event.category === 'sign_ins' ? 6500 : (Number(config.priority_durations?.[event.priority]) || config.duration_ms) * (actionable(event) ? 1.6 : 1)} />)}
     </div>
-    {(dialog || deepLink) && <LiveActivityDialog dialog={dialog || deepLink} eventKey={hasProjectDestination(dialog || deepLink) ? (dialog || deepLink).source_key : undefined} close={() => { if (deepLink) setDismissedLink(eventId); setDialog(null); }} preferences={preferences} state={state} />}
+    {(dialog || deepLink) && <LiveActivityDialog dialog={dialog || deepLink} close={() => { if (deepLink) setDismissedLink(eventId); setDialog(null); }} preferences={preferences} state={state} />}
   </ActivityContext.Provider>;
 }

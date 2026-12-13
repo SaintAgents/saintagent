@@ -17,7 +17,7 @@ export default async function(req: Request): Promise<Response> {
       }
       if (!destination.milestone_id) return Response.json({ destination: { project_id: project.id } });
       const [milestone] = await entities.ProjectMilestone.filter({ id: destination.milestone_id, project_id: project.id }, '-created_date', 1);
-      return Response.json({ destination: milestone ? { milestone: milestone.name, project: project.title } : null });
+      return Response.json({ destination: milestone ? { project_id: project.id, milestone: milestone.name, project: project.title } : null });
     }
     if (caller.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
     if (!['funding', 'milestone'].includes(kind) || typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) {

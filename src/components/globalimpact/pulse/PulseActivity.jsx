@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { categories, categoryInfo, formatTime, hasProjectDestination, memberTarget, safePath } from '@/components/live/activity';
-import { useActivity } from '@/components/live/useActivity';
+import { categories, categoryInfo, formatTime } from '@/components/live/activity';
 import LiveActivityDialog from '@/components/live/LiveActivityDialog';
 import PulseNewMembersDialog from '@/components/globalimpact/pulse/PulseNewMembersDialog';
 
@@ -8,11 +7,7 @@ export default function PulseActivity({ title, events, query, demo = false, onDe
   const [filter, setFilter] = useState('all');
   const demoFilters = demo ? [...new Set(events.map(event => event.category))] : [];
   const [selected, setSelected] = useState(null);
-  const activity = useActivity();
-  const open = event => {
-    if (activity && !demo && event.category !== 'signals' && (memberTarget(event) || safePath(event.action_path) || hasProjectDestination(event))) activity.open(event);
-    else setSelected(event);
-  };
+  const open = event => setSelected(event);
   const shown = events.filter(event => filter === 'all' || event.category === filter).slice(0, 12);
   return <section className="mt-4 border-t pt-3" aria-label={title}>
     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
