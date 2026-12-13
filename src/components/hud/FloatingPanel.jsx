@@ -145,7 +145,7 @@ export default function FloatingPanel({ title, children, onClose, onTossToSidePa
         onMouseDown={startDrag}
         className="h-10 w-full border-b border-slate-200 dark:border-[rgba(0,255,136,0.2)] bg-slate-50 dark:bg-[#0a0a0a] backdrop-blur-sm cursor-grab active:cursor-grabbing select-none flex items-center justify-between px-3 text-sm font-medium text-violet-600 dark:text-[#00ff88]"
       >
-        <span className="truncate pr-2">{title}</span>
+        <span data-assistant-popup-title className="truncate pr-2">{title}</span>
         <div className="flex items-center gap-1">
           {headerExtra}
           {onTossToSidePanel && cardId && (

@@ -460,7 +460,7 @@ export default function AdvancedSearchModal({ open, onClose, onSelect, initialQu
           if (event.target instanceof Element && event.target.closest('[data-topbar-collapse]')) event.preventDefault();
         }}>
         <div className="sr-only">
-          <h2>Advanced Search</h2>
+          <h2 data-assistant-popup-title>Advanced Search</h2>
         </div>
         {/* Search Header */}
         <div className="p-4 border-b bg-white z-10 shrink-0">

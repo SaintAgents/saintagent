@@ -339,7 +339,7 @@ export default function ProfileDrawer({ userId, onClose, offsetIndex = 0 }) {
           <div className="flex-1 min-w-0">
             {/* Name & Handle */}
             <div className="mb-4">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{profile.display_name}</h2>
+              <h2 data-assistant-popup-title className="text-xl font-bold text-slate-900 dark:text-white">{profile.display_name}</h2>
               <p className="text-slate-500 dark:text-[#00d4ff]">@{profile.handle} {profile?.sa_number ? `• SA#${profile.sa_number}` : ''}</p>
               {profile.last_seen_at &&
               <p className="text-xs text-slate-500 dark:text-[#00ff88]/70 mt-1">
