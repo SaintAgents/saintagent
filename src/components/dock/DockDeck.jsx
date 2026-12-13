@@ -73,7 +73,7 @@ export default function DockDeck({user, disabled, preview = false, children}) {
     <aside ref={panel} id="dock-deck" aria-label="Dock Deck" aria-hidden={!shown} {...(!shown ? {inert:''} : {})} className="dock-panel" style={{width,'--dock-video-opacity':prefs.opacity/100}}>
       {wide && <><CanopyResize label="Resize Dock Deck" className="dock-resize" direction="left" value={width} min={320} max={max} onChange={resize} /><button type="button" className="dock-edge" aria-label="Collapse Dock Deck" title="Collapse Dock Deck" onClick={close}><ChevronRight size={16} /></button></>}
       {!preview && heroes.surfaces?.dock ? <SurfaceHeroLayer surface="dock" visible={shown} /> : shown && prefs.video && (preview || !isBackgroundVideoHidden(heroes)) && <video className="dock-video" aria-hidden="true" src={VIDEO_LIBRARY[0].url} autoPlay muted loop playsInline />}
-      <DockHeader {...{prefs,deck,commit,close,openModal,compactLauncher,preview}} configured={Boolean(heroes.surfaces?.dock)} />
+      <DockHeader {...{prefs,deck,commit,close,openModal,compactLauncher,preview}} configured={Boolean(heroes.surfaces?.dock)} cardUser={shown && !preview && user.email ? user : null} />
       <div ref={scroll} className="dock-scroll">
         <DockFolders {...{prefs,commit,openModal,showFolders}} />
         <div ref={grid} className="dock-grid" style={{'--dock-columns':columns}}>{deckCards.every(c=>c.deck!==deck.id) && <DockEmptyFolder onAddWidget={() => openModal('library')} />}</div>

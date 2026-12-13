@@ -1,17 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { Send, Loader2, Shield, Smile, Target, Coins, TrendingUp, Heart, BellRing, BellOff, Bot, Sparkles, BookOpen, ArrowLeft, Globe, EyeOff, CreditCard, Camera } from 'lucide-react';
+import { Send, Loader2, Shield, Smile, Target, Coins, TrendingUp, Heart, BellRing, BellOff, Bot, Sparkles, BookOpen, ArrowLeft, Globe, EyeOff, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { base44 } from '@/api/base44Client';
-import { useAuth } from '@/lib/AuthContext';
-import { useQuery } from '@tanstack/react-query';
 import ReactMarkdown from 'react-markdown';
 import BetaFeedbackModal from '@/components/feedback/BetaFeedbackModal';
 import ConciergeAgentChat from '@/components/support/ConciergeAgentChat';
 import LearnPanel from '@/components/learn/LearnPanel';
-import BusinessCardDialog from '@/components/profile/BusinessCardDialog';
 import HelpPanelThemeOverrides from '@/components/hud/HelpPanelThemeOverrides';
 import VoiceCommandButton from '@/components/support/VoiceCommandButton';
 import { useLocation } from 'react-router-dom';
@@ -142,7 +139,6 @@ Always guide users to explore features and complete their profiles for better ma
 
 export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, onModalChange, previewOnly = false }) {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [businessCardOpen, setBusinessCardOpen] = useState(false);
   const [capturing, setCapturing] = useState(false);
 
   const handleScreenCapture = async () => {
@@ -176,15 +172,6 @@ export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, onM
   const helpScrollRef = useRef(null);
   const helpInputRef = useRef(null);
 
-  const { user: currentUser } = useAuth();
-  const { data: myProfiles } = useQuery({
-    queryKey: ['myProfile', currentUser?.email],
-    queryFn: () => base44.entities.UserProfile.filter({ user_id: currentUser.email }, '-updated_date', 1),
-    enabled: (visible || businessCardOpen) && !!currentUser?.email,
-    staleTime: 300000,
-  });
-  const myProfile = myProfiles?.[0];
-
   const { pathname, search } = useLocation();
   const trackedPage = new URLSearchParams(search).get('page') || pathname.split('/').filter(Boolean).at(-1) || 'CommandDeck';
   useEffect(() => { setHelpMessages([]); }, [trackedPage]);
@@ -192,7 +179,7 @@ export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, onM
     const scroll = helpScrollRef.current;
     if (visible && scroll) scroll.scrollTop = helpMessages.length <= 1 ? 0 : scroll.scrollHeight;
   }, [visible, helpMessages]);
-  useEffect(() => { onModalChange(feedbackOpen || businessCardOpen); }, [feedbackOpen, businessCardOpen, onModalChange]);
+  useEffect(() => { onModalChange(feedbackOpen); }, [feedbackOpen, onModalChange]);
 
   // Pause automatic support openings without hiding the Support tab.
   const [helpSuppressed, setHelpSuppressed] = useState(() => {
@@ -334,7 +321,6 @@ export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, onM
   return <>
       <HelpPanelThemeOverrides />
       <BetaFeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
-      <BusinessCardDialog open={businessCardOpen} onOpenChange={setBusinessCardOpen} profile={myProfile} />
       <div data-support-content className={cn('min-h-0 flex-1 flex-col overflow-hidden', visible ? 'flex' : 'hidden')}>
           {conciergeMode ? (
             <div className="flex flex-col h-full min-h-0 overflow-hidden">
@@ -478,15 +464,6 @@ export default function RightSideTabs({ visible, panelOpen, onOpen, onClose, onM
                 >
                   {capturing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
                   {capturing ? 'Capturing...' : 'Screen Capture'}
-                </button>
-                {/* Business Card Button */}
-                <button
-                  type="button"
-                  onClick={() => setBusinessCardOpen(true)}
-                  className="w-full mb-2 flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-violet-50 to-purple-50 dark:from-violet-900/20 dark:to-purple-900/20 text-violet-700 dark:text-violet-300 hover:from-violet-100 hover:to-purple-100 border border-violet-200 dark:border-violet-800 transition-all hover:shadow-sm"
-                >
-                  <CreditCard className="w-3.5 h-3.5" />
-                  My Digital Business Card
                 </button>
                 {/* Action Buttons Row */}
                 <div className="flex gap-2 mb-2">
