@@ -416,7 +416,7 @@ function AccountProfile() {
 
   const handleAvatarUpdate = async (avatarUrl) => {
     const saved = await updateMutation.mutateAsync({ avatar_url: avatarUrl || '' });
-    const queries = ['profiles', 'currentUserProfile', 'dock-online-members', 'allLiveStatuses', 'liveStatusesPanel', 'allUserProfilesPanel', 'public-contact'];
+    const queries = ['profiles', 'currentUserProfile', 'dock-online-members', 'allLiveStatuses', 'member-directory-presence', 'allUserProfilesPanel', 'public-contact'];
     try {
       const presence = base44.entities.LiveStatus;
       const [record] = await presence.filter({ user_id: currentUser.email }, '-updated_date', 1);

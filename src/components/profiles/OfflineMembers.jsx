@@ -1,33 +1,20 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { UserRound } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { useOfflineMembers } from '@/components/profiles/useMemberDirectory';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { memberSearchPath } from '@/components/search/useMemberSearch';
-
-export function useOfflineMembers(filters, enabled = true) {
-  return useInfiniteQuery({
-    enabled,
-    queryKey: ['offline-directory', filters],
-    queryFn: async ({ pageParam }) => (await base44.functions.invoke('listOfflineMembers', { ...filters, cursor: pageParam })).data,
-    initialPageParam: null,
-    getNextPageParam: page => page.nextCursor ?? undefined,
-    staleTime: 60_000,
-    retry: false,
-  });
-}
 
 export default function OfflineMembers({ filters }) {
   const query = useOfflineMembers(filters);
   return <OfflineMemberResults query={query} />;
 }
 
-export function OfflineMemberResults({ query, online = false, layout = 'grid', renderMember }) {
+export function OfflineMemberResults({ query, online = false, filtered = false, layout = 'grid', renderMember }) {
   const members = query.data?.pages.flatMap(page => page.items) ?? [];
   const total = query.data?.pages[0]?.total;
-  const heading = online ? 'Online Now' : 'Offline';
+  const heading = online ? (filtered ? 'Online matches' : 'Online Now') : 'Offline';
   const label = online ? 'online' : 'offline';
   return <section aria-label={heading}>
     <div className="mb-4 flex items-center gap-2">

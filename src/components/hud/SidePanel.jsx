@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ONLINE_MEMBERS_FILTER, useOfflineMembers } from '@/components/profiles/useMemberDirectory';
+import { memberSearchPath } from '@/components/search/useMemberSearch';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from "@/lib/utils";
@@ -483,34 +486,12 @@ export default function SidePanel({
     retry: 1
   });
 
-  // Use LiveStatus entity for accurate online detection
-  const { data: liveStatuses = [] } = useQuery({
-    queryKey: ['liveStatusesPanel'],
-    queryFn: () => base44.entities.LiveStatus.list('-last_heartbeat', 200),
-    staleTime: 30000,
-    refetchInterval: 30000,
-    refetchOnWindowFocus: false,
-    retry: 1
-  });
-
+  // Share the unfiltered presence results with Community Profiles.
+  const presence = useOfflineMembers(ONLINE_MEMBERS_FILTER, isOpen);
+  const onlineUsers = presence.data?.pages[0]?.total ?? '—';
+  const onlineUserDetails = presence.data?.pages[0]?.items ?? [];
+  const presenceMessage = presence.isError ? 'Could not load online members' : presence.isPending ? 'Loading online members…' : 'No users online';
   const totalUsers = allUsers.length;
-  const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000);
-  const onlineLiveStatuses = liveStatuses.filter(ls =>
-    ls.status !== 'offline' && ls.last_heartbeat && new Date(ls.last_heartbeat) > twoMinutesAgo
-  );
-  const onlineUsers = onlineLiveStatuses.length;
-  // Build online user details (avatar + name) by matching to profiles
-  const onlineUserDetails = React.useMemo(() => {
-    return onlineLiveStatuses.map(ls => {
-      const prof = profile?.user_id === ls.user_id ? profile : allUserProfiles.find(p => p.user_id === ls.user_id);
-      return {
-        user_id: ls.user_id,
-        display_name: prof?.display_name || ls.user_id?.split('@')[0] || 'User',
-        avatar_url: prof ? prof.avatar_url : (!ls.visible_to || ls.visible_to === 'everyone' ? ls.avatar_url : undefined),
-        status: ls.status,
-      };
-    });
-  }, [onlineLiveStatuses, allUserProfiles, profile]);
 
   // Region breakdown - use allUsers for total count, profiles for region data
   const regionCounts = React.useMemo(() => {
@@ -766,18 +747,18 @@ export default function SidePanel({
                   {onlineUserDetails.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {onlineUserDetails.slice(0, 8).map((u) => (
-                        <div key={u.user_id} className="relative" title={u.display_name}>
+                        <Link key={u.id} to={memberSearchPath(u)} className="relative" title={u.name} aria-label={`View ${u.name || 'member'}’s profile`}>
                           <Avatar className="w-7 h-7 ring-2 ring-emerald-400 ring-offset-1">
-                            <AvatarImage src={u.avatar_url} alt={u.display_name} />
+                            <AvatarImage src={u.avatar} alt="" />
                             <AvatarFallback className="bg-emerald-100 text-emerald-700 text-[10px]">
-                              <UserRound className="size-3.5" aria-label={u.display_name} role="img" />
+                              <UserRound className="size-3.5" aria-hidden="true" />
                             </AvatarFallback>
                           </Avatar>
-                        </div>
+                        </Link>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-400 mt-1">No users online</p>
+                    <p className="text-xs text-slate-400 mt-1">{presenceMessage}</p>
                   )}
                 </div>
               </CollapsibleCard>
@@ -1237,30 +1218,22 @@ export default function SidePanel({
                 {onlineUserDetails.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {onlineUserDetails.slice(0, 12).map((u) => (
-                      <button
-                        key={u.user_id}
-                        onClick={() => {
-                          const event = new CustomEvent('openProfile', { detail: { userId: u.user_id } });
-                          document.dispatchEvent(event);
-                        }}
-                        className="relative group"
-                        title={u.display_name}
-                      >
+                      <Link key={u.id} to={memberSearchPath(u)} className="relative group" title={u.name} aria-label={`View ${u.name || 'member'}’s profile`}>
                         <Avatar className="w-7 h-7 ring-2 ring-emerald-400 ring-offset-1">
-                          <AvatarImage src={u.avatar_url} alt={u.display_name} />
+                          <AvatarImage src={u.avatar} alt="" />
                           <AvatarFallback className="bg-emerald-100 text-emerald-700 text-[10px] font-medium">
-                            <UserRound className="size-3.5" aria-label={u.display_name} role="img" />
+                            <UserRound className="size-3.5" aria-hidden="true" />
                           </AvatarFallback>
                         </Avatar>
                         <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white" />
-                      </button>
+                      </Link>
                     ))}
-                    {onlineUserDetails.length > 12 && (
-                      <span className="text-[10px] text-slate-400 self-center ml-1">+{onlineUserDetails.length - 12}</span>
+                    {onlineUsers > 12 && (
+                      <span className="text-[10px] text-slate-400 self-center ml-1">+{onlineUsers - 12}</span>
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 mt-1">No users online right now</p>
+                  <p className="text-xs text-slate-400 mt-1">{presenceMessage}</p>
                 )}
               </div>
             </CollapsibleCard>
@@ -1724,7 +1697,7 @@ export default function SidePanel({
                 {onlineUsers}
               </p>
               <p className="text-sm text-slate-500 mt-2">out of {totalUsers} total users</p>
-              <p className="text-xs text-slate-400 mt-1">Updates every 10 seconds</p>
+              <p className="text-xs text-slate-400 mt-1">Refreshes every 30 seconds while open</p>
             </div>
           </FloatingPanel>
           }

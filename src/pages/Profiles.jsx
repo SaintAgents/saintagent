@@ -41,7 +41,8 @@ import {
 } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
 import ProfileDataSlate from '@/components/profiles/ProfileDataSlate';
-import { OfflineMemberResults, useOfflineMembers } from '@/components/profiles/OfflineMembers';
+import { OfflineMemberResults } from '@/components/profiles/OfflineMembers';
+import { ONLINE_MEMBERS_FILTER, useOfflineMembers } from '@/components/profiles/useMemberDirectory';
 import NetworkMapView from '@/components/profiles/NetworkMapView';
 import MiniDatingCard from '@/components/profiles/MiniDatingCard';
 import BackButton from '@/components/hud/BackButton';
@@ -318,6 +319,8 @@ export default function Profiles({ embedded = false }) {
   const showOfflineMembers = isDirectoryView && !showOnlineOnly;
   const onlineQuery = useOfflineMembers({ ...directoryFilters, presence: 'online' }, isDirectoryView && !directoryWaiting);
   const offlineQuery = useOfflineMembers(directoryFilters, showOfflineMembers && !directoryWaiting);
+  const presenceQuery = useOfflineMembers(ONLINE_MEMBERS_FILTER, isDirectoryView);
+  const membersOnline = presenceQuery.data?.pages[0]?.total;
   const onlineTotal = onlineQuery.data?.pages[0]?.total;
   const offlineTotal = offlineQuery.data?.pages[0]?.total;
   const profileCount = isDirectoryView
@@ -515,7 +518,7 @@ export default function Profiles({ embedded = false }) {
               onClick={() => setShowOnlineOnly(!showOnlineOnly)}
             >
               <span className={cn("w-2 h-2 rounded-full", showOnlineOnly ? "bg-white animate-pulse" : "bg-emerald-500")} />
-              Online only
+              Online only{isDirectoryView && membersOnline !== undefined ? ` (${membersOnline})` : ''}
             </Button>
 
             {/* Filter Toggle */}
@@ -830,7 +833,7 @@ export default function Profiles({ embedded = false }) {
           </div>
         ) : (
           <div className="space-y-8">
-            {!(onlineTotal === 0 && showOfflineMembers && offlineTotal > 0) && <OfflineMemberResults query={onlineQuery} online layout={viewMode} renderMember={member => {
+            {!(onlineTotal === 0 && showOfflineMembers && offlineTotal > 0) && <OfflineMemberResults query={onlineQuery} online filtered={!!term || activeFilterCount > Number(showOnlineOnly)} layout={viewMode} renderMember={member => {
               const profile = profiles.find(item => item.id === member.id);
               return profile ? <ProfileDataSlate key={member.id} profile={profile} recentMissions={missionsByUser[profile.user_id]} onTagClick={handleTagClick} isOnline /> : null;
             }} />}
