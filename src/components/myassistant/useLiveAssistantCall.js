@@ -94,7 +94,7 @@ export default function useLiveAssistantCall() {
     } catch (error) {
       const text = ['NotAllowedError', 'SecurityError'].includes(error.name) ? 'Allow microphone access to start a voice conversation.'
         : error.name === 'NotFoundError' ? 'No microphone was found.'
-        : error.response?.data?.error || 'Could not connect to the assistant. Try again.';
+        : error.data?.error || error.response?.data?.error || 'Could not connect to the assistant. Try again.';
       finish('error', text);
     }
   }
