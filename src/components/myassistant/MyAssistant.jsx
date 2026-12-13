@@ -4,7 +4,7 @@ import AssistantContextControls from '@/components/myassistant/AssistantContextC
 import AssistantBioReview from '@/components/myassistant/AssistantBioReview';
 import AssistantActionHistory from '@/components/myassistant/AssistantActionHistory';
 import { useQuery } from '@tanstack/react-query';
-import { Compass, HelpCircle, Mic, MicOff, Sparkles, Star, VolumeX } from 'lucide-react';
+import { Brain, Compass, Eye, HelpCircle, Mic, MicOff, Sparkles, Star, VolumeX } from 'lucide-react';
 import RightSideTabs from '@/components/hud/RightSideTabs';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,7 @@ import useAssistantVoice from '@/components/myassistant/useAssistantVoice';
 import AssistantWalkthrough from '@/components/myassistant/AssistantWalkthrough';
 
 const defaults = { name: 'My Assistant', icon: 'sparkles', accent: 'primary', greeting: '', voice: '', autoOpen: false, briefing: false };
-const icons = { sparkles: Sparkles, compass: Compass, star: Star };
+const icons = { sparkles: Sparkles, compass: Compass, star: Star, brain: Brain, eye: Eye };
 const accents = { primary: 'border-t-primary', secondary: 'border-t-secondary', accent: 'border-t-accent' };
 const routes = { 'command deck': '/CommandDeck', projects: '/Projects', missions: '/Missions', circles: '/Circles', marketplace: '/Marketplace', messages: '/Messages', settings: '/Settings', 'daily ops': '/DailyOps', meetings: '/Meetings', notes: '/Notes', 'observation deck': '/ObservationDeck' };
 const autoOpened = new Set();
