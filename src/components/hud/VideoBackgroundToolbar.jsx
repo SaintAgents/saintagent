@@ -174,12 +174,16 @@ export default function VideoBackgroundToolbar({ theme, onThemeToggle, currentPa
   if (collapsed) {
     return (
       <button
+        type="button"
         data-deck-tour="appearance"
+        data-toolbar-tab
+        aria-label="Expand toolbar"
+        aria-expanded={false}
         onClick={() => setCollapsed(false)}
-        className="fixed z-[10003] right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-l-lg shadow-lg border border-r-0"
-        style={{ background: bgColor, borderColor }}
+        className="fixed right-0 z-[10003] grid place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+        style={{ color: accentColor }}
       >
-        <PanelRightOpen className="w-4 h-4" style={{ color: accentColor }} />
+        <PanelRightOpen className="size-4" aria-hidden="true" />
       </button>
     );
   }

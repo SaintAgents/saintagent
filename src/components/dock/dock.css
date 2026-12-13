@@ -6,13 +6,20 @@ html[data-theme='hacker'] .dock-root {--d-scheme:dark;--d-surface:0 0% 0%;--d-ca
 .dock-root[hidden],.dock-card[hidden] {display:none!important;}
 body:has([role='dialog'][data-state='open']) .dock-root {position:relative;z-index:40;}
 .dock-root :is(button,a):focus-visible {outline:2px solid currentColor;outline-offset:2px;}
-html .dock-root[data-dock-open] .dock-launcher {position:fixed;right:0;top:6rem;z-index:10001;background:hsl(var(--d-card))!important;color:hsl(var(--d-text))!important;border-color:hsl(var(--d-line))!important;border-right:0!important;border-radius:.55rem 0 0 .55rem!important;}
-.dock-root .dock-launcher[data-dock-handle] {width:2rem;height:2.4rem;padding:0;}
+html {--dock-launcher-top:6rem;--dock-launcher-height:2.25rem;}
+html:has(.dock-launcher[data-dock-handle]) {--dock-launcher-height:2.4rem;}
+html .dock-root[data-dock-open] .dock-launcher {position:fixed;right:0;top:var(--dock-launcher-top);height:var(--dock-launcher-height);z-index:10001;background:hsl(var(--d-card))!important;color:hsl(var(--d-text))!important;border-color:hsl(var(--d-line))!important;border-right:0!important;border-radius:.55rem 0 0 .55rem!important;}
+.dock-root .dock-launcher[data-dock-handle] {width:2rem;padding:0;}
 html .dock-root[data-dock-open] .dock-launcher:hover {background:hsl(var(--d-muted))!important;}
+html:root button[data-toolbar-tab] {
+  top:calc(var(--dock-launcher-top) + var(--dock-launcher-height));
+  width:2rem;height:2.4rem;padding:0;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
 @media (min-width:768px) {
-  html:has(#app-topbar.h-14) .dock-root[data-dock-open] .dock-launcher {top:3.5rem;}
-  html:has(#app-topbar.h-10) .dock-root[data-dock-open] .dock-launcher {top:2.5rem;}
-  .dock-root .dock-launcher {transition-property:top,background-color,color,border-color;transition-duration:300ms;}
+  html:has(#app-topbar.h-14) {--dock-launcher-top:3.5rem;}
+  html:has(#app-topbar.h-10) {--dock-launcher-top:2.5rem;}
+  .dock-root .dock-launcher, [data-toolbar-tab] {transition-property:top,background-color,color,border-color;transition-duration:300ms;}
 }
 .dock-launcher-grid {display:inline-grid;flex:none;grid-template-columns:repeat(2,.375rem);gap:.125rem;}
 .dock-launcher-grid > i {display:block;aspect-ratio:1;background:white;}
@@ -147,8 +154,8 @@ html .dock-root .dock-frameless .dock-card-body {background:hsl(var(--d-card))!i
 @media (max-width:767px) {
   .dock-grid {grid-template-columns:minmax(0,1fr);}
   .dock-card {grid-column:1;}
-  html:has(#canopy-workspace) .dock-root[data-dock-open] .dock-launcher {
-    top:max(calc(6rem + 30px), var(--dock-canopy-clearance, 0px));
+  html:has(#canopy-workspace) {
+    --dock-launcher-top:max(calc(6rem + 30px), var(--dock-canopy-clearance, 0px));
   }
   html:has(#canopy-workspace) .dock-root[data-dock-open='true'] .dock-panel {
     top:max(30px, var(--dock-canopy-clearance, 0px));
