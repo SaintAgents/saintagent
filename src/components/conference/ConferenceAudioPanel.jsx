@@ -6,6 +6,7 @@ import ConferenceAudioDevices from '@/components/conference/ConferenceAudioDevic
 import ConferenceGuestControls from '@/components/conference/ConferenceGuestControls';
 import ConferenceChat from '@/components/conference/ConferenceChat';
 import ConferenceDiagnostics from '@/components/conference/ConferenceDiagnostics';
+import ConferenceBrainstorm from '@/components/conference/ConferenceBrainstorm';
 
 export default function ConferenceAudioPanel({ call, host, guest, onEnd }) {
   const audio = useConferenceAudio(call.code,onEnd,guest);
@@ -47,6 +48,7 @@ export default function ConferenceAudioPanel({ call, host, guest, onEnd }) {
     {audio.admitted && <>
       {audio.video && <p className="text-sm">Jitsi opens a separate session and may require the host to sign in.</p>}
       {host && <ConferenceGuestControls code={call.code} link={audio.guestLink} send={audio.send} setNotice={setNotice} />}
+      <ConferenceBrainstorm code={call.code} host={host} audio={audio} />
       <ConferenceChat messages={audio.chat} send={audio.send} />
       <ConferenceDiagnostics audio={audio} speaker={speaker} playback={elements} />
     </>}

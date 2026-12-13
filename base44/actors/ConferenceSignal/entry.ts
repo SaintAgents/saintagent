@@ -3,7 +3,7 @@ import { allows, digest, newToken, passwordHash } from './guest.ts';
 
 const LIMIT = 6;
 export default class ConferenceSignal extends Actor {
-  static callable = ['initialize', 'guestInfo'];
+  static callable = ['initialize', 'guestInfo', 'brainstormVoice'];
   room = null;
   peers = new Map();
   async handleStart() {
@@ -11,6 +11,7 @@ export default class ConferenceSignal extends Actor {
     const saved = (await this.storage.get('peers')) || [];
     const live = new Set(this.getConnections().map(conn => conn.id));
     this.peers = new Map(saved.filter(([id]) => live.has(id)));
+    if (this.peers.size !== saved.length) await this.clearBrainstorm();
   }
   async initialize({code,title,host,recipient}, {identity}) {
     if (identity.type !== 'service' || this.room) throw new ActorError(403, 'Not allowed');
@@ -55,6 +56,7 @@ export default class ConferenceSignal extends Actor {
     }
     const seat = crypto.randomUUID();
     this.peers.set(conn.id,{id,seat,name,guest,identity});
+    await this.clearBrainstorm();
     if (id === this.room.host.id) await this.cancelSchedule('hostGone');
     else if (!this.room.answered) { this.room.answered = true; await this.save(); await this.cancelSchedule('unanswered'); }
     await this.savePeers();
@@ -95,6 +97,20 @@ export default class ConferenceSignal extends Actor {
       return this.admit(conn, {id:crypto.randomUUID(),name:msg.name.trim(),guest:true});
     }
     const host = !peer.guest && peer.id === this.room.host.id;
+    if (msg.type === 'brainstorm-request' && host && !this.room.brainstorm) {
+      this.room.brainstorm = { id: crypto.randomUUID(), phase: 'consent', seats: [...this.peers.values()].map(p => p.seat), approved: [] };
+      await this.save();
+      this.sendBrainstorm();
+      return;
+    }
+    const round = this.room.brainstorm;
+    if (msg.type === 'brainstorm-stop' && round?.id === msg.id) return this.clearBrainstorm();
+    if (msg.type === 'brainstorm-allow' && round?.id === msg.id && round?.phase === 'consent' && round.seats.includes(peer.seat)) {
+      if (!round.approved.includes(peer.seat)) round.approved.push(peer.seat);
+      await this.save();
+      this.sendBrainstorm();
+      return;
+    }
     if (msg.type === 'guest-link' && host) {
       if (typeof msg.password !== 'string' || msg.password.length > 128) return;
       const token = newToken(), salt = crypto.randomUUID();
@@ -156,9 +172,48 @@ export default class ConferenceSignal extends Actor {
     const peer = this.peerFor(conn);
     if (!peer) return;
     this.peers.delete(conn.id);
+    await this.clearBrainstorm();
     await this.savePeers();
     this.roster();
     if (!this.room.ended && peer.id === this.room.host.id && ![...this.peers.values()].some(p => p.id === this.room.host.id)) await this.schedule('hostGone', Date.now() + 45000);
+  }
+  sendBrainstorm() {
+    const round = this.room?.brainstorm;
+    for (const conn of this.getConnections()) {
+      const peer = this.peerFor(conn);
+      if (peer) conn.send({type:'brainstorm', state: round ? { id:round.id, phase:round.phase, approved:round.approved.length, total:round.seats.length, allowed:round.approved.includes(peer.seat) } : null});
+    }
+  }
+  async clearBrainstorm() {
+    if (!this.room?.brainstorm) return;
+    this.room.brainstorm = null;
+    await this.save();
+    this.sendBrainstorm();
+  }
+  async brainstormVoice({ userId, id, action, sessionId }, { identity }) {
+    if (identity.type !== 'service' || this.room?.host.id !== userId) throw new ActorError(403, 'Host only');
+    const key = `brainstorm-session:${id}`;
+    const round = this.room.brainstorm;
+    if (action === 'end') {
+      const session = await this.storage.get(key);
+      if (!session || session !== sessionId) return null;
+      if (round?.id === id) await this.clearBrainstorm();
+      await this.storage.delete(key);
+      return session;
+    }
+    if (this.room.ended || !round || round.id !== id) throw new ActorError(409, 'Ask the room for consent again.');
+    if (action === 'claim' && round.phase === 'consent' && round.approved.length === round.seats.length && round.seats.length === this.peers.size) round.phase = 'connecting';
+    else if (action === 'activate' && round.phase === 'connecting') {
+      await this.storage.put(key, sessionId);
+      if (this.room.brainstorm !== round || this.room.ended) {
+        await this.storage.delete(key);
+        throw new ActorError(409, 'The room changed.');
+      }
+      round.phase = 'active';
+    } else throw new ActorError(409, 'The room is not ready.');
+    await this.save();
+    this.sendBrainstorm();
+    return true;
   }
   async handleWake(key) {
     if (!this.room || this.room.ended) return;
@@ -169,6 +224,7 @@ export default class ConferenceSignal extends Actor {
   async end(text) {
     if (this.room.ended) return;
     this.room.ended = true;
+    this.room.brainstorm = null;
     this.room.guestInvite = null;
     this.room.chat = [];
     this.room.video = null;
