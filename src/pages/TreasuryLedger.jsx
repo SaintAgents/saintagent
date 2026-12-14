@@ -10,8 +10,13 @@ import LedgerBudgets from '@/components/treasury/LedgerBudgets';
 import LedgerJournal from '@/components/treasury/LedgerJournal';
 import LedgerAccounts from '@/components/treasury/LedgerAccounts';
 import { ledgerKey, loadLedger } from '@/components/treasury/ledgerData';
+import { ledgerRequest } from '@/components/treasury/useLedgerAccess';
+import LedgerAssistant from '@/components/treasury/LedgerAssistant';
+import LedgerAudit from '@/components/treasury/LedgerAudit';
 
-const tabs = [['dashboard', 'Executive Dashboard', LedgerDashboard], ['budgets', 'Project Budgets', LedgerBudgets], ['journal', 'General Ledger', LedgerJournal], ['accounts', 'Chart of Accounts', LedgerAccounts]];
+const request = (action, fields) => ledgerRequest('ggt_private', undefined, action, fields);
+
+const tabs = [['dashboard', 'Executive Dashboard', LedgerDashboard], ['budgets', 'Project Budgets', LedgerBudgets], ['journal', 'General Ledger', LedgerJournal], ['accounts', 'Chart of Accounts', LedgerAccounts], ['assistant', 'AI Ledger Assistant', LedgerAssistant], ['audit', 'Audit Export', LedgerAudit]];
 
 export default function TreasuryLedger() {
   const { user, isLoadingAuth } = useAuth();
@@ -30,7 +35,7 @@ export default function TreasuryLedger() {
       <Tabs defaultValue="dashboard" onValueChange={() => window.base44NativeBridge?.haptics?.selection()}>
         <TabsList aria-label="Treasury ledger sections" className="h-auto max-w-full flex-wrap justify-start gap-1">{tabs.map(([id, label]) => <TabsTrigger key={id} value={id} className="min-h-10">{label}</TabsTrigger>)}</TabsList>
         {ledger.isRefetchError && <p role="alert" className="mt-3 text-sm">The latest figures could not be refreshed. <Button variant="outline" onClick={() => ledger.refetch()}>Retry</Button></p>}
-        {tabs.map(([id, , Panel]) => <TabsContent key={id} value={id} className="mt-5"><Panel data={ledger.data} /></TabsContent>)}
+        {tabs.map(([id, , Panel]) => <TabsContent key={id} value={id} className="mt-5"><Panel data={ledger.data} request={request} userId={user.id} /></TabsContent>)}
       </Tabs>}
   </section>;
 }

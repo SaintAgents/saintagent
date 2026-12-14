@@ -3,6 +3,7 @@ import { errorResponse, findRecord, isIdentity, isProjectOwner, validId } from '
 import { ledgerAccess, updateLedgerAccess } from './access.ts';
 import { ledgerSummary } from './ledgerSummary.ts';
 import { ledgerInput } from './ledgerInput.ts';
+import { ledgerAudit, ledgerReview } from './reporting.ts';
 
 export default async function(req) {
   try {
@@ -11,8 +12,15 @@ export default async function(req) {
     if (!user) return errorResponse('Sign in to open this ledger.', 401);
     const fields = await req.json().catch(() => ({})) ?? {};
     const { kind, workspaceId, action, type, recordId, values, cursor } = fields;
+    const report = action === 'audit' || action === 'review';
+    const runReport = (store, scope) => action === 'audit' ? ledgerAudit(store, scope, fields) : ledgerReview(store, scope, client.integrations.Core);
+    if (kind === 'ggt_private' && report) {
+      if (user.role !== 'admin') return errorResponse('The private treasury ledger is restricted to administrators.', 403);
+      const { TreasuryBudget: budget, TreasuryAccount: account, TreasuryJournal: entry } = client.entities;
+      return await runReport({ budget, account, entry }, {});
+    }
     const rosterActions = ['roster', 'invite', 'accept', 'decline', 'owner_update', 'permission', 'revoke'];
-    if (!['business', 'project'].includes(kind) || !validId(workspaceId) || !['summary', 'entries', 'save', 'access', ...rosterActions].includes(action)) return errorResponse('Invalid ledger request.', 400);
+    if (!['business', 'project'].includes(kind) || !validId(workspaceId) || !['summary', 'entries', 'save', 'access', 'audit', 'review', ...rosterActions].includes(action)) return errorResponse('Invalid ledger request.', 400);
     const project = kind === 'project';
     const [workspace] = await (project ? client.entities.Project : client.entities.BusinessEntity5D).filter({ id: workspaceId }, '-created_date', 1);
     if (!workspace) return errorResponse('Workspace not found.', 404);
@@ -25,6 +33,7 @@ export default async function(req) {
     if (action === 'access') return Response.json(access.mine);
     if (rosterActions.includes(action)) return await updateLedgerAccess({ entities, scope, user, access, action, fields, path: `/${project ? 'Projects' : 'BusinessEntityProfile'}?id=${workspaceId}&tab=ledger` });
     if (!access.mine.canView) return errorResponse('Confirm team membership before opening this ledger.', 403);
+    if (report) return await runReport(store, { scope });
     if (action === 'summary') return Response.json(await ledgerSummary(store, scope));
     if (action === 'entries') {
       if (cursor != null && (typeof cursor !== 'string' || cursor.length > 5000)) return errorResponse('Invalid page.', 400);

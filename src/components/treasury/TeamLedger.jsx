@@ -8,8 +8,10 @@ import LedgerDashboard from '@/components/treasury/LedgerDashboard';
 import LedgerBudgets from '@/components/treasury/LedgerBudgets';
 import LedgerJournal from '@/components/treasury/LedgerJournal';
 import LedgerAccounts from '@/components/treasury/LedgerAccounts';
+import LedgerAssistant from '@/components/treasury/LedgerAssistant';
+import LedgerAudit from '@/components/treasury/LedgerAudit';
 
-const tabs = [['dashboard', 'Dashboard', LedgerDashboard], ['budgets', 'Budgets', LedgerBudgets], ['journal', 'General Ledger', LedgerJournal], ['accounts', 'Chart of Accounts', LedgerAccounts]];
+const tabs = [['dashboard', 'Dashboard', LedgerDashboard], ['budgets', 'Budgets', LedgerBudgets], ['journal', 'General Ledger', LedgerJournal], ['accounts', 'Chart of Accounts', LedgerAccounts], ['assistant', 'AI Ledger Assistant', LedgerAssistant], ['audit', 'Audit Export', LedgerAudit]];
 
 export default function TeamLedger({ kind, workspaceId, userId }) {
   const queryKey = teamLedgerKey(kind, workspaceId, userId);
@@ -32,7 +34,7 @@ export default function TeamLedger({ kind, workspaceId, userId }) {
         </TabsList>
         {tabs.map(([key, , Panel]) => <TabsContent key={key} value={key} className="mt-4">
           {key === 'dashboard' && team.canUpdate && !ledger.data.projects.length && <p className="mb-4 text-sm text-muted-foreground">Start by adding a cost center in Budgets and an account in Chart of Accounts.</p>}
-          <Panel data={ledger.data} team={team} />
+          <Panel data={ledger.data} team={team} request={request} />
         </TabsContent>)}
         {access.canManage && <TabsContent value="access" className="mt-4"><LedgerAccessPanel access={access} request={request} queryKey={queryKey} /></TabsContent>}
       </Tabs>}
