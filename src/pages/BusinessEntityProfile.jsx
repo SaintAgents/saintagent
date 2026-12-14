@@ -15,6 +15,7 @@ import {
 import { toast } from 'sonner';
 import { createPageUrl } from '@/utils';
 import BusinessDashboardTab from '@/components/business/BusinessDashboardTab';
+import TeamLedger from '@/components/treasury/TeamLedger';
 import BusinessTeamTab from '@/components/business/BusinessTeamTab';
 import BusinessServicesTab from '@/components/business/BusinessServicesTab';
 import BusinessAnalyticsTab from '@/components/business/BusinessAnalyticsTab';
@@ -128,6 +129,7 @@ export default function BusinessEntityProfile() {
 
   const isOwner = currentUser?.email === entity.owner_id;
   const isTeamMember = entity.team_member_ids?.includes(currentUser?.email);
+  const canOpenLedger = Boolean(currentUser && (isOwner || isTeamMember || currentUser.role === 'admin' || entity.owner_id === currentUser.id || entity.team_member_ids?.includes(currentUser.id)));
   const cat = CATEGORIES[entity.category] || CATEGORIES.other;
   const ver = VERIFICATION[entity.verification_level] || VERIFICATION.unverified;
   const impact = entity.impact_metrics || {};
@@ -285,7 +287,10 @@ export default function BusinessEntityProfile() {
             <TabsTrigger value="team">Team ({entity.team_roles?.length || 0})</TabsTrigger>
             <TabsTrigger value="services">Services</TabsTrigger>
             <TabsTrigger value="about">About</TabsTrigger>
+            {canOpenLedger && <TabsTrigger value="ledger">Accounting Ledger</TabsTrigger>}
           </TabsList>
+
+          {canOpenLedger && <TabsContent value="ledger"><TeamLedger key={entity.id} kind="business" workspaceId={entity.id} userId={currentUser.id} /></TabsContent>}
 
           <TabsContent value="dashboard">
             <BusinessDashboardTab entity={entity} isOwner={isOwner} isTeamMember={isTeamMember} currentUser={currentUser} />

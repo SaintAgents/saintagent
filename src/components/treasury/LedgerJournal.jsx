@@ -6,12 +6,14 @@ import LedgerTable from '@/components/treasury/LedgerTable';
 import { approvals, directions, journal, ledgerKey, money, today } from '@/components/treasury/ledgerData';
 
 const newEntry = () => ({ transaction_date: today(), approval: 'Draft' });
-export default function LedgerJournal({ data }) {
+export default function LedgerJournal({ data, team }) {
   const [editing, setEditing] = useState(null);
+  const journalSource = team?.journal ?? journal;
   const entries = useInfiniteQuery({
-    queryKey: [...ledgerKey, 'journal'], initialPageParam: null,
-    queryFn: ({ pageParam }) => journal.list({ sort: '-transaction_date', limit: 30, ...(pageParam ? { cursor: pageParam } : {}) }),
+    queryKey: [...(team?.queryKey ?? ledgerKey), 'journal'], initialPageParam: null,
+    queryFn: ({ pageParam }) => journalSource.list({ sort: '-transaction_date', limit: 30, ...(pageParam ? { cursor: pageParam } : {}) }),
     getNextPageParam: page => page.has_more ? page.next_cursor : undefined,
+    gcTime: team ? 0 : undefined,
   });
   const projectOptions = data.projects.map(p => ({ value: p.id, label: p.name }));
   const accountOptions = data.chart.map(a => ({ value: a.id, label: `${a.code} · ${a.name}` }));
@@ -31,12 +33,12 @@ export default function LedgerJournal({ data }) {
     <Button size="sm" variant="outline" aria-label={`Edit transaction for ${t.counterparty}`} onClick={() => setEditing(t)}>Edit</Button>,
   ] })));
   return <div className="space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-3"><p className="max-w-2xl text-sm text-muted-foreground">Tag each entry with a cost center and account. Approval status records your review; this ledger does not authorize or move funds. Workbook sample transactions were not imported.</p>
+    <div className="flex flex-wrap items-center justify-between gap-3"><p className="max-w-2xl text-sm text-muted-foreground">Tag each entry with a cost center and account. Approval status records your review; this ledger does not authorize or move funds. {team ? (!projectOptions.length || !accountOptions.length ? 'Add a cost center in Budgets and an account in Chart of Accounts to start logging.' : '') : 'Workbook sample transactions were not imported.'}</p>
       <Button onClick={() => setEditing(newEntry())} disabled={!projectOptions.length || !accountOptions.length}>Log transaction</Button></div>
     {entries.isPending ? <p role="status">Loading transactions…</p> : !entries.data && entries.isError ? <p role="alert">Could not load transactions. <Button variant="outline" onClick={() => entries.refetch()}>Retry</Button></p> :
       <LedgerTable headers={['Txn ID', 'Date', 'Project / Cost Center', 'Account Category', 'Type', 'Counterparty / Vendor', 'Memo', 'Amount', 'Signed Cash Impact', 'Approval Status', 'Receipt Ref', 'Action']} rows={rows} empty="No transactions logged yet." totals={['', '', '', '', '', '', 'All entries (any status)', money(data.journalGross), money(data.journalNet), '', '', '']} />}
     {entries.isFetchNextPageError && <p role="alert">Could not load the next page. Try again.</p>}
     {entries.hasNextPage && <Button variant="outline" disabled={entries.isFetchingNextPage} onClick={() => entries.fetchNextPage()}>{entries.isFetchingNextPage ? 'Loading…' : 'Load more'}</Button>}
-    {editing && <LedgerEditor title={editing.id ? 'Edit transaction' : 'Log transaction'} description="Amounts are entered as positive values. The transaction type determines its cash impact." fields={fields} record={editing} entity={journal} onClose={() => setEditing(null)} />}
+    {editing && <LedgerEditor title={editing.id ? 'Edit transaction' : 'Log transaction'} description="Amounts are entered as positive values. The transaction type determines its cash impact." fields={fields} record={editing} entity={journalSource} refreshKey={team?.queryKey} onClose={() => setEditing(null)} />}
   </div>;
 }

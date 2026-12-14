@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useProjectRoster } from '@/components/projects/useProjectRoster';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -171,11 +172,8 @@ export default function ProjectUpdatePanel({ projectId, projectTitle, isTeamMemb
   });
 
   // Get team members to notify
-  const { data: teamMembers = [] } = useQuery({
-    queryKey: ['projectTeamMembers', projectId],
-    queryFn: () => base44.entities.ProjectTeamMember.filter({ project_id: projectId, status: 'active' }),
-    enabled: !!projectId
-  });
+  const { data: roster } = useProjectRoster(projectId, currentUser);
+  const teamMembers = roster?.members.filter(m => m.status === 'active') ?? [];
 
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];

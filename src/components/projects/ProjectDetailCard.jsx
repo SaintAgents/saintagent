@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils';
 import ProjectEvaluationPanel from '@/components/evaluation/ProjectEvaluationPanel';
 import CoordinatorReviewPanel from '@/components/projects/CoordinatorReviewPanel';
 import ProjectTeamPanel from '@/components/projects/ProjectTeamPanel';
+import { canOpenProjectLedger, useProjectRoster } from '@/components/projects/useProjectRoster';
+import TeamLedger from '@/components/treasury/TeamLedger';
 import ProjectDiscussionPanel from '@/components/projects/ProjectDiscussionPanel';
 import ProjectUpdatePanel from '@/components/projects/ProjectUpdatePanel';
 import ClaimProjectModal from '@/components/projects/ClaimProjectModal';
@@ -69,12 +71,8 @@ export default function ProjectDetailCard({ project: initialProject }) {
     staleTime: 300000,
   });
 
-  const { data: teamMembers = [] } = useQuery({
-    queryKey: ['projectTeamMembers', initialProject?.id],
-    queryFn: () => base44.entities.ProjectTeamMember.filter({ project_id: initialProject.id }),
-    enabled: !!initialProject?.id,
-    staleTime: 300000,
-  });
+  const { data: roster } = useProjectRoster(initialProject?.id, currentUser);
+  const teamMembers = roster?.members ?? [];
 
   const activeBlockers = discussions.filter(d => d.discussion_type === 'blocker' && !d.is_resolved).length;
 
@@ -89,6 +87,7 @@ export default function ProjectDetailCard({ project: initialProject }) {
   });
 
   const project = freshProject || initialProject;
+  const canOpenLedger = canOpenProjectLedger(project, currentUser, roster);
 
   const statusConfig = STATUS_CONFIG[project.status] || STATUS_CONFIG.pending_review;
   const StatusIcon = statusConfig.icon;
@@ -209,7 +208,10 @@ export default function ProjectDetailCard({ project: initialProject }) {
             <Shield className="w-4 h-4" />
             Coordinator Reviews
           </TabsTrigger>
+          {canOpenLedger && <TabsTrigger value="ledger">Accounting Ledger</TabsTrigger>}
         </TabsList>
+
+        {canOpenLedger && <TabsContent value="ledger" className="mt-4"><TeamLedger key={project.id} kind="project" workspaceId={project.id} userId={currentUser.id} /></TabsContent>}
 
         <TabsContent value="overview" className="space-y-4 mt-4">
           {/* Description */}
@@ -353,10 +355,7 @@ export default function ProjectDetailCard({ project: initialProject }) {
         </TabsContent>
 
         <TabsContent value="team" className="mt-4">
-          <ProjectTeamPanel 
-            projectId={project.id} 
-            isOwner={project.claimed_by === currentUser?.email || project.created_by === currentUser?.email}
-          />
+          <ProjectTeamPanel projectId={project.id} />
         </TabsContent>
 
         <TabsContent value="discussions" className="mt-4">

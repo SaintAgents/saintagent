@@ -1,0 +1,94 @@
+{
+  "description": "Keeps business and project ownership and team rosters from being changed by non-owners.",
+  "trigger": {
+    "condition": "${ (.trigger.data.entity_name | IN(\"Project\", \"BusinessEntity5D\")) and (.trigger.data.service_role != true) and (.trigger.app_user.role != \"admin\") }",
+    "config": {
+      "trigger_type": "hook",
+      "events": [],
+      "hook_type": "entity_before_write"
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "protect_ledger_team_membership",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check": {
+          "x-base44": {
+            "title": "Check funding and team changes"
+          },
+          "switch": [
+            {
+              "when": "${ .trigger.app_user.id == null }",
+              "then": "deny",
+              "x-base44": {
+                "title": "Not signed in"
+              }
+            },
+            {
+              "when": "${ .trigger.data.operation == \"create\" and ((.trigger.data.proposed.owner_id // .trigger.app_user.id) != .trigger.app_user.id and .trigger.data.proposed.owner_id != .trigger.app_user.email or .trigger.data.proposed.status == \"funded\" or ((.trigger.data.proposed.claim_status // \"unclaimed\") != \"unclaimed\") or ((.trigger.data.proposed.claimed_by // \"\") != \"\") or ((.trigger.data.proposed.legacy_sa_email // \"\") != \"\")) }",
+              "then": "deny",
+              "x-base44": {
+                "title": "Unverified owner or funding"
+              }
+            },
+            {
+              "when": "${ .trigger.data.operation == \"update\" and (.trigger.data.existing.owner_id != .trigger.data.proposed.owner_id or .trigger.data.existing.claimed_by != .trigger.data.proposed.claimed_by or .trigger.data.existing.claim_status != .trigger.data.proposed.claim_status or .trigger.data.existing.legacy_sa_email != .trigger.data.proposed.legacy_sa_email or (.trigger.data.existing.status != .trigger.data.proposed.status and (.trigger.data.existing.status == \"funded\" or .trigger.data.proposed.status == \"funded\"))) }",
+              "then": "deny",
+              "x-base44": {
+                "title": "Restricted ownership or funding change"
+              }
+            },
+            {
+              "when": "${ .trigger.data.operation == \"update\" and (.trigger.data.existing.team_member_ids != .trigger.data.proposed.team_member_ids or .trigger.data.existing.team_roles != .trigger.data.proposed.team_roles) and (if .trigger.data.existing.claim_status == \"approved\" and (.trigger.data.existing.claimed_by // \"\") != \"\" then .trigger.data.existing.claimed_by != .trigger.app_user.email and .trigger.data.existing.claimed_by != .trigger.app_user.id else .trigger.data.existing.owner_id != .trigger.app_user.email and .trigger.data.existing.owner_id != .trigger.app_user.id and (.trigger.data.entity_name != \"Project\" or (.trigger.data.existing.created_by_id != .trigger.app_user.id and .trigger.data.existing.created_by != .trigger.app_user.email)) end) }",
+              "then": "deny",
+              "x-base44": {
+                "title": "Not the team owner"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "allow"
+            }
+          ]
+        }
+      },
+      {
+        "deny": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": false,
+              "reason": "Only authorized owners can change team access. Funding and ownership changes require approval."
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Prevent unauthorized change"
+          }
+        }
+      },
+      {
+        "allow": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Allow the change"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Protect Ledger Team Membership"
+}

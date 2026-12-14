@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import useMemberSearch from '@/components/search/useMemberSearch';
+import { projectRoster, rosterKey, useProjectRoster } from '@/components/projects/useProjectRoster';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -28,7 +30,7 @@ const ROLE_CONFIG = {
   observer: { label: 'Observer', icon: Eye, color: 'bg-slate-100 text-slate-700' },
 };
 
-export default function ProjectTeamPanel({ projectId, isOwner = false }) {
+export default function ProjectTeamPanel({ projectId }) {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRole, setSelectedRole] = useState('contributor');
@@ -40,84 +42,24 @@ export default function ProjectTeamPanel({ projectId, isOwner = false }) {
     queryFn: () => base44.auth.me()
   });
 
-  const { data: members = [], isLoading } = useQuery({
-    queryKey: ['projectTeamMembers', projectId],
-    queryFn: () => base44.entities.ProjectTeamMember.filter({ project_id: projectId }),
-    enabled: !!projectId
-  });
-
-  const debouncedSearch = searchQuery.trim().toLowerCase();
-
-  const { data: allProfiles = [] } = useQuery({
-    queryKey: ['profilesForInvite', debouncedSearch],
-    queryFn: async () => {
-      if (!debouncedSearch || debouncedSearch.length < 2) return [];
-      // Fetch a large set and filter client-side since there's no server-side text search
-      const results = await base44.entities.UserProfile.list('-created_date', 500);
-      return results.filter(p => 
-        p.display_name?.toLowerCase().includes(debouncedSearch) ||
-        p.handle?.toLowerCase().includes(debouncedSearch) ||
-        p.user_id?.toLowerCase().includes(debouncedSearch)
-      );
-    },
-    enabled: inviteOpen && debouncedSearch.length >= 2,
-    staleTime: 30000
-  });
-
-  // Filter profiles not already in team
-  const availableProfiles = allProfiles.filter(
-    p => !members.some(m => m.user_id === p.user_id)
-  );
-
+  const { data: roster, isLoading, isError, refetch } = useProjectRoster(projectId, currentUser);
+  const members = roster?.members ?? [];
+  const isOwner = roster?.manage ?? false;
+  const search = useMemberSearch({ search: searchQuery, enabled: inviteOpen && searchQuery.trim().length >= 2 });
+  const availableProfiles = search.rows;
+  const refresh = () => queryClient.invalidateQueries({ queryKey: rosterKey(projectId) });
   const inviteMutation = useMutation({
-    mutationFn: async ({ userId, profile }) => {
-      await base44.entities.ProjectTeamMember.create({
-        project_id: projectId,
-        user_id: userId,
-        display_name: profile.display_name,
-        avatar_url: profile.avatar_url,
-        role: selectedRole,
-        status: 'invited',
-        contribution_notes: inviteNote,
-        joined_at: new Date().toISOString()
-      });
-      // Create notification
-      await base44.entities.Notification.create({
-        user_id: userId,
-        type: 'collaboration',
-        title: 'Team Invitation',
-        message: `You've been invited to join a project team`,
-        action_url: `/Projects?id=${projectId}`
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['projectTeamMembers', projectId] });
-      setInviteOpen(false);
-      setSearchQuery('');
-      setInviteNote('');
-    }
+    mutationFn: profileId => projectRoster(projectId, 'invite', { profileId, role: selectedRole, note: inviteNote }),
+    onSuccess: () => { refresh(); setInviteOpen(false); setSearchQuery(''); setInviteNote(''); },
   });
-
-  const updateRoleMutation = useMutation({
-    mutationFn: ({ memberId, role }) => 
-      base44.entities.ProjectTeamMember.update(memberId, { role }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projectTeamMembers', projectId] })
-  });
-
-  const removeMemberMutation = useMutation({
-    mutationFn: (memberId) => base44.entities.ProjectTeamMember.delete(memberId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projectTeamMembers', projectId] })
-  });
-
-  const acceptInviteMutation = useMutation({
-    mutationFn: (memberId) => 
-      base44.entities.ProjectTeamMember.update(memberId, { status: 'active' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projectTeamMembers', projectId] })
-  });
+  const updateRoleMutation = useMutation({ mutationFn: fields => projectRoster(projectId, 'role', fields), onSuccess: refresh });
+  const removeMemberMutation = useMutation({ mutationFn: memberId => projectRoster(projectId, 'remove', { memberId }), onSuccess: refresh });
+  const acceptInviteMutation = useMutation({ mutationFn: memberId => projectRoster(projectId, 'accept', { memberId }), onSuccess: refresh });
+  const actionError = [inviteMutation, updateRoleMutation, removeMemberMutation, acceptInviteMutation].find(mutation => mutation.isError)?.error;
 
   const activeMembers = members.filter(m => m.status === 'active');
   const pendingMembers = members.filter(m => m.status === 'invited' || m.status === 'pending');
-  const currentUserMember = members.find(m => m.user_id === currentUser?.email);
+  const currentUserMember = members.find(m => m.user_id === currentUser?.email || m.user_id === currentUser?.id);
   const isPendingInvite = currentUserMember?.status === 'invited';
 
   return (
@@ -172,7 +114,8 @@ export default function ProjectTeamPanel({ projectId, isOwner = false }) {
                   {availableProfiles.slice(0, 10).map((profile) => (
                     <button
                       key={profile.id}
-                      onClick={() => inviteMutation.mutate({ userId: profile.user_id, profile })}
+                      disabled={inviteMutation.isPending}
+                      onClick={() => inviteMutation.mutate(profile.id)}
                       className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors text-left"
                     >
                       <Avatar className="w-9 h-9">
@@ -186,9 +129,10 @@ export default function ProjectTeamPanel({ projectId, isOwner = false }) {
                       <Mail className="w-4 h-4 text-slate-400" />
                     </button>
                   ))}
-                  {availableProfiles.length === 0 && searchQuery && (
-                    <p className="text-sm text-slate-500 text-center py-4">No users found</p>
-                  )}
+                  {search.isLoading && <p role="status" className="text-sm">Searching…</p>}
+                  {search.isError && <p role="alert" className="text-sm">Could not search members.</p>}
+                  {!search.isLoading && !search.isError && !availableProfiles.length && searchQuery.trim().length >= 2 && <p className="text-sm text-muted-foreground">No members found.</p>}
+                  {inviteMutation.isError && <p role="alert" className="text-sm text-destructive">{inviteMutation.error?.response?.data?.error || 'Could not send the invite.'}</p>}
                 </div>
               </div>
             </DialogContent>
@@ -196,6 +140,8 @@ export default function ProjectTeamPanel({ projectId, isOwner = false }) {
         )}
       </div>
 
+      {isError && <p role="alert">Could not load the project team. <Button variant="outline" onClick={() => refetch()}>Retry</Button></p>}
+      {actionError && !inviteOpen && <p role="alert" className="text-sm text-destructive">{actionError.response?.data?.error || 'Could not update the team.'}</p>}
       {/* Pending Invite Banner */}
       {isPendingInvite && (
         <div className="p-3 rounded-lg bg-violet-50 border border-violet-200 flex items-center justify-between">

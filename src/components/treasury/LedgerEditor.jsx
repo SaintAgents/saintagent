@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ledgerKey, tableField } from '@/components/treasury/ledgerData';
 
-export default function LedgerEditor({ title, description, fields, record, entity, onClose }) {
+export default function LedgerEditor({ title, description, fields, record, entity, onClose, refreshKey = ledgerKey }) {
   const client = useQueryClient();
   const [error, setError] = useState('');
   const save = useMutation({
     mutationFn: values => record?.id ? entity.update(record.id, values) : entity.create(values),
-    onSuccess: async () => { await client.invalidateQueries({ queryKey: ledgerKey }); window.base44NativeBridge?.haptics?.notification('success'); onClose(); },
-    onError: () => { setError('Could not save. Your changes are still here; please try again.'); window.base44NativeBridge?.haptics?.notification('error'); },
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: refreshKey }); window.base44NativeBridge?.haptics?.notification('success'); onClose(); },
+    onError: error => { setError(error?.response?.data?.error || 'Could not save. Your changes are still here; please try again.'); window.base44NativeBridge?.haptics?.notification('error'); },
   });
   function submit(event) {
     event.preventDefault();

@@ -10,13 +10,14 @@ const fields = [
   { key: 'phase', label: 'Phase status', required: true, options: phases },
   { key: 'notes', label: 'Notes / mandate', multiline: true, maxLength: 1000 },
 ];
-export default function LedgerBudgets({ data }) {
+const teamFields = [{ key: 'code', label: 'Cost center code', required: true, maxLength: 40 }, { key: 'name', label: 'Cost center name', required: true, maxLength: 120 }, ...fields];
+export default function LedgerBudgets({ data, team }) {
   const [editing, setEditing] = useState(null);
   const { projects, totalBudget, totalOut } = data;
   const rows = projects.map(p => ({ id: p.id, cells: [p.code, p.name, p.lead, money(p.budget_cents), p.phase, money(p.spend), money(p.budget_cents - p.spend), p.notes, <Button variant="outline" size="sm" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}>Edit</Button>] }));
   return <div className="space-y-4">
-    <p className="text-sm text-muted-foreground">Change allocations, leads, or phases for the workbook’s eight cost centers. Variance updates when journal entries are approved or verified.</p>
+    <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">{team ? 'Create cost centers to track planned budgets and actual spending.' : 'Change allocations, leads, or phases for the workbook’s eight cost centers.'} Variance updates when journal entries are approved or verified.</p>{team && <Button onClick={() => setEditing({ phase: 'Planned', budget_cents: 0 })}>Add cost center</Button>}</div>
     <LedgerTable headers={['Code', 'Project / Cost Center', 'Lead', 'Allocation', 'Phase', 'Actual Spend', 'Variance', 'Notes / Mandate', 'Action']} rows={rows} totals={['Total', '', '', money(totalBudget), '', money(totalOut), money(totalBudget - totalOut), '', '']} />
-    {editing && <LedgerEditor title={`Edit ${editing.name}`} description="Changes are reflected in the executive dashboard." fields={fields} record={editing} entity={budgets} onClose={() => setEditing(null)} />}
+    {editing && <LedgerEditor title={editing.id ? `Edit ${editing.name}` : 'Add cost center'} description="Changes are reflected in the executive dashboard." fields={team ? teamFields : fields} record={editing} entity={team?.budgets ?? budgets} refreshKey={team?.queryKey} onClose={() => setEditing(null)} />}
   </div>;
 }

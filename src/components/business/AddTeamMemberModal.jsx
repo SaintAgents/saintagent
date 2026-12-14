@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQueryClient, useQuery } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import useMemberSearch from '@/components/search/useMemberSearch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,41 +18,24 @@ export default function AddTeamMemberModal({ entity, open, onClose }) {
   const [role, setRole] = useState('member');
   const [title, setTitle] = useState('');
 
-  const { data: searchResults = [] } = useQuery({
-    queryKey: ['searchProfiles', searchQuery],
-    queryFn: async () => {
-      if (!searchQuery || searchQuery.length < 2) return [];
-      const results = await base44.entities.UserProfile.filter({}, '-created_date', 50);
-      const q = searchQuery.toLowerCase();
-      return results.filter(p => 
-        (p.display_name?.toLowerCase().includes(q) || p.handle?.toLowerCase().includes(q) || p.user_id?.toLowerCase().includes(q)) &&
-        !entity.team_member_ids?.includes(p.user_id)
-      ).slice(0, 10);
-    },
-    enabled: searchQuery.length >= 2,
-    staleTime: 30000
-  });
+  const [error, setError] = useState('');
+  const search = useMemberSearch({ search: searchQuery, enabled: open && !selectedUser && searchQuery.trim().length >= 2 });
+  const searchResults = search.rows.slice(0, 10);
 
   const handleAdd = async () => {
     if (!selectedUser) return;
     setSaving(true);
 
-    const newTeamMemberIds = [...(entity.team_member_ids || []), selectedUser.user_id];
-    const newTeamRoles = [...(entity.team_roles || []), {
-      user_id: selectedUser.user_id,
-      name: selectedUser.display_name,
-      avatar: selectedUser.avatar_url || '',
-      role,
-      title: title || (role === 'admin' ? 'Administrator' : 'Team Member')
-    }];
-
-    await base44.entities.BusinessEntity5D.update(entity.id, {
-      team_member_ids: newTeamMemberIds,
-      team_roles: newTeamRoles
-    });
-
-    queryClient.invalidateQueries({ queryKey: ['businessEntity5D', entity.id] });
-    setSaving(false);
+    setError('');
+    try {
+      await base44.functions.invoke('addBusinessTeamMember', { businessId: entity.id, profileId: selectedUser.id, role, title });
+      await queryClient.invalidateQueries({ queryKey: ['businessEntity5D', entity.id] });
+    } catch (error) {
+      setError(error.response?.data?.error || 'Could not add this team member.');
+      return;
+    } finally {
+      setSaving(false);
+    }
     setSelectedUser(null);
     setSearchQuery('');
     setTitle('');
@@ -80,6 +64,9 @@ export default function AddTeamMemberModal({ entity, open, onClose }) {
                   />
                 </div>
               </div>
+              {search.isLoading && <p role="status" className="text-sm">Searching…</p>}
+              {search.isError && <p role="alert" className="text-sm">Could not search members.</p>}
+              {!search.isLoading && !search.isError && !searchResults.length && searchQuery.trim().length >= 2 && <p className="text-sm text-muted-foreground">No members found.</p>}
               {searchResults.length > 0 && (
                 <div className="max-h-60 overflow-y-auto space-y-2">
                   {searchResults.map(user => (
@@ -126,8 +113,9 @@ export default function AddTeamMemberModal({ entity, open, onClose }) {
               </div>
               <div>
                 <Label>Title</Label>
-                <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Head of Operations" />
+                <Input value={title} maxLength={160} onChange={e => setTitle(e.target.value)} placeholder="e.g. Head of Operations" />
               </div>
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               <div className="flex justify-end gap-3">
                 <Button variant="outline" onClick={onClose}>Cancel</Button>
                 <Button onClick={handleAdd} disabled={saving} className="bg-violet-600 hover:bg-violet-700 gap-2">

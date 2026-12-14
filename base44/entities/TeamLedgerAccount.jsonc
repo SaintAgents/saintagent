@@ -1,0 +1,54 @@
+{
+  "name": "TeamLedgerAccount",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "account_group": {
+      "type": "string",
+      "enum": [
+        "Revenue / Support",
+        "Operating Expense",
+        "Program Expense",
+        "Reserve / Other"
+      ]
+    },
+    "normal_balance": {
+      "type": "string",
+      "enum": [
+        "Credit",
+        "Debit"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "scope",
+    "code",
+    "name",
+    "account_group",
+    "normal_balance"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

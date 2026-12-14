@@ -11,6 +11,8 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import ProjectVaultDocuments from '@/components/vault/ProjectVaultDocuments';
+import TeamLedger from '@/components/treasury/TeamLedger';
+import { canOpenProjectLedger, useProjectRoster } from '@/components/projects/useProjectRoster';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
@@ -44,6 +46,8 @@ const TASK_STATUS_CONFIG = {
 };
 
 export default function ProjectTrackingModal({ project, onClose, currentUser, profile }) {
+  const { data: roster } = useProjectRoster(project.status === 'funded' ? project.id : null, currentUser);
+  const canOpenLedger = canOpenProjectLedger(project, currentUser, roster);
   const [activeTab, setActiveTab] = useState('overview');
   const [showAddMilestone, setShowAddMilestone] = useState(false);
   const [showAddTask, setShowAddTask] = useState(null);
@@ -295,7 +299,7 @@ export default function ProjectTrackingModal({ project, onClose, currentUser, pr
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
-          <TabsList className="mx-4 bg-slate-100 dark:bg-slate-800">
+          <TabsList className="mx-4 h-auto flex-wrap justify-start bg-slate-100 dark:bg-slate-800">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="team">Team</TabsTrigger>
             <TabsTrigger value="milestones">Milestones</TabsTrigger>
@@ -304,9 +308,11 @@ export default function ProjectTrackingModal({ project, onClose, currentUser, pr
             <TabsTrigger value="comments">Comments</TabsTrigger>
             <TabsTrigger value="files">Files</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
+            {canOpenLedger && <TabsTrigger value="ledger">Accounting Ledger</TabsTrigger>}
           </TabsList>
 
           <ScrollArea className="h-[60vh] px-4 pb-4">
+            {canOpenLedger && <TabsContent value="ledger" className="mt-4"><TeamLedger kind="project" workspaceId={project.id} userId={currentUser.id} /></TabsContent>}
             {/* Overview Tab */}
             <TabsContent value="overview" className="mt-4 space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

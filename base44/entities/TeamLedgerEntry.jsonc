@@ -1,0 +1,73 @@
+{
+  "name": "TeamLedgerEntry",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string"
+    },
+    "transaction_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "budget_id": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "Inflow",
+        "Outflow"
+      ]
+    },
+    "counterparty": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "memo": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "amount_cents": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000000000
+    },
+    "approval": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Pending Dual-Sign",
+        "Approved",
+        "Verified",
+        "Rejected"
+      ]
+    },
+    "receipt_ref": {
+      "type": "string",
+      "maxLength": 240
+    }
+  },
+  "required": [
+    "scope",
+    "transaction_date",
+    "budget_id",
+    "account_id",
+    "direction",
+    "counterparty",
+    "amount_cents",
+    "approval"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

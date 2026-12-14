@@ -23,7 +23,7 @@ export default function TreasuryLedger() {
     <Link to="/Admin" className="inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline"><ArrowLeft className="h-4 w-4" /> Admin Dashboard</Link>
     <div className="border border-border border-l-4 border-l-primary bg-card px-5 py-6 sm:px-8">
       <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Gaia Global Treasury · USD</p>
-      <h1 className="mt-2 font-heading text-2xl font-bold tracking-tight sm:text-3xl">Active Business &amp; Project Accounting Ledger</h1>
+      <h1 className="mt-2 font-heading text-2xl font-bold tracking-tight sm:text-3xl">Gaia Global Treasury Accounting Ledger</h1>
       <p className="mt-2 text-sm text-muted-foreground">Multi-project budgets, journal entries, and income statement reporting.</p>
     </div>
     {ledger.isPending ? <p role="status">Loading treasury ledger…</p> : !ledger.data ? <div role="alert" className="space-y-3"><p>Could not load the treasury ledger.</p><Button variant="outline" onClick={() => ledger.refetch()}>Retry</Button></div> :

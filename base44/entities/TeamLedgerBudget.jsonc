@@ -1,0 +1,58 @@
+{
+  "name": "TeamLedgerBudget",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "lead": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "budget_cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000000000
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "Planned",
+        "Active",
+        "On Hold",
+        "Restricted",
+        "Completed"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "scope",
+    "code",
+    "name",
+    "lead",
+    "budget_cents",
+    "phase"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}
