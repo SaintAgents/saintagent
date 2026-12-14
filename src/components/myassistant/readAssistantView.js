@@ -65,6 +65,7 @@ export default function readAssistantView() {
   const main = Array.from(document.querySelectorAll('main[data-page], main, [role="main"]')).find(rendered);
   return {
     popups: readAssistantPopups(),
+    visibleAlert: Array.from((main || document).querySelectorAll('[role="alert"]')).some(inView),
     ...(main ? { headings: labels(main, HEADING, 8),
       activeTabs: labels(main, '[role="tab"][aria-selected="true"]', 4, rendered),
       controls: labels(main, CONTROL, 12) } : {}),

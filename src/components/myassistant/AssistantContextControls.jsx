@@ -9,7 +9,7 @@ export default function AssistantContextControls({ page, recordHint, selection, 
   };
   return <div className="shrink-0 space-y-1 border-t px-3 py-2 text-xs">
     <div className="flex flex-wrap items-center gap-2">
-      <span title="Each message includes the current page and available headings, active tabs, and control labels. No screenshots or form values are sent.">Page awareness: {page}{recordHint ? ' · record reference' : ''}</span>
+      <span title="Each message includes the current page, visible interface labels, and available member context such as rank, GGG balance, profile and tour progress, active missions, and recent notification titles. No screenshots or form values are sent.">Page awareness: {page}{recordHint ? ' · record reference' : ''}</span>
       <Button type="button" size="sm" variant="ghost" disabled={disabled} onPointerDown={e => e.preventDefault()} onClick={addSelection}>Use selected page text</Button>
       <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={() => picker.current?.click()}>Attach private file</Button>
       <input hidden ref={picker} type="file" accept=".pdf,.txt,.md,.csv,.png,.jpg,.jpeg,.webp" onChange={e => { setFile(e.target.files?.[0] || null); e.target.value = ''; }} />

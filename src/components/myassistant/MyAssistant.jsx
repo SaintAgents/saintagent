@@ -99,7 +99,7 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
     if (!file && !selection && target && Object.hasOwn(routes, target)) { setInput(''); setTranscriptReady(false); navigate(routes[target]); return; }
     voice.stop();
     setInput('');
-    if (await chat.send(text, { page: currentPage, view: getAssistantView(), recordHint, selectedText: selection || undefined, file })) {
+    if (await chat.send(text, { page: currentPage, route: pathname.replace(/^(\/[^/]+)\/.+$/, '$1/:record'), view: getAssistantView(), recordHint, selectedText: selection || undefined, file })) {
       setSelected(null); setFile(null); setTranscriptReady(false);
     } else setInput(previous => previous || text);
   }
