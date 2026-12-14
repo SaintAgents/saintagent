@@ -5,8 +5,10 @@ import { waitForIce } from '@/components/conference/brainstormMedia';
 const endSession = sessionId => base44.functions.invoke('stopAssistantVoice', { sessionId }).catch(() => {});
 const CAPTION = { 'session.input_transcript.delta': 'member', 'session.output_transcript.delta': 'assistant' };
 
-export default function useLiveAssistantCall() {
+export default function useLiveAssistantCall(onUtterance) {
   const playback = useRef(null), active = useRef(null);
+  const utteranceHandler = useRef(onUtterance);
+  useEffect(() => { utteranceHandler.current = onUtterance; }, [onUtterance]);
   const [status, setStatus] = useState('ready');
   const [message, setMessage] = useState('');
   const [muted, setMuted] = useState(false), [blocked, setBlocked] = useState(false);
@@ -16,6 +18,7 @@ export default function useLiveAssistantCall() {
     if (!call) return;
     active.current = null;
     clearTimeout(call.timer);
+    clearTimeout(call.transcriptTimer);
     call.abort.abort();
     call.stream?.getTracks().forEach(track => track.stop());
     call.pc?.close();
@@ -71,6 +74,15 @@ export default function useLiveAssistantCall() {
         if (event?.type === 'error') { finish('error', event.error?.message || 'The voice conversation could not continue.'); return; }
         const field = CAPTION[event?.type];
         if (field && typeof event.delta === 'string') setCaptions(prev => ({ ...prev, [field]: ((prev[field] || '') + event.delta).slice(-2400) }));
+        if (field === 'member' && typeof event.delta === 'string') {
+          call.utterance = ((call.utterance || '') + event.delta).slice(0, 2400);
+          clearTimeout(call.transcriptTimer);
+          call.transcriptTimer = setTimeout(() => {
+            const text = call.utterance;
+            call.utterance = '';
+            if (active.current === call) utteranceHandler.current?.(text);
+          }, 600);
+        }
       };
       pc.ontrack = ({ track }) => {
         if (active.current !== call || !playback.current) return;

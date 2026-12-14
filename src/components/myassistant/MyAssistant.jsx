@@ -26,10 +26,12 @@ import AssistantWalkthrough from '@/components/myassistant/AssistantWalkthrough'
 import AssistantScreenControl from '@/components/myassistant/AssistantScreenControl';
 import AssistantNavigationReview, { navigationSetting } from '@/components/myassistant/AssistantNavigationReview';
 import useAssistantView from '@/components/myassistant/useAssistantView';
+import { assistantPageIntent } from '@/components/myassistant/assistantPageIntent';
+import AssistantPageApproval from '@/components/myassistant/AssistantPageApproval';
 
 const icons = { sparkles: Sparkles, compass: Compass, star: Star, brain: Brain, eye: Eye };
 const accents = { primary: 'border-t-primary', secondary: 'border-t-secondary', accent: 'border-t-accent' };
-const routes = { 'command deck': '/CommandDeck', 'members area': '/Profiles', projects: '/Projects', 'submit a project': '/ProjectCreate', funding: '/GaiaGlobalTreasury', missions: '/Missions', circles: '/Circles', marketplace: '/Marketplace', messages: '/Messages', settings: '/Settings', 'assistant setup': '/AssistantSetup', 'daily ops': '/DailyOps', meetings: '/Meetings', notes: '/Notes', 'observation deck': '/ObservationDeck' };
+
 const autoOpened = new Set();
 
 export default function MyAssistant({ userId, currentPage, supportOnly = false, previewOnly = false }) {
@@ -117,9 +119,15 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
   async function send(raw) {
     const text = raw.trim();
     if (!text || chat.sending || chat.loading || settings.disabled || supportOnly) return;
-    const match = text.match(/^(?:please )?(?:open|go to|navigate to|take me to) (?:the )?(.+?)[.!?]?$/i);
-    const target = match?.[1]?.toLowerCase();
-    if (!files.length && !selection && target && Object.hasOwn(routes, target)) { setInput(''); setTranscriptReady(false); navigate(routes[target]); return; }
+    const intent = !previewOnly && !files.length && !selection && assistantPageIntent(text);
+    if (intent) {
+      voice.stop(); setInput(''); setTranscriptReady(false);
+      if (intent.review) {
+        const hint = !driveEnabled ? 'Turn on Take Control to request page navigation.' : !intent.destination ? 'Name a page, for example: “Take control and open Projects.”' : '';
+        setDriveRequest({ pageKey, destination: intent.destination, hint });
+      } else { setDriveRequest(null); navigate(`/${intent.destination}`); }
+      return;
+    }
     voice.stop();
     setInput('');
     const driveRequestId = driveEnabled ? window.crypto.randomUUID() : undefined;
@@ -130,6 +138,11 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
   }
   const Icon = supportOnly ? HelpCircle : icons[settings.icon] || Sparkles;
   const title = supportOnly ? 'Saint Support' : settings.name.trim() || defaults.name;
+  const control = !previewOnly && <AssistantScreenControl enabled={driveEnabled} onToggle={() => {
+    setDriveRequest(null);
+    saveSettings({ [navigationSetting]: !driveEnabled });
+    window.base44NativeBridge?.haptics?.selection?.();
+  }} />;
   return <>
     {!open && ((supportOnly || settings.disabled) ? <Button ref={launcher} data-deck-tour="help" onClick={showSupport} title="Open Saint Support" className={`fixed bottom-[calc(6rem+var(--activity-ticker-height,0px))] right-4 z-[170] gap-2 shadow-lg md:bottom-[calc(1.5rem+var(--activity-ticker-height,0px))] md:right-16 md:inline-flex ${settings.disabled && !supportOnly ? 'inline-flex' : 'hidden'}`} aria-label="Open Saint Support" aria-controls="sa-assistant-panel"><HelpCircle />Saint Support</Button> : <AssistantLauncher launcher={launcher} userId={userId} previewOnly={previewOnly} label={`Open ${title}`} onOpen={() => show()} />)}
     <AssistantWindow title={title} icon={Icon} accent={accents[settings.accent] || accents.primary} open={open} onClose={() => { setHelp(false); close(); }} onMinimize={close} settings={settings} change={saveSettings} fullControls={!supportOnly} userId={userId} offerDaily={displayTab === 'chat'} onHelp={() => { if (!settings.disabled) show(false); setHelp(value => !value); }} onSetup={goToSetup}>
@@ -140,18 +153,13 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
       </div>}
       {open && help && !supportOnly && !settings.disabled && <AssistantHelpPrompts onPick={prompt => { setInput(prompt); setHelp(false); show(); requestAnimationFrame(() => field.current?.focus()); }} />}
       <RightSideTabs currentPage={currentPage} readView={getAssistantView} visible={open && displayTab === 'support'} panelOpen={open} onOpen={showSupport} onClose={close} previewOnly={previewOnly} />
-      {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <AssistantConversationMode onStart={voice.stop}>
-        <AssistantWalkthrough key={pageKey} page={currentPage} voice={voice}>
-          {!previewOnly && <AssistantScreenControl enabled={driveEnabled} onToggle={() => {
-            if (driveEnabled) setDriveRequest(null);
-            saveSettings({ [navigationSetting]: !driveEnabled });
-            window.base44NativeBridge?.haptics?.selection?.();
-          }} />}
-        </AssistantWalkthrough>
+      {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <AssistantConversationMode onStart={voice.stop} driveEnabled={driveEnabled} control={control} navigationEnabled={!previewOnly}>
+        <AssistantWalkthrough key={pageKey} page={currentPage} voice={voice}>{control}</AssistantWalkthrough>
         {settings.briefing && <Button className="mx-3 mt-2 self-start" size="sm" disabled={chat.loading || chat.sending} onClick={() => send('Give me a daily briefing on my active objectives, projects and missions, with the next three priorities and any blockers visible in my records.')}>Daily briefing</Button>}
         {!!count.data?.objective && <Button className="mx-3 mt-2 self-start" size="sm" onClick={() => openWork('objective')}>Resume work · {count.data.objective} active</Button>}
         <AssistantMessages chat={chat} greeting={settings.greeting} onPrompt={send} voice={voice} onSupport={() => { voice.stop(); showSupport(); }} onReviewBio={setBioDraft} onSaveObjective={text => openWork('objective', text)} onProtocol={text => openWork('instruction', text)} />
-        {driveEnabled && driveRequest?.pageKey === pageKey && <AssistantNavigationReview key={driveRequest.id} messages={chat.messages} requestId={driveRequest.id} />}
+        {driveRequest?.pageKey === pageKey && (driveRequest.hint ? <p role="status" className="px-3 py-2 text-sm">{driveRequest.hint}</p> : driveEnabled && (driveRequest.destination ? <AssistantPageApproval destination={driveRequest.destination}
+          onApprove={() => { setDriveRequest(null); navigate(`/${driveRequest.destination}`); }} onCancel={() => setDriveRequest({ pageKey, hint: 'Navigation cancelled.' })} /> : <AssistantNavigationReview key={driveRequest.id} messages={chat.messages} requestId={driveRequest.id} />))}
         {voice.voiceError && <p role="alert" className="px-3 text-xs">{voice.voiceError}</p>}
         {!voice.canListen && <p className="px-3 text-xs text-muted-foreground">Dictation is unavailable on this device. You can still type a message.</p>}
         {researchDraft && <div className="shrink-0 space-y-2 border-t p-2 text-xs">

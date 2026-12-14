@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-const explanation = 'Ask “Take the wheel and open Projects.” The assistant can suggest opening supported SaintAgent pages, but you must approve each suggestion. It cannot see or control your screen, click buttons, fill forms, or submit changes.';
+const explanation = 'Say or type “Take control and open Projects” to get an approval button. Take Control only proposes opening SaintAgent pages. It can’t see your screen, click controls, fill forms, or submit changes. Direct commands like “Open Projects” don’t need Take Control.';
 
 export default function AssistantScreenControl({ enabled, onToggle }) {
   const [helpOpen, setHelpOpen] = useState(false);
   return <div className="inline-flex items-center gap-1">
     <Button type="button" size="sm" variant={enabled ? 'secondary' : 'outline'} aria-pressed={enabled} onClick={onToggle}>
-      <Compass aria-hidden="true" />{enabled ? 'Turn off screen control' : 'Turn on screen control'}
+      <Compass aria-hidden="true" />Take Control: {enabled ? 'On' : 'Off'}
     </Button>
     <Popover open={helpOpen} onOpenChange={setHelpOpen}>
       <TooltipProvider delayDuration={250}>

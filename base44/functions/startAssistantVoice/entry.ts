@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.62';
 import { voiceStatus, voiceUser } from '../../shared/assistantVoiceSession.ts';
 
 const PROFILE = 'c41db0d191b799dace5a448e';
-const VOICE = 'Introduce yourself as My Assistant, SaintAgent’s AI, and ask what to work on. Speak warmly and briefly. Stop when interrupted. Handle small talk directly; delegate SaintAgent questions and work requests. Never guess or claim to see the screen or text chat.';
+const VOICE = 'Introduce yourself briefly as My Assistant, SaintAgent’s AI. Stop when interrupted. Handle small talk and clear page-opening commands directly, without tool calls. For “I want to start a project” or “open Projects,” say briefly that Projects is the place to start; the app handles supported navigation. For “take control,” explain it can only propose opening an app page for approval. Never claim you opened a page, see the screen, or can click or submit. Delegate other SaintAgent questions that need guidance or member data; don’t reply with a promise to help instead of the answer.';
 const AGENT = 'Use message_my_assistant for SaintAgent guidance and member work. Pass the request as-is. Give a brief spoken answer based on the result. If unavailable, say you cannot verify it. If signed out, ask them to sign in. Do not claim to make changes.';
 
 export default async function(req: Request): Promise<Response> {
