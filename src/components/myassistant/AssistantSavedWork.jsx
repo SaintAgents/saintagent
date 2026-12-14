@@ -4,8 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 
-export default function AssistantSavedWork({ userId, onResume, initialKind, initialText = '' }) {
-  const [kind, setKind] = useState(initialKind);
+export default function AssistantSavedWork({ userId, onResume, initialKind: kind, initialText = '' }) {
   const [text, setText] = useState(initialText);
   const [editing, setEditing] = useState(null);
   const client = useQueryClient();
@@ -18,7 +17,7 @@ export default function AssistantSavedWork({ userId, onResume, initialKind, init
   });
   const clear = () => { setEditing(null); setText(''); };
   return <div className="space-y-3 p-4 text-sm">
-    <div className="flex flex-wrap gap-2">{Object.entries({memory:'Memories', objective:'Objectives', instruction:'Standing instructions'}).map(([value, label]) => <Button size="sm" type="button" key={value} aria-pressed={kind === value} variant={kind === value ? 'default' : 'outline'} disabled={mutation.isPending} onClick={() => { setKind(value); mutation.reset(); clear(); }}>{label}</Button>)}</div>
+    <h3 className="font-semibold">{kind === 'memory' ? 'Teach your assistant' : kind === 'objective' ? 'In Progress' : 'Protocols'}</h3>
     <p>{kind === 'memory' ? 'Save only what you want the assistant to remember. Clearing memories does not delete conversations.' : kind === 'instruction' ? 'Active instructions guide future replies, but do not grant permissions or approve actions.' : 'Review and save agreed next steps here to resume later.'}</p>
     {kind === 'memory' && !!items.data?.pages[0]?.items.length && <Button size="sm" variant="outline" disabled={mutation.isPending} onClick={() => { if (window.confirm('Clear all saved memories? This does not delete past chats.')) mutation.mutate({ clearMemories: true }, { onSuccess: clear }); }}>Clear all memories</Button>}
     <form className="space-y-2" onSubmit={e => { e.preventDefault(); if (text.trim() && text.length <= 2000 && !mutation.isPending) mutation.mutate({ id: editing, patch: { text: text.trim() } }, { onSuccess: clear }); }}>

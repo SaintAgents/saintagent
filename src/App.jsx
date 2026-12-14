@@ -36,6 +36,7 @@ const Login = lazyPage('Login'), Register = lazyPage('Register'), ForgotPassword
 const ObservationDeck = lazyPage('ObservationDeck');
 const MyCommandCenter = lazyPage('MyCommandCenter');
 const TimeBank = lazyPage('TimeBank');
+const AssistantSetup = lazyPage('AssistantSetup');
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -194,6 +195,7 @@ const AppRoutes = () => (
     <Route path="/mfa" element={<Mfa />} />
     <Route element={<ProtectedRoute unauthenticatedElement={<a href="/login">Sign in to continue</a>} />}>
       <Route path="/TimeBank" element={<LayoutWrapper currentPageName="TimeBank"><TimeBank /></LayoutWrapper>} />
+      <Route path="/AssistantSetup" element={<LayoutWrapper currentPageName="AssistantSetup"><AssistantSetup /></LayoutWrapper>} />
       <Route path="/ObservationDeck" element={<LayoutWrapper currentPageName="ObservationDeck"><ObservationDeck /></LayoutWrapper>} />
       <Route path="/MyCommandCenter" element={<LayoutWrapper currentPageName="MyCommandCenter"><MyCommandCenter /></LayoutWrapper>} />
       <Route path="/Watchlist" element={<LayoutWrapper currentPageName="Watchlist"><Watchlist /></LayoutWrapper>} />

@@ -34,14 +34,14 @@ export default function useAssistantConversation(userId, enabled) {
     try {
       const content = await buildAssistantMessage(text, context);
       if (!conversation.current) {
-        const data = await base44.agents.createConversation({ agent_name: 'my_assistant', metadata: { name: 'My Assistant' } });
+        const data = await base44.agents.createConversation({ agent_name: 'my_assistant', metadata: { name: text.replace(/\s+/g, ' ').slice(0, 80) || 'My Assistant' } });
         conversation.current = data; setId(data.id);
         try { localStorage.setItem(key, data.id); } catch {}
       }
       const sent = await base44.agents.addMessage(conversation.current, { role: 'user', content });
       if (sent?.id) setMessages(previous => previous.some(message => message.id === sent.id) ? previous : [...previous, sent]);
       return true;
-    } catch { setError(context.file ? 'Could not send this turn with the private attachment. Retry or remove the file to continue by text.' : 'Could not send your message.'); return false; }
+    } catch { setError(context.files?.length ? 'Could not send this turn with the private attachments. Retry with fewer files or continue by text.' : 'Could not send your message.'); return false; }
     finally { busy.current = false; setSending(false); }
   }
   function reset() {
@@ -49,5 +49,12 @@ export default function useAssistantConversation(userId, enabled) {
     try { localStorage.removeItem(key); } catch {}
     conversation.current = null; setId(null); setMessages([]); setError(''); setLoading(false);
   }
-  return { id, messages, loading, sending, error, send, reset, retry: id && !conversation.current && error ? () => { setError(''); setLoading(true); setAttempt(n => n + 1); } : null };
+  function reopen(nextId) {
+    if (!nextId || busy.current) return false;
+    if (nextId === id) return true;
+    conversation.current = null; setMessages([]); setError(''); setLoading(true); setId(nextId);
+    try { localStorage.setItem(key, nextId); } catch {}
+    return true;
+  }
+  return { id, messages, loading, sending, error, send, reset, reopen, retry: id && !conversation.current && error ? () => { setError(''); setLoading(true); setAttempt(n => n + 1); } : null };
 }
