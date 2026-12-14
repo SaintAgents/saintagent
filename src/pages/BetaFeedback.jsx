@@ -181,11 +181,13 @@ export default function BetaFeedback() {
             </h1>
           </div>
           <p className="text-white/80">Help us improve by sharing your feedback</p>
-          <BetaTestTools userId={currentUser?.id} loadingUser={loadingUser} />
         </div>
       </div>
 
       <div className="max-w-3xl mx-auto px-6 pt-6">
+        <div className="mb-4 flex justify-center">
+          <BetaTestTools userId={currentUser?.id} loadingUser={loadingUser} />
+        </div>
 
         {/* Bonus Period Banner */}
         {bonusActive && (
