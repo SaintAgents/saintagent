@@ -10,6 +10,7 @@ import QuickAccessSettings from '@/components/hud/QuickAccessSettings';
 import SidebarSectionSizer from '@/components/hud/SidebarSectionSizer';
 import QuickAccessVisibility from '@/components/hud/QuickAccessVisibility';
 import SidebarOrientationShortcut from '@/components/hud/SidebarOrientationShortcut';
+import QuickScreenshotButton from '@/components/hud/QuickScreenshotButton';
 
 import FastAccessPinGroup from '@/components/hud/FastAccessPinGroup';
 import { displayIds, fastAccessGroups, readFastAccess } from '@/components/hud/fastAccessCatalog';
@@ -49,6 +50,7 @@ export default function SidebarQuickAccess({ catalog, leaderTier, compact, onNav
       <SidebarOrientationShortcut pulse={showPulse} />
       <Button type="button" variant="ghost" size="icon" className="shrink-0" title={t('Back to Top')} aria-label={t('Back to Top')} onClick={() => { onNavigate?.(); window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }}><ArrowUp aria-hidden="true" /></Button>
       <FastAccessPinGroup userId={user.id} onNavigate={onNavigate} />
+      <QuickScreenshotButton />
       <Button type="button" variant="outline" size="icon" className="shrink-0" title={t('Customize Quick Access')} aria-label={t('Customize Quick Access')} aria-haspopup="dialog" onClick={() => { setError(false); setOpen(true); }}><SlidersHorizontal aria-hidden="true" /></Button>
     </div>;
   return <div data-sidebar-quick-access role="group" aria-label={t('Icon Fast Access')} className="relative shrink-0 border-t bg-background p-1 text-foreground">

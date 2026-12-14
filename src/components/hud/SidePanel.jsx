@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import SidePanelQuickAccess from '@/components/hud/SidePanelQuickAccess';
+import downloadPageScreenshot from '@/components/hud/downloadPageScreenshot';
 import SidePanelBookmarks from '@/components/hud/SidePanelBookmarks';
 import SidePanelMyGroups from '@/components/hud/SidePanelMyGroups';
 import GoldFlakeCounter from '@/components/rewards/GoldFlakeCounter';
@@ -164,19 +165,7 @@ export default function SidePanel({
   const handleScreenCapture = async () => {
     setCapturing(true);
     try {
-      const html2canvas = (await import("html2canvas")).default;
-      const canvas = await html2canvas(document.body, {
-        backgroundColor: "#ffffff",
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        logging: false,
-      });
-      const link = document.createElement("a");
-      const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-      link.download = `SaintAgent_Screenshot_${timestamp}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      await downloadPageScreenshot({ allowTaint: true });
     } catch {
       // silent fail
     } finally {
