@@ -7,6 +7,7 @@ import { ledgerAudit, ledgerReview } from './reporting.ts';
 import { listVendors, saveVendor, submitExpense } from './vendors.ts';
 import { governanceAction, governancePolicy } from './governance.ts';
 import { handleInvoices, invoiceActions } from './invoiceActions.ts';
+import { searchLedgerWorkspaces } from './workspaceSearch.ts';
 
 export default async function(req) {
   try {
@@ -15,6 +16,7 @@ export default async function(req) {
     if (!user) return errorResponse('Sign in to open this ledger.', 401);
     const fields = await req.json().catch(() => ({})) ?? {};
     const { kind, workspaceId, action, type, recordId, values, cursor } = fields;
+    if (action === 'search_workspaces') return await searchLedgerWorkspaces(client, user, fields);
     const report = action === 'audit' || action === 'review';
     const runReport = (store, scope) => action === 'audit' ? ledgerAudit(store, scope, fields) : ledgerReview(store, scope, client.integrations.Core);
     if (kind === 'ggt_private' && (report || invoiceActions.includes(action))) {
