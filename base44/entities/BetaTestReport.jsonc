@@ -1,0 +1,64 @@
+{
+  "name": "BetaTestReport",
+  "type": "object",
+  "properties": {
+    "reporter_id": {
+      "type": "string"
+    },
+    "reporter_name": {
+      "type": "string"
+    },
+    "request_key": {
+      "type": "string"
+    },
+    "check_id": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "page_label": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 3000
+    },
+    "screenshot_uri": {
+      "type": "string",
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "reporter_id",
+    "request_key",
+    "check_id",
+    "page_label",
+    "notes"
+  ],
+  "rls": {
+    "create": false,
+    "read": {
+      "$or": [
+        {
+          "data.reporter_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "coordinator"
+          }
+        }
+      ]
+    },
+    "update": false,
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

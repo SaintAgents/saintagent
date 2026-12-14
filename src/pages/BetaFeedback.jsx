@@ -14,6 +14,7 @@ import {
 import { format, formatDistanceToNow } from 'date-fns';
 import BackButton from '@/components/hud/BackButton';
 import BetaFeedbackModal from '@/components/feedback/BetaFeedbackModal';
+import BetaTestTools from '@/components/feedback/BetaTestTools';
 
 const BETA_HERO_IMAGE = "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/694f3e0401b05e6e8a042002/5924f334a_gemini-25-flash-image_A_playful_futuristic_feedback_space_inside_Saint_Agents_World_where_creativity_a-2.jpg";
 
@@ -184,6 +185,7 @@ export default function BetaFeedback() {
       </div>
 
       <div className="max-w-3xl mx-auto px-6 pt-6">
+        {currentUser?.id && <BetaTestTools key={currentUser.id} userId={currentUser.id} />}
 
         {/* Bonus Period Banner */}
         {bonusActive && (
