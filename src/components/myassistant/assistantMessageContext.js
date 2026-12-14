@@ -1,5 +1,6 @@
 import { base44 } from '@/api/base44Client';
 import { DAILY_TOURS } from '@/components/tour/dailyTours';
+import { assistantWorkflowIntent } from '@/components/myassistant/assistantWorkflowIntent';
 
 async function loadMemberContext() {
   try {
@@ -28,7 +29,9 @@ export async function buildAssistantMessage(text, context) {
     if (typeof documentAnalysis !== 'string' || !documentAnalysis.trim()) throw new Error('Could not read the attached document.');
   }
   const memberContext = context.includeSnapshot !== false ? await loadMemberContext() : undefined;
+  const intent = assistantWorkflowIntent(text);
   const contextData = { page: context.page, route: context.route, view: context.view, memberContext, recordHint: context.recordHint, selectedText: context.selectedText,
+    ...(intent ? { workflowHelp: { intent, screenControl: 'unavailable' } } : {}),
     ...(documentAnalysis ? { document: { names: context.files.map(file => file.name), analysis: documentAnalysis.slice(0, 20000), truncated: documentAnalysis.length > 20000 } } : {}) };
   return `[SaintAgent context] ${JSON.stringify(contextData)}\n${text}`;
 }

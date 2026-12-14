@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { splitAssistantMessage } from '@/components/myassistant/assistantMessageContext';
 import AssistantReplyActions from '@/components/myassistant/AssistantReplyActions';
+import { screenControlUnavailable } from '@/components/myassistant/assistantWorkflowIntent';
 
 export default function AssistantMessages({ chat, greeting, onPrompt, voice, onSupport, onReviewBio, onSaveObjective, onProtocol }) {
   const scroll = useRef(null);
@@ -22,7 +23,7 @@ export default function AssistantMessages({ chat, greeting, onPrompt, voice, onS
       const { text, context } = own ? splitAssistantMessage(message.content) : {};
       return <article key={message.id || index} className={`max-w-full space-y-1 break-words border-l-2 pl-3 ${own ? 'border-primary' : 'border-border'}`}>
         <strong>{own ? 'You' : 'Assistant'}</strong>
-        {own ? <>{context?.page && <p className="text-xs text-muted-foreground">Page: {context.page}{context.recordHint ? ' · record reference' : ''}{context.selectedText ? ' · selected text' : ''}{context.document ? ` · private attachments: ${context.document.names?.join(', ') || context.document.name}` : ''}</p>}<p className="whitespace-pre-wrap">{text}</p></>
+        {own ? <>{context?.page && <p className="text-xs text-muted-foreground">Page: {context.page}{context.recordHint ? ' · record reference' : ''}{context.selectedText ? ' · selected text' : ''}{context.document ? ` · private attachments: ${context.document.names?.join(', ') || context.document.name}` : ''}</p>}<p className="whitespace-pre-wrap">{text}</p>{context?.workflowHelp?.intent === 'screen_control' && context.workflowHelp.screenControl === 'unavailable' && <p className="text-xs text-muted-foreground">{screenControlUnavailable}</p>}</>
           : <><div className="space-y-2 [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:pl-5 [&_ul]:pl-5 [&_li+li]:mt-1"><ReactMarkdown skipHtml components={{ img: () => null, pre: ({node, ...props}) => <pre className="overflow-x-auto" {...props} />, a: ({node, href, children}) => /^\/(?![\\/])/.test(href || '') ? <Link to={href} className="underline">{children}</Link> : <a href={href} target="_blank" rel="noopener noreferrer" className="underline">{children}</a> }}>{message.content}</ReactMarkdown></div>
           <AssistantReplyActions text={message.content} voice={voice} onSaveObjective={onSaveObjective} onReviewBio={onReviewBio} onProtocol={onProtocol} /></>}
       </article>;

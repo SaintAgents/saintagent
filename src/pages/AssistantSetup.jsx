@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
 import AssistantSettings from '@/components/myassistant/AssistantSettings';
+import { screenControlUnavailable } from '@/components/myassistant/assistantWorkflowIntent';
 import { readAssistantPreferences, writeAssistantPreferences } from '@/components/myassistant/assistantPreferences';
 
 export default function AssistantSetup() {
@@ -22,6 +23,10 @@ export default function AssistantSetup() {
     <p className="text-sm text-muted-foreground">Review your preferences, then deploy them to your floating assistant.</p>
     <form onSubmit={deploy} className="space-y-4">
       <AssistantSettings settings={draft} onChange={change} />
+      <div className="space-y-1 border-t pt-4">
+        <h2 className="font-semibold">Take the Wheel &amp; Drive</h2>
+        <p className="text-sm text-muted-foreground">{screenControlUnavailable} In My Assistant, choose Walkthrough for help with the current page, or ask for steps in chat.</p>
+      </div>
       <Button type="submit">Deploy</Button>{' '}<Button variant="outline" asChild><Link to="/CommandDeck">Command Deck</Link></Button>
       {status && <p role={failed ? 'alert' : 'status'}>{status}</p>}
     </form>
