@@ -1,0 +1,61 @@
+{
+  "name": "TeamLedgerVendor",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "Counsel",
+        "Contractor",
+        "Cloud / AI",
+        "Other"
+      ]
+    },
+    "cadence": {
+      "type": "string",
+      "enum": [
+        "None",
+        "Monthly",
+        "Quarterly",
+        "Annually"
+      ]
+    },
+    "amount_cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000000000
+    },
+    "next_due": {
+      "type": "string",
+      "maxLength": 10
+    },
+    "end_date": {
+      "type": "string",
+      "maxLength": 10
+    }
+  },
+  "required": [
+    "scope",
+    "name",
+    "category",
+    "cadence",
+    "amount_cents"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

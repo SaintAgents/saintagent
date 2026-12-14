@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { createPageUrl } from '@/utils';
@@ -32,7 +33,8 @@ const CATEGORIES = {
 export default function BusinessEntities() {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [tab, setTab] = useState('all');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(() => params.get('tab') === 'mine' ? 'mine' : 'all');
   const [createOpen, setCreateOpen] = useState(false);
 
   const { data: currentUser } = useQuery({
@@ -80,6 +82,7 @@ export default function BusinessEntities() {
             <Button data-walkthrough-register className="bg-violet-600 hover:bg-violet-700 rounded-xl gap-2" onClick={() => setCreateOpen(true)}>
               <Plus className="w-4 h-4" /> Register Your Entity
             </Button>
+            <Button asChild variant="outline"><Link to="/TreasuryLedger">Business Accounting Toolkit</Link></Button>
 
           </div>
         </div>

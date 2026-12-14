@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { approvals, tableField } from '@/components/treasury/ledgerData';
 import { downloadLedgerAudit } from '@/components/treasury/ledgerAuditDownload';
 
-export default function LedgerAudit({ data, request }) {
+export default function LedgerAudit({ data, request, demo }) {
   const [filters, setFilters] = useState({ from: '', to: '', budgetId: '', accountId: '', approval: '' });
   const change = event => setFilters({ ...filters, [event.target.name]: event.target.value });
   const exportRun = useMutation({ mutationFn: async ({ format, ...query }) => {
@@ -16,7 +16,7 @@ export default function LedgerAudit({ data, request }) {
       if (result.has_more && (!next || next === cursor)) throw new Error('Could not finish loading audit records.');
       cursor = next;
     } while (cursor);
-    if (items.length) downloadLedgerAudit(items, format);
+    if (items.length) downloadLedgerAudit(items, format, demo);
     return items.length;
   } });
   const submit = event => { event.preventDefault(); exportRun.mutate({ ...filters, format: event.nativeEvent.submitter?.value || 'csv' }); };

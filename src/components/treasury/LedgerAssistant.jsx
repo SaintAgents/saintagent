@@ -5,14 +5,14 @@ import LedgerTable from '@/components/treasury/LedgerTable';
 import LedgerReviewFlags from '@/components/treasury/LedgerReviewFlags';
 import { money } from '@/components/treasury/ledgerData';
 
-export default function LedgerAssistant({ request, team, userId }) {
+export default function LedgerAssistant({ request, team, userId, demo = false }) {
   const review = useMutation({ mutationFn: () => request('review') });
   const result = review.data;
   const usd = n => money(n * 100);
   return <div className="space-y-4">
-    <h3 className="text-lg font-semibold">AI Ledger Assistant</h3>
+    <h3 className="text-lg font-semibold">{demo ? 'Sample Ledger Review' : 'AI Ledger Assistant'}</h3>
     <p className="text-sm text-muted-foreground">Review approvals, missing receipts, and recent spending. Suggestions never change records or move money.</p>
-    <Button disabled={review.isPending} onClick={() => review.mutate()}>{review.isPending ? 'Analyzing ledger…' : result ? 'Run again' : 'Analyze this ledger'}</Button>
+    <Button disabled={review.isPending} onClick={() => review.mutate()}>{review.isPending ? 'Analyzing ledger…' : result ? 'Run again' : demo ? 'Show sample review' : 'Analyze this ledger'}</Button>
     {review.isError && <p role="alert">Could not analyze this ledger. Please try again.</p>}
     {result && <div className="space-y-4" aria-live="polite">
       <LedgerReviewFlags key={review.submittedAt} result={result} request={request} queryKey={[...(team?.queryKey || ['treasury-ledger', userId]), 'review-flags']} />

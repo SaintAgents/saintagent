@@ -39,12 +39,12 @@ function workbook(rows) {
   });
 }
 
-export function downloadLedgerAudit(items, format) {
+export function downloadLedgerAudit(items, format, demo = false) {
   const rows = [headers, ...items];
   const csvCell = v => { const s = String(v ?? ''); return `"${(typeof v !== 'number' && /^(?:\s*[=+@-]|[\t\r\n])/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
   const blob = format === 'xlsx' ? workbook(rows) : new Blob(['\ufeff', rows.map(row => row.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.href = url; link.download = `ledger-audit.${format}`; document.body.append(link); link.click(); link.remove();
+  link.href = url; link.download = `${demo ? 'ggt-demo-' : ''}ledger-audit.${format}`; document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

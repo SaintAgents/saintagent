@@ -140,7 +140,7 @@ export default function Admin() {
           </div>
         </div>
 
-        {isAdmin && <Link to="/TreasuryLedger" className="mb-5 inline-flex min-h-10 items-center gap-2 border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"><FileText className="h-4 w-4" /> Treasury Ledger</Link>}
+        {isAdmin && <Link to="/TreasuryLedger" className="mb-5 inline-flex min-h-10 items-center gap-2 border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"><FileText className="h-4 w-4" /> Business Accounting Toolkit</Link>}
 
         {/* Admin Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">

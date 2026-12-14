@@ -1,7 +1,7 @@
 import { validId, findRecord } from '../../shared/ledgerTeamAccess.ts';
 const text = (v, max, required = true) => typeof v === 'string' && v.length <= max && (!required || v.trim().length > 0);
 const cents = (v, min) => Number.isSafeInteger(v) && v >= min && v <= 100000000000000;
-const date = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+export const date = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
 
 export async function ledgerInput(store, scope, type, values) {
   if (!values || typeof values !== 'object' || Array.isArray(values)) return null;

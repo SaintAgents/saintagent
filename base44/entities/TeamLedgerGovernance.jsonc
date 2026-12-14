@@ -1,0 +1,71 @@
+{
+  "name": "TeamLedgerGovernance",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string"
+    },
+    "entity_name": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "jurisdiction": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "ein_status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Issued",
+        "Verified"
+      ]
+    },
+    "filings": {
+      "type": "string",
+      "maxLength": 1500
+    },
+    "registered_agent": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "ownership": {
+      "type": "string",
+      "maxLength": 1500
+    },
+    "doc_refs": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "threshold_cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000000000
+    },
+    "signer_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 2
+    }
+  },
+  "required": [
+    "scope",
+    "entity_name",
+    "jurisdiction",
+    "ein_status",
+    "threshold_cents",
+    "signer_ids"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

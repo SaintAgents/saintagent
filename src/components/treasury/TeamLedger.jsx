@@ -10,8 +10,12 @@ import LedgerJournal from '@/components/treasury/LedgerJournal';
 import LedgerAccounts from '@/components/treasury/LedgerAccounts';
 import LedgerAssistant from '@/components/treasury/LedgerAssistant';
 import LedgerAudit from '@/components/treasury/LedgerAudit';
+import LedgerVendors from '@/components/treasury/LedgerVendors';
+import LedgerExpenses from '@/components/treasury/LedgerExpenses';
+import LedgerForecast from '@/components/treasury/LedgerForecast';
+import LedgerGovernance from '@/components/treasury/LedgerGovernance';
 
-const tabs = [['dashboard', 'Dashboard', LedgerDashboard], ['budgets', 'Budgets', LedgerBudgets], ['journal', 'General Ledger', LedgerJournal], ['accounts', 'Chart of Accounts', LedgerAccounts], ['assistant', 'AI Ledger Assistant', LedgerAssistant], ['audit', 'Audit Export', LedgerAudit]];
+const tabs = [['dashboard', 'Dashboard', LedgerDashboard], ['budgets', 'Budgets', LedgerBudgets], ['journal', 'General Ledger', LedgerJournal], ['accounts', 'Chart of Accounts', LedgerAccounts], ['assistant', 'AI Ledger Assistant', LedgerAssistant], ['audit', 'Audit Export', LedgerAudit], ['expenses', 'Expenses', LedgerExpenses], ['vendors', 'Vendors', LedgerVendors], ['forecast', 'Cash Flow Forecast', LedgerForecast], ['governance', 'Governance', LedgerGovernance]];
 
 export default function TeamLedger({ kind, workspaceId, userId }) {
   const queryKey = teamLedgerKey(kind, workspaceId, userId);
