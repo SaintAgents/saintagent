@@ -1,6 +1,8 @@
 import { errorResponse, isIdentity, validId } from '../../shared/ledgerTeamAccess.ts';
 
 const rosterFields = ({ id, display_name, status, can_update }) => ({ id, display_name, status, can_update });
+export const toolkitGrant = { status: 'confirmed', can_update: true };
+export const canConnectToolkit = (owner, row) => owner || (row?.owner_grant === false && row.status === toolkitGrant.status && row.can_update === toolkitGrant.can_update);
 
 export async function ledgerAccess(entities, scope, user, owner) {
   const store = entities.TeamLedgerAccess;

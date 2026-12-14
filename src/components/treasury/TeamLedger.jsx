@@ -18,18 +18,20 @@ import LedgerInvoices from '@/components/treasury/LedgerInvoices';
 
 const tabs = [['dashboard', 'Dashboard', LedgerDashboard], ['budgets', 'Budgets', LedgerBudgets], ['journal', 'General Ledger', LedgerJournal], ['accounts', 'Chart of Accounts', LedgerAccounts], ['invoices', 'Invoices & AR', LedgerInvoices], ['assistant', 'AI Ledger Assistant', LedgerAssistant], ['audit', 'Audit Export', LedgerAudit], ['expenses', 'Expenses', LedgerExpenses], ['vendors', 'Vendors', LedgerVendors], ['forecast', 'Cash Flow Forecast', LedgerForecast], ['governance', 'Governance', LedgerGovernance]];
 
-export default function TeamLedger({ kind, workspaceId, userId }) {
+export default function TeamLedger({ kind, workspaceId, userId, toolkit = false }) {
   const queryKey = teamLedgerKey(kind, workspaceId, userId);
-  const request = (action, fields) => ledgerRequest(kind, workspaceId, action, fields);
-  const accessQuery = useLedgerAccess(kind, workspaceId, userId);
+  const readKey = toolkit ? [...queryKey, 'toolkit'] : queryKey;
+  const request = (action, fields) => ledgerRequest(kind, workspaceId, action, toolkit ? { ...fields, toolkit } : fields);
+  const accessQuery = useLedgerAccess(kind, workspaceId, userId, toolkit);
   const access = accessQuery.data;
-  const ledger = useQuery({ queryKey: [...queryKey, 'summary'], queryFn: () => request('summary'), enabled: Boolean(access?.canView && !access.invited), retry: false, gcTime: 0 });
+  const ledger = useQuery({ queryKey: [...readKey, 'summary'], queryFn: () => request('summary'), enabled: Boolean(access?.canView && !access.invited), retry: false, gcTime: 0 });
   const entity = type => ({ create: values => request('save', { type, values }), update: (recordId, values) => request('save', { type, recordId, values }) });
-  const team = { queryKey, issuer: ledger.data?.issuer, canUpdate: access?.canUpdate === true, budgets: entity('budget'), accounts: entity('account'), journal: { ...entity('entry'), list: ({ cursor }) => request('entries', { cursor }) } };
+  const team = { queryKey: readKey, issuer: ledger.data?.issuer, canUpdate: access?.canUpdate === true, budgets: entity('budget'), accounts: entity('account'), journal: { ...entity('entry'), list: ({ cursor }) => request('entries', { cursor }) } };
   const denied = [401, 403, 404].includes(ledger.error?.status ?? ledger.error?.response?.status);
+  const toolkitDenied = toolkit && [403, 404].includes(accessQuery.error?.status ?? accessQuery.error?.response?.status);
   return <section data-dark-contrast className="min-w-0 space-y-4 border border-border bg-card px-5 py-5">
-    <div><h2 className="font-heading text-xl font-semibold">Accounting Ledger</h2><p className="text-sm text-muted-foreground">Shared with this {kind === 'business' ? 'business' : 'funded project'} team. Amounts are tracked in USD; no money is moved.</p></div>
-    {accessQuery.isError ? <p role="alert">Could not check ledger access. <Button variant="outline" onClick={() => accessQuery.refetch()}>Retry</Button></p> : accessQuery.isPending ? <p role="status">Checking ledger access…</p> : access.invited ? <LedgerAccessPanel access={access} request={request} queryKey={queryKey} /> : !access.canView ? <p>You don’t have access to this ledger.</p> : <>
+    <div><h2 className="font-heading text-xl font-semibold">{access?.workspaceName ? `${access.workspaceName} · Accounting Ledger` : 'Accounting Ledger'}</h2><p className="text-sm text-muted-foreground">Shared with this {kind === 'business' ? 'business' : 'funded project'} team. Amounts are tracked in USD; no money is moved.</p></div>
+    {toolkitDenied ? <p role="alert">This workspace can’t be connected. Only its owner or a confirmed team member with ledger update permission can connect it.</p> : accessQuery.isError ? <p role="alert">Could not check ledger access. <Button variant="outline" onClick={() => accessQuery.refetch()}>Retry</Button></p> : accessQuery.isPending ? <p role="status">Checking ledger access…</p> : access.invited ? <LedgerAccessPanel access={access} request={request} queryKey={queryKey} /> : !access.canView ? <p>You don’t have access to this ledger.</p> : <>
     <p className="text-sm text-muted-foreground">{team.canUpdate ? 'You have update permission.' : 'View only. Update permission is granted by the workspace owner.'}</p>
     {ledger.isPending ? <p role="status">Loading ledger…</p> : ledger.isError ? <div role="alert">{denied ? 'You don’t have access to this ledger.' : <>Could not load the ledger. <Button variant="outline" onClick={() => ledger.refetch()}>Retry</Button></>}</div> :
       <Tabs defaultValue="dashboard" onValueChange={() => window.base44NativeBridge?.haptics?.selection()}>

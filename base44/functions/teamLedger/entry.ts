@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.67';
 import { errorResponse, findRecord, isIdentity, isProjectOwner, validId } from '../../shared/ledgerTeamAccess.ts';
-import { ledgerAccess, updateLedgerAccess } from './access.ts';
+import { canConnectToolkit, ledgerAccess, updateLedgerAccess } from './access.ts';
 import { ledgerSummary } from './ledgerSummary.ts';
 import { ledgerInput } from './ledgerInput.ts';
 import { ledgerAudit, ledgerReview } from './reporting.ts';
@@ -38,7 +38,8 @@ export default async function(req) {
     if (project && workspace.status !== 'funded') return errorResponse('Only funded projects have a ledger.', 403);
     const owner = project ? isProjectOwner(workspace, user) : isIdentity(workspace.owner_id, user);
     const access = await ledgerAccess(entities, scope, user, owner);
-    if (action === 'access') return Response.json(access.mine);
+    if (fields.toolkit === true && !canConnectToolkit(owner, access.row)) return errorResponse('Only the workspace owner or a confirmed member with ledger update permission can connect this toolkit.', 403);
+    if (action === 'access') return Response.json(fields.toolkit === true ? { ...access.mine, workspaceName: project ? workspace.title : workspace.name } : access.mine);
     if (rosterActions.includes(action)) return await updateLedgerAccess({ entities, scope, user, access, action, fields, path: `/${project ? 'Projects' : 'BusinessEntityProfile'}?id=${workspaceId}&tab=ledger` });
     if (!access.mine.canView) return errorResponse('Confirm team membership before opening this ledger.', 403);
     if (invoiceActions.includes(action)) return await handleInvoices({ entities, store, scope, journalScope: { scope }, issuer: String(project ? workspace.title : workspace.name).slice(0, 160), fields, canUpdate: access.mine.canUpdate });

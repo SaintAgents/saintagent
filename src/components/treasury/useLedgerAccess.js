@@ -5,6 +5,7 @@ export const teamLedgerKey = (kind, workspaceId, userId) => ['team-ledger', user
 export const ledgerAccessKey = (...args) => [...teamLedgerKey(...args), 'access'];
 export const ledgerRequest = async (kind, workspaceId, action, fields = {}) => (await base44.functions.invoke('teamLedger', { kind, workspaceId, action, ...fields })).data;
 export const showLedger = access => Boolean(access?.canView || access?.invited);
-export default function useLedgerAccess(kind, workspaceId, userId) {
-  return useQuery({ queryKey: ledgerAccessKey(kind, workspaceId, userId), queryFn: () => ledgerRequest(kind, workspaceId, 'access'), enabled: Boolean(workspaceId && userId), retry: false, gcTime: 0 });
+export default function useLedgerAccess(kind, workspaceId, userId, toolkit = false) {
+  const key = ledgerAccessKey(kind, workspaceId, userId);
+  return useQuery({ queryKey: toolkit ? [...key, 'toolkit'] : key, queryFn: () => ledgerRequest(kind, workspaceId, 'access', toolkit ? { toolkit } : {}), enabled: Boolean(workspaceId && userId), retry: false, gcTime: 0 });
 }

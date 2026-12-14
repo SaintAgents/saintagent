@@ -1,4 +1,5 @@
 import { errorResponse, isIdentity, isProjectOwner, validId } from '../../shared/ledgerTeamAccess.ts';
+import { toolkitGrant } from './access.ts';
 
 export async function searchLedgerWorkspaces(client, user, { kind, search = '', cursor }) {
   if (!['business', 'project'].includes(kind) || typeof search !== 'string' || search.length > 120 || (cursor != null && (typeof cursor !== 'object' || Array.isArray(cursor) || !['owned', 'granted'].every(key => cursor[key] === false || (typeof cursor[key] === 'string' && cursor[key].length <= 5000))))) {
@@ -10,7 +11,6 @@ export async function searchLedgerWorkspaces(client, user, { kind, search = '', 
   const conditions = project ? { status: 'funded' } : {};
   const term = search.trim();
   if (term) conditions[label] = { $regex: `(?i)${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}` };
-  const admin = user.role === 'admin';
   const identity = { $in: [user.id, user.email].filter(Boolean) };
   const ownerQuery = project ? { $or: [
     { claim_status: 'approved', claimed_by: identity },
@@ -20,14 +20,13 @@ export async function searchLedgerWorkspaces(client, user, { kind, search = '', 
   const grants = client.asServiceRole.entities.TeamLedgerAccess;
   const options = (sort, limit, after) => ({ sort, limit, ...(after ? { cursor: after } : {}) });
   const [owned, shared] = await Promise.all([
-    cursor?.owned === false ? null : table.filter({ ...conditions, ...(admin ? {} : ownerQuery) }, options(label, 20, cursor?.owned)),
-    admin || cursor?.granted === false ? null : grants.filter({ member_key: user.id, owner_grant: false, scope: { $regex: `^${kind}:[a-fA-F0-9]{24}$` }, status: { $in: ['confirmed', 'invited'] } }, options('scope', 40, cursor?.granted)),
+    cursor?.owned === false ? null : table.filter({ ...conditions, ...ownerQuery }, options(label, 20, cursor?.owned)),
+    cursor?.granted === false ? null : grants.filter({ member_key: user.id, owner_grant: false, scope: { $regex: `^${kind}:[a-fA-F0-9]{24}$` }, ...toolkitGrant }, options('scope', 40, cursor?.granted)),
   ]);
-  const toItem = (row, invited = false) => ({ id: row.id, label: row[label], kind, invited });
-  const items = (owned?.items || []).filter(row => admin || owner(row)).map(row => toItem(row));
+  const toItem = row => ({ id: row.id, label: row[label], kind });
+  const items = (owned?.items || []).filter(owner).map(toItem);
   if (shared?.items.length) {
     const scopes = [...new Set(shared.items.map(row => row.scope))];
-    const invitations = new Map(shared.items.map(row => [row.scope, row.status === 'invited']));
     const [workspacePage, totals] = await Promise.all([
       table.filter({ ...conditions, id: { $in: scopes.map(scope => scope.split(':')[1]).filter(validId) } }, { sort: label, limit: 40 }),
       grants.aggregate({ query: { member_key: user.id, owner_grant: false, scope: { $in: scopes } }, groupBy: 'scope' }),
@@ -35,7 +34,7 @@ export async function searchLedgerWorkspaces(client, user, { kind, search = '', 
     const allowed = new Set(totals.rows.filter(row => row.count === 1).map(row => row.scope));
     for (const row of workspacePage.items) {
       const scope = `${kind}:${row.id}`;
-      if (!owner(row) && allowed.has(scope)) items.push(toItem(row, invitations.get(scope)));
+      if (!owner(row) && allowed.has(scope)) items.push(toItem(row));
     }
   }
   const next = { owned: owned?.next_cursor || false, granted: shared?.next_cursor || false };

@@ -21,7 +21,7 @@ export default function LedgerAccessPanel({ access, request, queryKey }) {
   </div>;
   if (!allowed) return null;
   return <div className="space-y-4">
-    <p className="text-sm text-muted-foreground">Invite teammates to confirm their membership. Confirmed members can view this ledger; grant update permission separately to let them add or edit records.</p>
+    <p className="text-sm text-muted-foreground">Invite teammates to confirm their membership. Confirmed members can view this ledger. Grant update permission to let them connect it to the Business Accounting Toolkit and add or edit records.</p>
     <Button variant="outline" disabled={busy} onClick={() => submit('owner_update', { canUpdate: !access.canUpdate })}>{access.canUpdate ? 'Turn off my update access' : 'Enable my update access'}</Button>
     <LedgerMemberInvite busy={busy} onInvite={profileId => change.mutateAsync({ action: 'invite', profileId })} />
     {roster.isPending ? <p role="status">Loading ledger roster…</p> : roster.isError ? <p role="alert">Could not load the ledger roster. <Button variant="outline" onClick={() => roster.refetch()}>Retry</Button></p> : !roster.data.members.length ? <p>No teammates invited yet.</p> :

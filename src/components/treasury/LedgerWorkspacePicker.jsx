@@ -24,7 +24,7 @@ export default function LedgerWorkspacePicker({ userId, onSelect }) {
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger asChild><Button>Connect to a Business or Project</Button></DialogTrigger>
     <DialogContent data-readable-surface className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
-      <DialogHeader><DialogTitle>Connect to a Business or Project</DialogTitle><DialogDescription>Open a ledger you can access, or review a pending invitation. Your records stay in their own workspace.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Connect to a Business or Project</DialogTitle><DialogDescription>Connect a business or funded project you own, or one where the owner granted you ledger update permission.</DialogDescription></DialogHeader>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Workspace type">
         {[['business', 'Businesses'], ['project', 'Funded projects']].map(([key, label]) => <Button key={key} type="button" variant={kind === key ? 'default' : 'outline'} aria-pressed={kind === key} className={kind === key ? 'font-bold underline underline-offset-4' : ''} onClick={() => { if (kind !== key) { setKind(key); window.base44NativeBridge?.haptics?.selection(); } }}>{label}</Button>)}
       </div>
@@ -33,10 +33,10 @@ export default function LedgerWorkspacePicker({ userId, onSelect }) {
         {results.isError && <p role="alert">Couldn’t load workspaces. <Button variant="outline" onClick={() => results.isFetchNextPageError ? results.fetchNextPage() : results.refetch()}>Retry</Button></p>}
         {rows.length > 0 && <ul className="max-h-56 divide-y divide-border overflow-y-auto">{rows.map(row => <li key={row.id} className="py-1">
           <Button variant="ghost" className="h-auto min-h-10 w-full justify-between whitespace-normal text-left" onClick={() => { onSelect(row); setOpen(false); }}>
-            <span className="min-w-0 break-words">{row.label}</span>{row.invited && <span className="shrink-0 text-xs">Invitation pending</span>}
+            <span className="min-w-0 break-words">{row.label}</span>
           </Button>
         </li>)}</ul>}
-        {!results.isError && rows.length === 0 && <p role="status">{results.hasNextPage ? 'No matches on this page.' : 'No matching ledgers or invitations.'}</p>}
+        {!results.isError && rows.length === 0 && <p role="status">{results.hasNextPage ? 'No matches on this page.' : 'No eligible workspaces found.'}</p>}
         {results.hasNextPage && !results.isError && <Button variant="outline" disabled={results.isFetching} onClick={() => results.fetchNextPage()}>{results.isFetchingNextPage ? 'Loading…' : 'Load more'}</Button>}
       </>}
     </DialogContent>
