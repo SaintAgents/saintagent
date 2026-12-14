@@ -26,7 +26,7 @@ export default function AssistantSetup() {
       <div className="space-y-1 border-t pt-4">
         <h2 className="font-semibold">Take the Wheel &amp; Drive</h2>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft[navigationSetting] === true} disabled={draft.disabled} onChange={e => change({ [navigationSetting]: e.target.checked })} /> Allow navigation proposals</label>
-        <p className="text-sm text-muted-foreground">Off by default. When enabled, My Assistant can propose opening a supported SaintAgent page if its navigation tool is available. You must approve each proposal. It can’t click controls, fill forms, or submit changes.</p>
+        <p className="text-sm text-muted-foreground">Off by default. Enable and deploy this setting, then try “Take the wheel and open Projects” in My Assistant. You must approve before it opens a supported page. It can’t click controls, fill forms, or submit changes.</p>
       </div>
       <Button type="submit">Deploy</Button>{' '}<Button variant="outline" asChild><Link to="/CommandDeck">Command Deck</Link></Button>
       {status && <p role={failed ? 'alert' : 'status'}>{status}</p>}

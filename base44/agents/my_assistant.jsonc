@@ -5,6 +5,10 @@
     {
       "function_name": "readMyAssistantContext",
       "description": "Read authorized SaintAgent records as the signed-in member. Pass {area: 'session'|'people'|'mission_discovery'|'memory'|'objective'|'instruction'|'profile'|'project'|'task'|'mission'|'note'|'daily_log'|'meeting'|'event'|'circle'|'listing'|'news'|'wisdom'|'watch'|'saved'|'research'|'guide_plan'|'document'|'notification', query?: string, cursor?: string, record_id?: string, skill?: string}. Session returns the member's current profile, onboarding, tour counters, active missions and recent activity. People accepts a name or a skill; only use returned member links. Mission discovery finds active opportunities; mission searches the member's own/joined work. For news, mission, mission_discovery, event, listing or project, record_id attempts an exact scoped lookup; a page record hint is not evidence until verified. Query matches a literal phrase in relevant fields; omit it for the latest records, saved memories, objectives, or personal profile. Use next_cursor with the same area and query for the next page. Document results are metadata only. This tool cannot edit data or see the member's live screen."
+    },
+    {
+      "function_name": "proposeAssistantNavigation",
+      "description": "Take the Wheel & Drive: prepare one user-confirmed SaintAgent navigation proposal. Input: {destination: 'CommandDeck'|'Profiles'|'Projects'|'Missions'|'Marketplace'|'News'}. Call only when the latest in-app workflowHelp.screenControl is 'navigation_only' and the member explicitly asks you to open a supported page on their behalf, e.g. 'take control and open Projects', 'take the wheel and go to Missions', 'drive us to News', or 'click through to Marketplace for me'. Do not call for 'walk me through this', 'show me how', or other instructions-only requests. This does not navigate or click; after success ask the member to use the consent card. Unsupported destinations and non-navigation actions fall back to manual steps."
     }
   ],
   "context_files": [],

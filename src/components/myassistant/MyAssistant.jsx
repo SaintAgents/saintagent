@@ -120,7 +120,7 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
     if (!files.length && !selection && target && Object.hasOwn(routes, target)) { setInput(''); setTranscriptReady(false); navigate(routes[target]); return; }
     voice.stop();
     setInput('');
-    const driveRequestId = settings[navigationSetting] === true && !previewOnly ? window.crypto.randomUUID() : undefined;
+    const driveRequestId = driveEnabled ? window.crypto.randomUUID() : undefined;
     setDriveRequest(driveRequestId ? { id: driveRequestId, pageKey } : null);
     if (await chat.send(text, { page: currentPage, route: pathname.replace(/^(\/[^/]+)\/.+$/, '$1/:record'), view: getAssistantView(), recordHint, selectedText: selection || undefined, files, includeSnapshot: settings.includeSnapshot, driveRequestId })) {
       setSelected(null); setFiles([]); setFileError(''); setTranscriptReady(false);
@@ -143,7 +143,7 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
         {settings.briefing && <Button className="mx-3 mt-2 self-start" size="sm" disabled={chat.loading || chat.sending} onClick={() => send('Give me a daily briefing on my active objectives, projects and missions, with the next three priorities and any blockers visible in my records.')}>Daily briefing</Button>}
         {!!count.data?.objective && <Button className="mx-3 mt-2 self-start" size="sm" onClick={() => openWork('objective')}>Resume work · {count.data.objective} active</Button>}
         <AssistantMessages chat={chat} greeting={settings.greeting} onPrompt={send} voice={voice} onSupport={() => { voice.stop(); showSupport(); }} onReviewBio={setBioDraft} onSaveObjective={text => openWork('objective', text)} onProtocol={text => openWork('instruction', text)} />
-        {settings[navigationSetting] === true && !previewOnly && driveRequest?.pageKey === pageKey && <AssistantNavigationReview key={driveRequest.id} messages={chat.messages} requestId={driveRequest.id} />}
+        {driveEnabled && driveRequest?.pageKey === pageKey && <AssistantNavigationReview key={driveRequest.id} messages={chat.messages} requestId={driveRequest.id} />}
         {voice.voiceError && <p role="alert" className="px-3 text-xs">{voice.voiceError}</p>}
         {!voice.canListen && <p className="px-3 text-xs text-muted-foreground">Dictation is unavailable on this device. You can still type a message.</p>}
         {researchDraft && <div className="shrink-0 space-y-2 border-t p-2 text-xs">
