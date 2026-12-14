@@ -636,7 +636,8 @@ export default function ProjectDetailView({ project, onBack, currentUser, profil
       />
 
       <TaskDetailModal
-        task={selectedTask}
+        task={tasks.find(task => task.id === selectedTask?.id) || selectedTask}
+        canManageRecurrence={!!currentUser && (currentUser.role === 'admin' || project.created_by_id === currentUser.id || (!project.created_by_id && !!project.created_by && project.created_by === currentUser.email))}
         open={!!selectedTask}
         onClose={() => setSelectedTask(null)}
         currentUser={currentUser}

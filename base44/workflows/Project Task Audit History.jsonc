@@ -1,0 +1,44 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create",
+        "update",
+        "delete"
+      ],
+      "entity_name": "ProjectTask"
+    }
+  },
+  "name": "Project Task Audit History",
+  "description": "Records project task creation, edits and removal without storing task descriptions or comments in the audit trail.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "project_task_audit_history",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "record_event": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "recordProjectTaskHistory",
+            "args": {
+              "kind": "${ .trigger.event_type }",
+              "taskId": "${ .trigger.entity_id }",
+              "projectId": "${ .trigger.data.project_id // .trigger.old_data.project_id }",
+              "fields": "${ .trigger.changed_fields // [] }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Record task history"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -113,10 +113,53 @@
       },
       "default": [],
       "description": "Required skill keywords for this task"
+    },
+    "recurrence": {
+      "type": "object",
+      "rls": {
+        "create": false,
+        "update": false
+      },
+      "properties": {
+        "cadence": {
+          "type": "string",
+          "enum": [
+            "off",
+            "daily",
+            "weekly",
+            "monthly"
+          ]
+        },
+        "anchor": {
+          "type": "string"
+        },
+        "next": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "lease": {
+          "type": "number"
+        }
+      }
+    },
+    "recurrence_key": {
+      "type": "string",
+      "rls": {
+        "create": false,
+        "update": false
+      }
     }
   },
   "required": [
     "project_id",
     "title"
-  ]
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
 }

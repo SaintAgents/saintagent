@@ -16,6 +16,8 @@ import {
   Send, X, Upload, Download, Trash2, Edit, Save, Link2, Clock, Tag
 } from 'lucide-react';
 import SkillTagInput from './SkillTagInput';
+import TaskRecurrence from '@/components/projects/TaskRecurrence';
+import TaskSignoff from '@/components/projects/TaskSignoff';
 
 const DEPENDENCY_TYPE_LABELS = {
   FS: 'Finish→Start',
@@ -25,7 +27,7 @@ const DEPENDENCY_TYPE_LABELS = {
 };
 import { formatDistanceToNow } from 'date-fns';
 
-export default function TaskDetailModal({ task, open, onClose, currentUser, profile, allTasks = [] }) {
+export default function TaskDetailModal({ task, open, onClose, currentUser, profile, allTasks = [], canManageRecurrence }) {
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState({});
@@ -165,6 +167,10 @@ export default function TaskDetailModal({ task, open, onClose, currentUser, prof
 
         <ScrollArea className="max-h-[70vh] pr-4">
           <div className="space-y-6">
+            {open && !isEditing && <>
+              <TaskRecurrence key={`${task.id}:${task.due_date || ''}`} task={task} canManage={canManageRecurrence} />
+              <TaskSignoff key={task.id} task={task} user={currentUser} />
+            </>}
             {/* Task Info */}
             <div className="space-y-4">
               {isEditing ? (

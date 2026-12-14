@@ -24,6 +24,7 @@ import {
 import { format } from 'date-fns';
 import TaskDependencyManager, { isTaskBlocked, getBlockingTasks } from './TaskDependencyManager';
 import TaskDependencyGraph from './TaskDependencyGraph';
+import TaskDetailModal from '@/components/projects/TaskDetailModal';
 import TaskTimeTracker, { TimeTrackingSummary } from './TaskTimeTracker';
 import ProjectReportGenerator from './ProjectReportGenerator';
 import BottleneckAlertSettings from './BottleneckAlertSettings';
@@ -57,6 +58,8 @@ export default function ProjectTrackingModal({ project, onClose, currentUser, pr
   const [newTask, setNewTask] = useState({ title: '', description: '', due_date: '' });
   const [newComment, setNewComment] = useState('');
   const [editingDepsTask, setEditingDepsTask] = useState(null);
+  const [detailTaskId, setDetailTaskId] = useState(null);
+  const canManageRecurrence = !!currentUser && (currentUser.role === 'admin' || project.created_by_id === currentUser.id || (!project.created_by_id && !!project.created_by && project.created_by === currentUser.email));
   const [showReportGenerator, setShowReportGenerator] = useState(false);
   const [showAlertSettings, setShowAlertSettings] = useState(false);
   const queryClient = useQueryClient();
@@ -630,16 +633,9 @@ export default function ProjectTrackingModal({ project, onClose, currentUser, pr
                       <div className="flex items-center gap-3">
                         <Select 
                           value={task.status} 
-                          onValueChange={(val) => {
-                            if (val !== 'todo' && blocked) {
-                              // Can't start a blocked task
-                              return;
-                            }
-                            updateTaskMutation.mutate({ id: task.id, data: { status: val } });
-                          }}
-                          disabled={blocked && task.status === 'todo'}
+                          onValueChange={val => updateTaskMutation.mutate({ id: task.id, data: { status: val } })}
                         >
-                          <SelectTrigger className={`w-28 h-7 text-xs ${blocked && task.status === 'todo' ? 'opacity-50' : ''}`}>
+                          <SelectTrigger className="w-28 h-7 text-xs">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -652,9 +648,9 @@ export default function ProjectTrackingModal({ project, onClose, currentUser, pr
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             {blocked && <Lock className="w-3 h-3 text-amber-500 flex-shrink-0" />}
-                            <span className={`font-medium text-sm truncate ${task.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}`}>
+                            <button type="button" onClick={() => setDetailTaskId(task.id)} className={`truncate text-left text-sm font-medium underline-offset-2 hover:underline ${task.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}`}>
                               {task.title}
-                            </span>
+                            </button>
                           </div>
                           {blocked && blockingTasks.length > 0 && (
                             <div className="text-[10px] text-amber-600 dark:text-amber-400 mt-0.5">
@@ -840,6 +836,8 @@ export default function ProjectTrackingModal({ project, onClose, currentUser, pr
             </TabsContent>
           </ScrollArea>
         </Tabs>
+
+        {detailTaskId && <TaskDetailModal key={detailTaskId} task={tasks.find(task => task.id === detailTaskId)} open onClose={() => setDetailTaskId(null)} currentUser={currentUser} profile={profile} allTasks={tasks} canManageRecurrence={canManageRecurrence} />}
 
         {/* Dependency Manager Modal */}
         {editingDepsTask && (
