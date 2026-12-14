@@ -1112,6 +1112,12 @@ input, textarea, [contenteditable='true'] { -webkit-user-select: text; user-sele
 }
 @media (min-width: 768px) {
   #app-topbar { padding-inline: 1rem max(1rem, env(safe-area-inset-right, 0px)); }
+
+  /* Dim the surrounding toolbars, not the active popup or its controls. */
+  body:has([data-popup-focus]:not([data-state='closed']), [data-detail-focus])
+    :is(#app-topbar, #show-app-topbar, [data-deck-tour='appearance']):not(:active):not(:focus-visible):not(:has(:focus-visible)) {
+    opacity: .23;
+  }
 }
 .canopy-page:is(.pt-8, .pt-28) { padding-top: calc(7rem + env(safe-area-inset-top, 0px)); }
 .canopy-page.pt-8 { padding-top: calc(2rem + env(safe-area-inset-top, 0px)); }

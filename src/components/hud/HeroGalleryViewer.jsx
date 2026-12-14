@@ -117,7 +117,8 @@ export default function HeroGalleryViewer() {
   const isResonated = resonated[currentImage?.id];
 
   return (
-    <div 
+    <div
+      data-popup-focus
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-sm"
       onClick={handleClose}
     >
