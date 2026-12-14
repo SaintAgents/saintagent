@@ -1,4 +1,4 @@
-export const screenControlUnavailable = 'Screen control isn’t available in My Assistant. You can still get step-by-step guidance and make the clicks yourself.';
+export const screenControlUnavailable = 'Assistant navigation wasn’t enabled for this request. You can still get step-by-step guidance and make the clicks yourself.';
 
 export function assistantWorkflowIntent(text) {
   const request = text.trim();
