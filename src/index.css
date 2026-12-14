@@ -1038,6 +1038,15 @@ input, textarea, [contenteditable='true'] { -webkit-user-select: text; user-sele
   max-height: calc(100dvh - var(--assistant-top) - var(--assistant-bottom)) !important;
 }
 #sa-assistant-panel::before { display: none; }
+#sa-assistant-panel button[data-assistant-resize] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#sa-assistant-panel button[data-assistant-resize]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
 @media (min-width: 768px) {
   html:root #sa-assistant-panel[data-assistant-opacity] { opacity: var(--assistant-opacity) !important; }
 }

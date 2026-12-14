@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import AssistantTools from '@/components/myassistant/AssistantTools';
 import AssistantGreeting from '@/components/myassistant/AssistantGreeting';
 import AssistantTakeoverLinks from '@/components/myassistant/AssistantTakeoverLinks';
+import AssistantResizeHandles from '@/components/myassistant/AssistantResizeHandles';
 
 export default function AssistantWindow({ title, icon: Icon, accent, open, onClose, onMinimize, children, settings, change, onHelp, onSetup, fullControls, userId, offerDaily }) {
   const [full, setFull] = useState(false);
@@ -19,13 +20,13 @@ export default function AssistantWindow({ title, icon: Icon, accent, open, onClo
     return () => window.removeEventListener('resize', resetPosition);
   }, [open, hasPosition]);
   const placed = !full && position;
-  const toggleFull = () => { panel.current.style.removeProperty('width'); panel.current.style.removeProperty('height'); setFull(value => !value); };
+  const toggleFull = () => setFull(value => !value);
   const closeWindow = () => { setFull(false); setPosition(null); onClose(); };
   return createPortal(<section id="sa-assistant-panel" ref={panel} role="dialog" aria-label={title} data-readable-surface data-managed-position
     data-assistant-takeover={full ? '' : undefined} data-assistant-positioned={placed ? '' : undefined}
     data-assistant-opacity={fullControls && !full ? '' : undefined}
-    className={`fixed ${open ? 'flex' : 'hidden'} session-record-block min-h-0 flex-col overflow-hidden ${fullControls && settings.frameless ? 'border-0 shadow-none' : 'border shadow-2xl'} ${full ? '' : 'h-[35rem] rounded-xl md:h-[36rem] md:w-[27rem] md:resize'}`}
-    style={{ '--assistant-opacity': settings.opacity / 100, ...(placed ? { '--assistant-x': `${position.x}px`, '--assistant-y': `${position.y}px` } : {}) }}>
+    className={`fixed ${open ? 'flex' : 'hidden'} session-record-block min-h-0 flex-col overflow-hidden ${fullControls && settings.frameless ? 'border-0 shadow-none' : 'border shadow-2xl'} ${full ? '' : 'h-[35rem] rounded-xl md:h-[36rem] md:w-[27rem]'}`}
+    style={{ '--assistant-opacity': settings.opacity / 100, ...(placed ? { '--assistant-x': `${position.x}px`, '--assistant-y': `${position.y}px`, width: position.width, height: position.height } : {}) }}>
     <div className={`flex shrink-0 items-center gap-1 px-2 py-2 ${fullControls && settings.frameless ? '' : `border-t-4 border-b ${accent}`}`}>
       <div className={`flex min-w-0 flex-1 items-center gap-2 ${!full ? 'md:cursor-move md:touch-none' : ''}`}
         onPointerDown={e => {
@@ -39,7 +40,7 @@ export default function AssistantWindow({ title, icon: Icon, accent, open, onClo
           const start = drag.current;
           if (start?.id !== e.pointerId) return;
           const rect = panel.current.getBoundingClientRect();
-          setPosition({ x: Math.max(0, Math.min(window.innerWidth - rect.width, e.clientX - start.dx)), y: Math.max(0, Math.min(window.innerHeight - rect.height, e.clientY - start.dy)) });
+          setPosition(previous => ({ ...previous, x: Math.max(0, Math.min(document.documentElement.clientWidth - rect.width, e.clientX - start.dx)), y: Math.max(0, Math.min(window.innerHeight - rect.height, e.clientY - start.dy)) }));
         }}><Icon className="size-4 shrink-0" /><h2 className="truncate text-sm font-semibold">{title}</h2></div>
       {fullControls ? <>
         {open && !settings.disabled && <AssistantGreeting settings={settings} userId={userId} offerDaily={offerDaily} />}
@@ -53,5 +54,6 @@ export default function AssistantWindow({ title, icon: Icon, accent, open, onClo
     </div>
     {full && fullControls && <AssistantTakeoverLinks onNavigate={closeWindow} />}
     {children}
+    {open && !full && <AssistantResizeHandles panel={panel} onResize={setPosition} />}
   </section>, document.body);
 }
