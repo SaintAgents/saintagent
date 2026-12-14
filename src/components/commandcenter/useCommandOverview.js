@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { commandSources } from '@/components/commandcenter/commandSources';
+import { briefingErrorStatus, retryBriefingRead } from '@/components/commandcenter/briefingStatus';
+
+const briefingSources = new Set(['schedule','priorities','followups','opportunities']);
 
 export function commandDate(value) {
   const date = value && new Date(value.length === 10 ? `${value}T12:00:00` : value);
@@ -30,7 +33,9 @@ export function useCommandOverview(user) {
   const day = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   const d = { day, now:now.toISOString(), start:new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString(), end:new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).toISOString() };
   const results = useQueries({ queries:commandSources.map(source => ({
-    queryKey:['command-overview',user.id,source.id,day], staleTime:60000, retry:false,
+    queryKey:['command-overview',user.id,source.id,day],
+    staleTime:query => query.state.data?.failures?.length ? 0 : 60000,
+    retry:briefingSources.has(source.id) ? retryBriefingRead : false,
     queryFn:({ signal }) => enqueue(async () => {
       if (signal.aborted) throw signal.reason;
       const entity = base44.entities[source.entity], filter = source.list(user,d);
@@ -40,7 +45,8 @@ export function useCommandOverview(user) {
         source.metric || source.id === 'priorities' || source.unreadCount ? entity.count(source.unreadCount?.(user) || source.count?.(user,d) || filter) : Promise.resolve(null),
       ]);
       const items = Array.isArray(page.value) ? page.value : page.value?.items;
-      const failures = [page,count].filter(result => result.status === 'rejected').map(result => result.reason?.status ?? result.reason?.response?.status ?? 0);
+      if (page.status === 'rejected' && (count.status === 'rejected' || count.value == null)) throw page.reason;
+      const failures = [page,count].filter(result => result.status === 'rejected').map(result => briefingErrorStatus(result.reason));
       if (!Array.isArray(items) && page.status === 'fulfilled') failures.push(0);
       return { rows:Array.isArray(items) ? items.map(source.format) : previous?.rows ?? null,
         total:count.status === 'fulfilled' ? (Number.isFinite(count.value) ? count.value : null) : previous?.total ?? null,
