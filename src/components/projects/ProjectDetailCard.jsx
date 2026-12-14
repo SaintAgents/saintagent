@@ -17,7 +17,8 @@ import { cn } from '@/lib/utils';
 import ProjectEvaluationPanel from '@/components/evaluation/ProjectEvaluationPanel';
 import CoordinatorReviewPanel from '@/components/projects/CoordinatorReviewPanel';
 import ProjectTeamPanel from '@/components/projects/ProjectTeamPanel';
-import { canOpenProjectLedger, useProjectRoster } from '@/components/projects/useProjectRoster';
+import { useProjectRoster } from '@/components/projects/useProjectRoster';
+import useLedgerAccess, { showLedger } from '@/components/treasury/useLedgerAccess';
 import TeamLedger from '@/components/treasury/TeamLedger';
 import ProjectDiscussionPanel from '@/components/projects/ProjectDiscussionPanel';
 import ProjectUpdatePanel from '@/components/projects/ProjectUpdatePanel';
@@ -46,7 +47,10 @@ const STAGE_LABELS = {
 };
 
 export default function ProjectDetailCard({ project: initialProject }) {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('id') === initialProject?.id && params.get('tab') === 'ledger' ? 'ledger' : 'overview';
+  });
   const [editOpen, setEditOpen] = useState(false);
   const queryClient = useQueryClient();
 
@@ -87,7 +91,8 @@ export default function ProjectDetailCard({ project: initialProject }) {
   });
 
   const project = freshProject || initialProject;
-  const canOpenLedger = canOpenProjectLedger(project, currentUser, roster);
+  const { data: ledgerAccess } = useLedgerAccess('project', project.status === 'funded' ? project.id : null, currentUser?.id);
+  const canOpenLedger = showLedger(ledgerAccess);
 
   const statusConfig = STATUS_CONFIG[project.status] || STATUS_CONFIG.pending_review;
   const StatusIcon = statusConfig.icon;
@@ -173,7 +178,7 @@ export default function ProjectDetailCard({ project: initialProject }) {
       </div>
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={activeTab === 'ledger' && !canOpenLedger ? 'overview' : activeTab} onValueChange={setActiveTab}>
         <TabsList className="flex-wrap h-auto gap-1">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>

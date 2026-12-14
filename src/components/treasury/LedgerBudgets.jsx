@@ -14,10 +14,11 @@ const teamFields = [{ key: 'code', label: 'Cost center code', required: true, ma
 export default function LedgerBudgets({ data, team }) {
   const [editing, setEditing] = useState(null);
   const { projects, totalBudget, totalOut } = data;
-  const rows = projects.map(p => ({ id: p.id, cells: [p.code, p.name, p.lead, money(p.budget_cents), p.phase, money(p.spend), money(p.budget_cents - p.spend), p.notes, <Button variant="outline" size="sm" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}>Edit</Button>] }));
+  const canUpdate = !team || team.canUpdate;
+  const rows = projects.map(p => ({ id: p.id, cells: [p.code, p.name, p.lead, money(p.budget_cents), p.phase, money(p.spend), money(p.budget_cents - p.spend), p.notes, ...(canUpdate ? [<Button variant="outline" size="sm" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}>Edit</Button>] : [])] }));
   return <div className="space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">{team ? 'Create cost centers to track planned budgets and actual spending.' : 'Change allocations, leads, or phases for the workbook’s eight cost centers.'} Variance updates when journal entries are approved or verified.</p>{team && <Button onClick={() => setEditing({ phase: 'Planned', budget_cents: 0 })}>Add cost center</Button>}</div>
-    <LedgerTable headers={['Code', 'Project / Cost Center', 'Lead', 'Allocation', 'Phase', 'Actual Spend', 'Variance', 'Notes / Mandate', 'Action']} rows={rows} totals={['Total', '', '', money(totalBudget), '', money(totalOut), money(totalBudget - totalOut), '', '']} />
-    {editing && <LedgerEditor title={editing.id ? `Edit ${editing.name}` : 'Add cost center'} description="Changes are reflected in the executive dashboard." fields={team ? teamFields : fields} record={editing} entity={team?.budgets ?? budgets} refreshKey={team?.queryKey} onClose={() => setEditing(null)} />}
+    <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">{team ? 'Cost centers track planned budgets and actual spending.' : 'Change allocations, leads, or phases for the workbook’s eight cost centers.'} Variance updates when journal entries are approved or verified.</p>{team && canUpdate && <Button onClick={() => setEditing({ phase: 'Planned', budget_cents: 0 })}>Add cost center</Button>}</div>
+    <LedgerTable headers={['Code', 'Project / Cost Center', 'Lead', 'Allocation', 'Phase', 'Actual Spend', 'Variance', 'Notes / Mandate', ...(canUpdate ? ['Action'] : [])]} rows={rows} totals={['Total', '', '', money(totalBudget), '', money(totalOut), money(totalBudget - totalOut), '', ...(canUpdate ? [''] : [])]} />
+    {canUpdate && editing && <LedgerEditor title={editing.id ? `Edit ${editing.name}` : 'Add cost center'} description="Changes are reflected in the executive dashboard." fields={team ? teamFields : fields} record={editing} entity={team?.budgets ?? budgets} refreshKey={team?.queryKey} onClose={() => setEditing(null)} />}
   </div>;
 }

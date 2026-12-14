@@ -1,0 +1,58 @@
+{
+  "name": "TeamLedgerAccess",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string"
+    },
+    "member_key": {
+      "type": "string",
+      "maxLength": 320
+    },
+    "display_name": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "invited",
+        "confirmed"
+      ]
+    },
+    "can_update": {
+      "type": "boolean",
+      "default": false
+    },
+    "owner_grant": {
+      "type": "boolean",
+      "default": false
+    },
+    "invited_by_id": {
+      "type": "string"
+    },
+    "confirmed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "scope",
+    "member_key",
+    "display_name",
+    "status",
+    "can_update",
+    "owner_grant",
+    "invited_by_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

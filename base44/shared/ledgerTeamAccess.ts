@@ -5,7 +5,10 @@ export const findRecord = (entity, id) => entity.get(id).catch(missingAsNull);
 export const errorResponse = (error, status) => Response.json({ error }, { status });
 
 export function canManageProject(project, user) {
-  if (user.role === 'admin') return true;
+  return user.role === 'admin' || isProjectOwner(project, user);
+}
+
+export function isProjectOwner(project, user) {
   if (project.claim_status === 'approved' && project.claimed_by) return isIdentity(project.claimed_by, user);
   return isIdentity(project.owner_id, user) || project.created_by_id === user.id || isIdentity(project.created_by, user);
 }

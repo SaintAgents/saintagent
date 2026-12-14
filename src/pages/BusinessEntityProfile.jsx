@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { createPageUrl } from '@/utils';
 import BusinessDashboardTab from '@/components/business/BusinessDashboardTab';
 import TeamLedger from '@/components/treasury/TeamLedger';
+import useLedgerAccess, { showLedger } from '@/components/treasury/useLedgerAccess';
 import BusinessTeamTab from '@/components/business/BusinessTeamTab';
 import BusinessServicesTab from '@/components/business/BusinessServicesTab';
 import BusinessAnalyticsTab from '@/components/business/BusinessAnalyticsTab';
@@ -57,7 +58,7 @@ export default function BusinessEntityProfile() {
   const queryClient = useQueryClient();
   const [editOpen, setEditOpen] = useState(false);
   const [addMemberOpen, setAddMemberOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState(() => urlParams.get('tab') === 'ledger' ? 'ledger' : 'dashboard');
   const [copied, setCopied] = useState(false);
 
   const handleContact = () => {
@@ -107,6 +108,7 @@ export default function BusinessEntityProfile() {
     enabled: !!entityId
   });
 
+  const { data: ledgerAccess } = useLedgerAccess('business', entity?.id, currentUser?.id);
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -129,7 +131,7 @@ export default function BusinessEntityProfile() {
 
   const isOwner = currentUser?.email === entity.owner_id;
   const isTeamMember = entity.team_member_ids?.includes(currentUser?.email);
-  const canOpenLedger = Boolean(currentUser && (isOwner || isTeamMember || currentUser.role === 'admin' || entity.owner_id === currentUser.id || entity.team_member_ids?.includes(currentUser.id)));
+  const canOpenLedger = showLedger(ledgerAccess);
   const cat = CATEGORIES[entity.category] || CATEGORIES.other;
   const ver = VERIFICATION[entity.verification_level] || VERIFICATION.unverified;
   const impact = entity.impact_metrics || {};
@@ -277,7 +279,7 @@ export default function BusinessEntityProfile() {
         </div>
 
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <Tabs value={activeTab === 'ledger' && !canOpenLedger ? 'dashboard' : activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-6 flex-wrap">
             <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>

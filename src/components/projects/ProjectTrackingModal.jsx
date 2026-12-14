@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import ProjectVaultDocuments from '@/components/vault/ProjectVaultDocuments';
 import TeamLedger from '@/components/treasury/TeamLedger';
-import { canOpenProjectLedger, useProjectRoster } from '@/components/projects/useProjectRoster';
+import useLedgerAccess, { showLedger } from '@/components/treasury/useLedgerAccess';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
@@ -46,8 +46,8 @@ const TASK_STATUS_CONFIG = {
 };
 
 export default function ProjectTrackingModal({ project, onClose, currentUser, profile }) {
-  const { data: roster } = useProjectRoster(project.status === 'funded' ? project.id : null, currentUser);
-  const canOpenLedger = canOpenProjectLedger(project, currentUser, roster);
+  const { data: ledgerAccess } = useLedgerAccess('project', project.status === 'funded' ? project.id : null, currentUser?.id);
+  const canOpenLedger = showLedger(ledgerAccess);
   const [activeTab, setActiveTab] = useState('overview');
   const [showAddMilestone, setShowAddMilestone] = useState(false);
   const [showAddTask, setShowAddTask] = useState(null);
@@ -298,7 +298,7 @@ export default function ProjectTrackingModal({ project, onClose, currentUser, pr
           </div>
         </DialogHeader>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
+        <Tabs value={activeTab === 'ledger' && !canOpenLedger ? 'overview' : activeTab} onValueChange={setActiveTab} className="flex-1">
           <TabsList className="mx-4 h-auto flex-wrap justify-start bg-slate-100 dark:bg-slate-800">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="team">Team</TabsTrigger>
