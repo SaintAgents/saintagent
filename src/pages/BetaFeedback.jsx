@@ -39,7 +39,7 @@ export default function BetaFeedback() {
   const [expandedFeedback, setExpandedFeedback] = useState(null);
   const [newComment, setNewComment] = useState('');
 
-  const { data: currentUser } = useQuery({
+  const { data: currentUser, isPending: loadingUser } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me()
   });
@@ -181,11 +181,11 @@ export default function BetaFeedback() {
             </h1>
           </div>
           <p className="text-white/80">Help us improve by sharing your feedback</p>
+          <BetaTestTools userId={currentUser?.id} loadingUser={loadingUser} />
         </div>
       </div>
 
       <div className="max-w-3xl mx-auto px-6 pt-6">
-        {currentUser?.id && <BetaTestTools key={currentUser.id} userId={currentUser.id} />}
 
         {/* Bonus Period Banner */}
         {bonusActive && (
