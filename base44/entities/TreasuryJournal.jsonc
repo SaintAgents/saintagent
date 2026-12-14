@@ -1,0 +1,94 @@
+{
+  "name": "TreasuryJournal",
+  "type": "object",
+  "properties": {
+    "transaction_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "budget_id": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "Inflow",
+        "Outflow"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ]
+    },
+    "counterparty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "memo": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "amount_cents": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000000000
+    },
+    "approval": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Pending Dual-Sign",
+        "Approved",
+        "Verified",
+        "Rejected"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "blue",
+        "green",
+        "red"
+      ],
+      "default": "Draft"
+    },
+    "receipt_ref": {
+      "type": "string",
+      "maxLength": 240
+    }
+  },
+  "required": [
+    "transaction_date",
+    "budget_id",
+    "account_id",
+    "direction",
+    "counterparty",
+    "amount_cents",
+    "approval"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

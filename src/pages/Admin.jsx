@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { HERO_IMAGES } from '@/components/hud/HeroImageData';
@@ -138,6 +139,8 @@ export default function Admin() {
             </div>
           </div>
         </div>
+
+        {isAdmin && <Link to="/TreasuryLedger" className="mb-5 inline-flex min-h-10 items-center gap-2 border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"><FileText className="h-4 w-4" /> Treasury Ledger</Link>}
 
         {/* Admin Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">

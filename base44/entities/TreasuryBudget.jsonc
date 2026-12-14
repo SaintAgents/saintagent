@@ -1,0 +1,71 @@
+{
+  "name": "TreasuryBudget",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "lead": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "budget_cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000000000
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "Planned",
+        "Active",
+        "On Hold",
+        "Restricted",
+        "Completed"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "red",
+        "gray"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "code",
+    "name",
+    "lead",
+    "budget_cents",
+    "phase"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

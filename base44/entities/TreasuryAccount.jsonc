@@ -1,0 +1,60 @@
+{
+  "name": "TreasuryAccount",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "account_group": {
+      "type": "string",
+      "enum": [
+        "Revenue / Support",
+        "Operating Expense",
+        "Program Expense",
+        "Reserve / Other"
+      ]
+    },
+    "normal_balance": {
+      "type": "string",
+      "enum": [
+        "Credit",
+        "Debit"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "code",
+    "name",
+    "account_group",
+    "normal_balance"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
