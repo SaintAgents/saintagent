@@ -3,7 +3,7 @@ import { Map, Volume2, VolumeX, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buildPageWalkthrough } from '@/components/myassistant/pageWalkthrough';
 
-export default function AssistantWalkthrough({ page, voice }) {
+export default function AssistantWalkthrough({ page, voice, children }) {
   const [guide, setGuide] = useState(null);
   const narrated = useRef(false);
   const stop = useRef(voice.stop);
@@ -17,11 +17,14 @@ export default function AssistantWalkthrough({ page, voice }) {
     }
   }
   return <div className="shrink-0 border-b px-3 py-2">
-    <Button size="sm" type="button" variant="outline" aria-expanded={!!guide} onClick={() => {
-      const next = buildPageWalkthrough(page);
-      setGuide(next);
-      read(next);
-    }}><Map aria-hidden="true" /> Walkthrough</Button>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button size="sm" type="button" variant="outline" aria-expanded={!!guide} onClick={() => {
+        const next = buildPageWalkthrough(page);
+        setGuide(next);
+        read(next);
+      }}><Map aria-hidden="true" /> Walkthrough</Button>
+      {children}
+    </div>
     {guide && <section aria-label="Current page walkthrough" className="mt-2 max-h-[22dvh] space-y-1 overflow-auto">
       <div className="flex items-center gap-1">
         <h3 className="min-w-0 flex-1 text-sm font-semibold">{guide.title}</h3>

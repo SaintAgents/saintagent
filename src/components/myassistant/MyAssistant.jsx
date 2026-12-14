@@ -23,6 +23,7 @@ import useAssistantConversation from '@/components/myassistant/useAssistantConve
 import useAssistantVoice from '@/components/myassistant/useAssistantVoice';
 import AssistantConversationMode from '@/components/myassistant/AssistantConversationMode';
 import AssistantWalkthrough from '@/components/myassistant/AssistantWalkthrough';
+import AssistantScreenControl from '@/components/myassistant/AssistantScreenControl';
 import AssistantNavigationReview, { navigationSetting } from '@/components/myassistant/AssistantNavigationReview';
 import useAssistantView from '@/components/myassistant/useAssistantView';
 
@@ -140,7 +141,13 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
       {open && help && !supportOnly && !settings.disabled && <AssistantHelpPrompts onPick={prompt => { setInput(prompt); setHelp(false); show(); requestAnimationFrame(() => field.current?.focus()); }} />}
       <RightSideTabs currentPage={currentPage} readView={getAssistantView} visible={open && displayTab === 'support'} panelOpen={open} onOpen={showSupport} onClose={close} previewOnly={previewOnly} />
       {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <AssistantConversationMode onStart={voice.stop}>
-        <AssistantWalkthrough key={pageKey} page={currentPage} voice={voice} />
+        <AssistantWalkthrough key={pageKey} page={currentPage} voice={voice}>
+          {!previewOnly && <AssistantScreenControl enabled={driveEnabled} onToggle={() => {
+            if (driveEnabled) setDriveRequest(null);
+            saveSettings({ [navigationSetting]: !driveEnabled });
+            window.base44NativeBridge?.haptics?.selection?.();
+          }} />}
+        </AssistantWalkthrough>
         {settings.briefing && <Button className="mx-3 mt-2 self-start" size="sm" disabled={chat.loading || chat.sending} onClick={() => send('Give me a daily briefing on my active objectives, projects and missions, with the next three priorities and any blockers visible in my records.')}>Daily briefing</Button>}
         {!!count.data?.objective && <Button className="mx-3 mt-2 self-start" size="sm" onClick={() => openWork('objective')}>Resume work · {count.data.objective} active</Button>}
         <AssistantMessages chat={chat} greeting={settings.greeting} onPrompt={send} voice={voice} onSupport={() => { voice.stop(); showSupport(); }} onReviewBio={setBioDraft} onSaveObjective={text => openWork('objective', text)} onProtocol={text => openWork('instruction', text)} />
