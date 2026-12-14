@@ -185,10 +185,6 @@ export default function BetaFeedback() {
       </div>
 
       <div className="max-w-3xl mx-auto px-6 pt-6">
-        <div className="mb-4 flex justify-center">
-          <BetaTestTools userId={currentUser?.id} loadingUser={loadingUser} />
-        </div>
-
         {/* Bonus Period Banner */}
         {bonusActive && (
           <Card className="mb-4 border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-50 overflow-hidden">
@@ -242,6 +238,10 @@ export default function BetaFeedback() {
             </div>
           </CardContent>
         </Card>
+
+        <div className="mb-4 flex justify-center">
+          <BetaTestTools userId={currentUser?.id} loadingUser={loadingUser} />
+        </div>
 
         {/* Submit CTA */}
         <Card className="mb-6 border-violet-200 bg-violet-50/50">
