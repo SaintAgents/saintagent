@@ -11,7 +11,7 @@ import {
   BarChart3, Brain, Bot, Zap, Eye, EyeOff, Columns3, Mail, Calendar,
   ExternalLink, Send, FileBarChart
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import ContactCard from '@/components/crm/ContactCard';
 import ContactFormModal from '@/components/crm/ContactFormModal';
 import FederatedGraphView from '@/components/crm/FederatedGraphView';
@@ -62,6 +62,8 @@ export default function CRM() {
   const [compactCards, setCompactCards] = useState(false);
   const [visibleCount, setVisibleCount] = useState(50);
   const queryClient = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const contactId = params.get('contact');
 
   // Check for ?help in URL
   React.useEffect(() => {
@@ -82,6 +84,15 @@ export default function CRM() {
     enabled: !!currentUser?.email
   });
 
+  const linkedContact = useQuery({
+    queryKey: ['myContacts', currentUser?.email, 'detail', contactId],
+    queryFn: async () => (await base44.entities.Contact.filter({ id:contactId, owner_id:currentUser.email }, '-created_date', 1))[0] ?? null,
+    enabled: !!contactId && !!currentUser?.email,
+  });
+  const closeContact = () => {
+    setSelectedContact(null);
+    if (contactId) setParams(old => { const next = new URLSearchParams(old); next.delete('contact'); return next; }, { replace:true });
+  };
   const { data: federatedContacts = [] } = useQuery({
     queryKey: ['federatedContacts'],
     queryFn: () => base44.entities.Contact.filter({ is_federated: true, permission_level: { $ne: 'private' } }, '-quality_score', 500),
@@ -535,10 +546,15 @@ export default function CRM() {
         onClose={() => setHelpOpen(false)}
       />
 
+      {contactId && !linkedContact.data && <div className="fixed bottom-20 right-4 z-50 border bg-card p-4 text-card-foreground" role="status">
+        {linkedContact.isPending ? 'Opening contact…' : linkedContact.isError ? 'Couldn’t load the contact.' : 'This contact is no longer available.'}
+        {linkedContact.isError && <Button variant="ghost" onClick={() => linkedContact.refetch()}>Retry</Button>}
+        <Button variant="ghost" onClick={closeContact}>Dismiss</Button>
+      </div>}
       <ContactDetailModal
-        open={!!selectedContact}
-        onClose={() => setSelectedContact(null)}
-        contact={selectedContact}
+        open={!!(selectedContact || linkedContact.data)}
+        onClose={closeContact}
+        contact={selectedContact || linkedContact.data}
         onEdit={handleEdit}
       />
 

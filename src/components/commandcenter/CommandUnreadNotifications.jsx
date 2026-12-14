@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { commandSources } from '@/components/commandcenter/commandSources';
 import { commandDate } from '@/components/commandcenter/useCommandOverview';
+import CommandRecordAction from '@/components/commandcenter/CommandRecordAction';
 
 const activity = commandSources.find(source => source.id === 'activity');
 
@@ -15,6 +16,9 @@ export default function CommandUnreadNotifications({ user }) {
     }),
     getNextPageParam: page => page.has_more ? page.next_cursor ?? undefined : undefined,
     retry: false,
+    staleTime: 60000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
   const rows = query.data?.pages.flatMap(page => page.items.map(activity.format)) ?? [];
 
@@ -32,6 +36,7 @@ export default function CommandUnreadNotifications({ user }) {
         <small>{[commandDate(item.date), item.kind?.replaceAll('_', ' ')].filter(Boolean).join(' · ')}</small>
         {item.link ? <Link to={item.link}>{item.label}</Link> : <strong>{item.label}</strong>}
         {item.note && <p className="break-words">{item.note}</p>}
+        {item.action && <CommandRecordAction row={item} />}
       </li>)}
     </ul>}
     {query.hasNextPage && !query.isError && <div className="cc-pad">

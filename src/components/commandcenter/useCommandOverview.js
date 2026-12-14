@@ -3,6 +3,7 @@ import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { commandSources } from '@/components/commandcenter/commandSources';
 import { briefingErrorStatus, retryBriefingRead } from '@/components/commandcenter/briefingStatus';
+import useCommandLiveUpdates from '@/components/commandcenter/useCommandLiveUpdates';
 
 const briefingSources = new Set(['schedule','priorities','followups','opportunities']);
 
@@ -36,6 +37,7 @@ export function useCommandOverview(user) {
     queryKey:['command-overview',user.id,source.id,day],
     staleTime:query => query.state.data?.failures?.length ? 0 : 60000,
     retry:briefingSources.has(source.id) ? retryBriefingRead : false,
+    refetchOnWindowFocus:true, refetchOnReconnect:true,
     queryFn:({ signal }) => enqueue(async () => {
       if (signal.aborted) throw signal.reason;
       const entity = base44.entities[source.entity], filter = source.list(user,d);
@@ -48,19 +50,11 @@ export function useCommandOverview(user) {
       if (page.status === 'rejected' && (count.status === 'rejected' || count.value == null)) throw page.reason;
       const failures = [page,count].filter(result => result.status === 'rejected').map(result => briefingErrorStatus(result.reason));
       if (!Array.isArray(items) && page.status === 'fulfilled') failures.push(0);
-      return { rows:Array.isArray(items) ? items.map(source.format) : previous?.rows ?? null,
+      return { rows:Array.isArray(items) ? items.map(record => ({ id:record.id, ...source.format(record) })) : previous?.rows ?? null,
         total:count.status === 'fulfilled' ? (Number.isFinite(count.value) ? count.value : null) : previous?.total ?? null,
         more:Array.isArray(items) ? page.value?.has_more === true : previous?.more === true, failures };
     }),
     })) });
-  useEffect(() => {
-    let timer;
-    const stop = base44.entities.Notification.subscribe(event => {
-      if (event.data?.user_id !== user.email && event.data?.user_id !== user.id && event.type !== 'delete') return;
-      clearTimeout(timer);
-      timer = setTimeout(() => ['activity','opportunities'].forEach(id => client.invalidateQueries({ queryKey:['command-overview',user.id,id] })), 900);
-    });
-    return () => { clearTimeout(timer); stop(); };
-  }, [client,user.id,user.email]);
+  useCommandLiveUpdates(user);
   return { now, data:Object.fromEntries(commandSources.map((source,i) => [source.id,results[i]])) };
 }

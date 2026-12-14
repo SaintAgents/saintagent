@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from "@/lib/utils";
@@ -20,6 +21,8 @@ import { HeroGalleryTrigger } from '@/components/hud/HeroGalleryViewer';
 
 export default function Meetings() {
   const [tab, setTab] = useState('upcoming');
+  const [params] = useSearchParams();
+  const meetingId = params.get('meeting');
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [rescheduleMeeting, setRescheduleMeeting] = useState(null);
   const [bookingRequestOpen, setBookingRequestOpen] = useState(false);
@@ -34,9 +37,18 @@ export default function Meetings() {
   const { data: allMeetings = [], isLoading } = useQuery({
     queryKey: ['meetings'],
     queryFn: () => base44.entities.Meeting.list('-scheduled_time', 100),
+    enabled: !meetingId,
     staleTime: 60000,
   });
 
+  const linkedMeeting = useQuery({
+    queryKey: ['meetings', 'detail', currentUser?.id, meetingId],
+    queryFn: async () => {
+      const member = { $in:[currentUser.email,currentUser.id].filter(Boolean) };
+      return (await base44.entities.Meeting.filter({ id:meetingId, $or:[{ host_id:member },{ guest_id:member },{ rsvp_yes:member }] }, '-scheduled_time', 1))[0] ?? null;
+    },
+    enabled: !!meetingId && !!currentUser?.id,
+  });
   // Filter to only meetings where the current user is host or guest
   const meetings = allMeetings.filter(m =>
     m.host_id === currentUser?.email || m.guest_id === currentUser?.email ||
@@ -236,6 +248,11 @@ export default function Meetings() {
           </div>
         </div>
 
+        {meetingId ? <div className="space-y-3">
+          <Link to="/Meetings" className="text-sm underline">Back to all meetings</Link>
+          {linkedMeeting.data ? <MeetingCard meeting={linkedMeeting.data} currentUserId={[linkedMeeting.data.host_id, linkedMeeting.data.guest_id].includes(currentUser?.id) ? currentUser.id : currentUser?.email} onAction={handleAction} isCreatingZoom={creatingZoom === meetingId} /> : <p role="status">{linkedMeeting.isPending ? 'Opening meeting…' : linkedMeeting.isError ? 'Couldn’t load this meeting.' : 'This meeting is no longer available.'}</p>}
+          {linkedMeeting.isError && <Button variant="outline" onClick={() => linkedMeeting.refetch()}>Retry</Button>}
+        </div> : <>
         {/* Tabs */}
         <Tabs value={tab} onValueChange={setTab} className="mb-6">
           <TabsList className="w-full grid grid-cols-4 h-11 bg-white rounded-xl border">
@@ -357,6 +374,7 @@ export default function Meetings() {
             ))}
           </div>
         )}
+        </>}
       </div>
       <QuickCreateModal 
         open={quickCreateOpen}

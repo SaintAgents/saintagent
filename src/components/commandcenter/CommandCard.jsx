@@ -4,6 +4,7 @@ import { commandDate } from '@/components/commandcenter/useCommandOverview';
 import { openDeepDive } from '@/components/deepdive/deepDive';
 import { commandGuideSnapshot } from '@/components/commandcenter/commandGuideContext';
 import CommandContactQueries from '@/components/commandcenter/CommandContactQueries';
+import CommandRecordAction from '@/components/commandcenter/CommandRecordAction';
 export default function CommandCard({ source, result, card, expanded, onDragStart, onDrop, onCollapse }) {
   const { Icon } = source;
   const rows = result.data?.rows;
@@ -14,13 +15,13 @@ export default function CommandCard({ source, result, card, expanded, onDragStar
     {!card?.collapsed && <>
       <p>{source.source}</p>
       {result.isPending ? <p role="status" className="cc-loading">Loading records…</p> : !rows ? <p>Records are temporarily unavailable.</p> : !rows.length ? <p>{source.empty}</p> : <ul>
-        {rows.slice(0,expanded ? 8 : 3).map(({ label,date,link,note },i) => <li key={i}>
-          <div>{link ? <Link className="cc-record" to={link}>{label} <ArrowUpRight size={13} /></Link> : label}{expanded && note && <p>{note}</p>}</div>
-          {date && <small>{commandDate(date)}</small>}
+        {rows.slice(0,expanded ? 8 : 3).map((row,i) => <li key={row.id || i}>
+          <div>{row.link ? <Link className="cc-record" to={row.link}>{row.label} <ArrowUpRight size={13} /></Link> : row.label}{expanded && row.note && <p>{row.note}</p>}{row.action && <CommandRecordAction row={row} />}</div>
+          {row.date && <small>{commandDate(row.date)}</small>}
         </li>)}
       </ul>}
       {rows?.length > 0 && (result.data.more || rows.length > (expanded ? 8 : 3)) && <p><small>Open the workspace for more.</small></p>}
-      {result.dataUpdatedAt > 0 && rows && <p><small>Checked {commandDate(new Date(result.dataUpdatedAt).toISOString())}</small></p>}
+      {rows && (result.isError || result.data?.failures?.length > 0) ? <p role="status"><small>Refresh incomplete. Some records or totals may be out of date.</small></p> : result.dataUpdatedAt > 0 && rows ? <p><small>Checked {commandDate(new Date(result.dataUpdatedAt).toISOString())}</small></p> : null}
       {source.id === 'contacts' && <CommandContactQueries />}
     </>}
     <div className="cc-actions"><Link className="cc-action cc-card-button" to={source.path} title="Open workspace" aria-label="Open workspace"><span>Open workspace</span><ArrowUpRight size={15} /></Link>

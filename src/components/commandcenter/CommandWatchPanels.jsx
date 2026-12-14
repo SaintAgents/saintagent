@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarClock, ListChecks, Radio, ArrowUpRight } from 'lucide-react';
 import { commandDate } from '@/components/commandcenter/useCommandOverview';
+import CommandRecordAction from '@/components/commandcenter/CommandRecordAction';
 
 function Rows({ items, empty }) {
   return items.length ? <ul className="cc-rows">{items.map((row,i) => <li key={row.id || `${row.label}-${i}`} data-tone={row.tone}>
     <small>{row.caption || commandDate(row.date)}</small><Link to={row.link || row.path}>{row.label}<ArrowUpRight size={13} /></Link>
+    {row.action && <CommandRecordAction row={row} />}
   </li>)}</ul> : <p className="cc-pad">{empty}</p>;
 }
 const attention = [['priorities','Assigned task','/Planner'],['decisions','Meeting invitation','/Meetings'],['followups','CRM follow-up','/CRM']];
