@@ -1,0 +1,10 @@
+export const terms = { 'Due on Receipt': 0, 'Net 15': 15, 'Net 30': 30, 'Net 60': 60 };
+export const methods = ['ACH', 'Wire', 'Card', 'Check', 'Stablecoin'];
+export const bucketNames = ['Current', '1–30 Days Late', '31–60 Days Late', '61+ Days Late'];
+export const localDay = () => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+export const shiftDay = (date, amount) => { const next = new Date(Date.parse(date) + amount * 86400000); return Number.isFinite(next.getTime()) ? next.toISOString().slice(0, 10) : ''; };
+export const lateDays = (due, day) => Math.max(0, (Date.parse(day) - Date.parse(due)) / 86400000);
+export const bucketIndex = days => days === 0 ? 0 : days <= 30 ? 1 : days <= 60 ? 2 : 3;
+export const cents = value => /^\d+(\.\d{1,2})?$/.test(String(value)) ? Math.round(Number(value) * 100) : NaN;
+export const invoiceStatus = (invoice, day) => invoice.pending_journal_id ? 'Posting pending' : !invoice.balance_cents ? 'Paid' : invoice.balance_cents < invoice.total_cents ? 'Partially paid' : lateDays(invoice.due_date, day) ? 'Overdue' : 'Open';
+export const errorText = (error, fallback) => error?.response?.data?.error || fallback;

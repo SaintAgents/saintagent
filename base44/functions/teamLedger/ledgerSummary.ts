@@ -3,7 +3,7 @@ export async function ledgerSummary(store, scope) {
   const year = today.slice(0, 4);
   const posted = { approval: { $in: ['Approved', 'Verified'] }, transaction_date: { $lte: today } };
   const ytd = { ...posted, transaction_date: { $gte: `${year}-01-01`, $lte: today } };
-  const sumBy = (groupBy, extras = {}) => store.entry.aggregate({ groupBy, query: { scope, ...extras }, sum: ['amount_cents'], limit: 100 });
+  const sumBy = (groupBy, extras = {}) => store.entry.aggregate({ groupBy, query: { scope, ar_staging: { $ne: true }, ...extras }, sum: ['amount_cents'], limit: 100 });
   const [budgetPage, accountPage, all, incoming, outgoing, allocated] = await Promise.all([
     store.budget.filter({ scope }, { sort: 'code', limit: 100 }), store.account.filter({ scope }, { sort: 'code', limit: 100 }),
     sumBy('direction'), sumBy('budget_id', { ...posted, direction: 'Inflow' }), sumBy('budget_id', { ...posted, direction: 'Outflow' }),

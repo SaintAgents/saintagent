@@ -7,7 +7,7 @@ export async function ledgerAudit(store, scope, fields) {
   const { from, to, budgetId, accountId, approval, cursor } = fields;
   if (fields.missingReceipts != null && typeof fields.missingReceipts !== 'boolean') return errorResponse('Check the receipt filter.', 400);
   if ((from && !date(from)) || (to && !date(to)) || (from && to && from > to) || (budgetId && !validId(budgetId)) || (accountId && !validId(accountId)) || (approval && !approvals.includes(approval)) || (cursor != null && (typeof cursor !== 'string' || cursor.length > 5000))) return errorResponse('Check the audit filters.', 400);
-  const query = { ...scope };
+  const query = { ...scope, ar_staging: { $ne: true } };
   if (from || to) query.transaction_date = { ...(from ? { $gte: from } : {}), ...(to ? { $lte: to } : {}) };
   if (budgetId) query.budget_id = budgetId;
   if (accountId) query.account_id = accountId;
@@ -32,7 +32,7 @@ export async function ledgerReview(store, scope, core) {
   const [budgets, spend, draft, pending, missingReceipts] = await Promise.all([
     store.budget.filter(scope, { sort: 'code', limit: 100 }),
     store.entry.aggregate({ query: { ...scope, direction: 'Outflow', approval: { $in: ['Approved', 'Verified'] }, transaction_date: { $gte: start, $lte: today } }, groupBy: 'budget_id', sum: ['amount_cents'], limit: 100 }),
-    store.entry.count({ ...scope, approval: 'Draft' }),
+    store.entry.count({ ...scope, approval: 'Draft', ar_staging: { $ne: true } }),
     store.entry.count({ ...scope, approval: 'Pending Dual-Sign' }),
     store.entry.count({ ...scope, direction: 'Outflow', approval: { $ne: 'Rejected' }, $or: [{ receipt_ref: '' }, { receipt_ref: { $exists: false } }] }),
   ]);

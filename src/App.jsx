@@ -198,6 +198,7 @@ const AppRoutes = () => (
       <Route path="/TimeBank" element={<LayoutWrapper currentPageName="TimeBank"><TimeBank /></LayoutWrapper>} />
       <Route path="/AssistantSetup" element={<LayoutWrapper currentPageName="AssistantSetup"><AssistantSetup /></LayoutWrapper>} />
       <Route path="/TreasuryLedger" element={<LayoutWrapper currentPageName="TreasuryLedger"><TreasuryLedger /></LayoutWrapper>} />
+      <Route path="/AccountingLedger" element={<LayoutWrapper currentPageName="TreasuryLedger"><TreasuryLedger /></LayoutWrapper>} />
       <Route path="/ObservationDeck" element={<LayoutWrapper currentPageName="ObservationDeck"><ObservationDeck /></LayoutWrapper>} />
       <Route path="/MyCommandCenter" element={<LayoutWrapper currentPageName="MyCommandCenter"><MyCommandCenter /></LayoutWrapper>} />
       <Route path="/Watchlist" element={<LayoutWrapper currentPageName="Watchlist"><Watchlist /></LayoutWrapper>} />

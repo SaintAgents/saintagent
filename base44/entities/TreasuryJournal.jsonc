@@ -58,6 +58,28 @@
     "receipt_ref": {
       "type": "string",
       "maxLength": 240
+    },
+    "ar_managed": {
+      "type": "boolean"
+    },
+    "ar_staging": {
+      "type": "boolean"
+    },
+    "invoice_id": {
+      "type": "string"
+    },
+    "payment_key": {
+      "type": "string"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "ACH",
+        "Wire",
+        "Card",
+        "Check",
+        "Stablecoin"
+      ]
     }
   },
   "required": [
@@ -81,14 +103,32 @@
       }
     },
     "update": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.ar_managed": {
+            "$ne": true
+          }
+        }
+      ]
     },
     "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.ar_managed": {
+            "$ne": true
+          }
+        }
+      ]
     }
   }
 }

@@ -14,8 +14,9 @@ import LedgerVendors from '@/components/treasury/LedgerVendors';
 import LedgerExpenses from '@/components/treasury/LedgerExpenses';
 import LedgerForecast from '@/components/treasury/LedgerForecast';
 import LedgerGovernance from '@/components/treasury/LedgerGovernance';
+import LedgerInvoices from '@/components/treasury/LedgerInvoices';
 
-const tabs = [['dashboard', 'Dashboard', LedgerDashboard], ['budgets', 'Budgets', LedgerBudgets], ['journal', 'General Ledger', LedgerJournal], ['accounts', 'Chart of Accounts', LedgerAccounts], ['assistant', 'AI Ledger Assistant', LedgerAssistant], ['audit', 'Audit Export', LedgerAudit], ['expenses', 'Expenses', LedgerExpenses], ['vendors', 'Vendors', LedgerVendors], ['forecast', 'Cash Flow Forecast', LedgerForecast], ['governance', 'Governance', LedgerGovernance]];
+const tabs = [['dashboard', 'Dashboard', LedgerDashboard], ['budgets', 'Budgets', LedgerBudgets], ['journal', 'General Ledger', LedgerJournal], ['accounts', 'Chart of Accounts', LedgerAccounts], ['invoices', 'Invoices & AR', LedgerInvoices], ['assistant', 'AI Ledger Assistant', LedgerAssistant], ['audit', 'Audit Export', LedgerAudit], ['expenses', 'Expenses', LedgerExpenses], ['vendors', 'Vendors', LedgerVendors], ['forecast', 'Cash Flow Forecast', LedgerForecast], ['governance', 'Governance', LedgerGovernance]];
 
 export default function TeamLedger({ kind, workspaceId, userId }) {
   const queryKey = teamLedgerKey(kind, workspaceId, userId);
@@ -24,7 +25,7 @@ export default function TeamLedger({ kind, workspaceId, userId }) {
   const access = accessQuery.data;
   const ledger = useQuery({ queryKey: [...queryKey, 'summary'], queryFn: () => request('summary'), enabled: Boolean(access?.canView && !access.invited), retry: false, gcTime: 0 });
   const entity = type => ({ create: values => request('save', { type, values }), update: (recordId, values) => request('save', { type, recordId, values }) });
-  const team = { queryKey, canUpdate: access?.canUpdate === true, budgets: entity('budget'), accounts: entity('account'), journal: { ...entity('entry'), list: ({ cursor }) => request('entries', { cursor }) } };
+  const team = { queryKey, issuer: ledger.data?.issuer, canUpdate: access?.canUpdate === true, budgets: entity('budget'), accounts: entity('account'), journal: { ...entity('entry'), list: ({ cursor }) => request('entries', { cursor }) } };
   const denied = [401, 403, 404].includes(ledger.error?.status ?? ledger.error?.response?.status);
   return <section data-dark-contrast className="min-w-0 space-y-4 border border-border bg-card px-5 py-5">
     <div><h2 className="font-heading text-xl font-semibold">Accounting Ledger</h2><p className="text-sm text-muted-foreground">Shared with this {kind === 'business' ? 'business' : 'funded project'} team. Amounts are tracked in USD; no money is moved.</p></div>

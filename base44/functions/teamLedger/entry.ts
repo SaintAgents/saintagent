@@ -6,6 +6,7 @@ import { ledgerInput } from './ledgerInput.ts';
 import { ledgerAudit, ledgerReview } from './reporting.ts';
 import { listVendors, saveVendor, submitExpense } from './vendors.ts';
 import { governanceAction, governancePolicy } from './governance.ts';
+import { handleInvoices, invoiceActions } from './invoiceActions.ts';
 
 export default async function(req) {
   try {
@@ -16,14 +17,16 @@ export default async function(req) {
     const { kind, workspaceId, action, type, recordId, values, cursor } = fields;
     const report = action === 'audit' || action === 'review';
     const runReport = (store, scope) => action === 'audit' ? ledgerAudit(store, scope, fields) : ledgerReview(store, scope, client.integrations.Core);
-    if (kind === 'ggt_private' && report) {
+    if (kind === 'ggt_private' && (report || invoiceActions.includes(action))) {
       if (user.role !== 'admin') return errorResponse('The private treasury ledger is restricted to administrators.', 403);
       const { TreasuryBudget: budget, TreasuryAccount: account, TreasuryJournal: entry } = client.entities;
-      return await runReport({ budget, account, entry }, {});
+      if (report) return await runReport({ budget, account, entry }, {});
+      const entities = client.asServiceRole.entities;
+      return await handleInvoices({ entities, store: { budget: entities.TreasuryBudget, account: entities.TreasuryAccount, entry: entities.TreasuryJournal }, scope: 'ggt_private', journalScope: {}, issuer: 'Gaia Global Treasury', fields, canUpdate: true });
     }
     const governanceActions = ['governance', 'save_governance', 'sign_dual', 'reject_dual', 'review_queue'];
     const rosterActions = ['roster', 'invite', 'accept', 'decline', 'owner_update', 'permission', 'revoke'];
-    if (!['business', 'project'].includes(kind) || !validId(workspaceId) || !['summary', 'entries', 'save', 'access', 'audit', 'review', 'vendors', 'save_vendor', 'submit_expense', ...rosterActions, ...governanceActions].includes(action)) return errorResponse('Invalid ledger request.', 400);
+    if (!['business', 'project'].includes(kind) || !validId(workspaceId) || !['summary', 'entries', 'save', 'access', 'audit', 'review', 'vendors', 'save_vendor', 'submit_expense', ...rosterActions, ...governanceActions, ...invoiceActions].includes(action)) return errorResponse('Invalid ledger request.', 400);
     const project = kind === 'project';
     const [workspace] = await (project ? client.entities.Project : client.entities.BusinessEntity5D).filter({ id: workspaceId }, '-created_date', 1);
     if (!workspace) return errorResponse('Workspace not found.', 404);
@@ -36,6 +39,7 @@ export default async function(req) {
     if (action === 'access') return Response.json(access.mine);
     if (rosterActions.includes(action)) return await updateLedgerAccess({ entities, scope, user, access, action, fields, path: `/${project ? 'Projects' : 'BusinessEntityProfile'}?id=${workspaceId}&tab=ledger` });
     if (!access.mine.canView) return errorResponse('Confirm team membership before opening this ledger.', 403);
+    if (invoiceActions.includes(action)) return await handleInvoices({ entities, store, scope, journalScope: { scope }, issuer: String(project ? workspace.title : workspace.name).slice(0, 160), fields, canUpdate: access.mine.canUpdate });
     if (report) return await runReport(store, { scope });
     if (action === 'vendors') return await listVendors(store, scope);
     if (action === 'review_queue') {
@@ -45,11 +49,11 @@ export default async function(req) {
       return Response.json({ items, has_more: page.has_more, next_cursor: page.next_cursor });
     }
     if (governanceActions.includes(action)) return await governanceAction(entities, scope, user, access, fields);
-    if (action === 'summary') return Response.json(await ledgerSummary(store, scope));
+    if (action === 'summary') return Response.json({ ...await ledgerSummary(store, scope), issuer: project ? workspace.title : workspace.name });
     if (action === 'entries') {
       if (cursor != null && (typeof cursor !== 'string' || cursor.length > 5000)) return errorResponse('Invalid page.', 400);
-      const result = await store.entry.filter({ scope }, { sort: '-transaction_date', limit: 30, ...(cursor ? { cursor } : {}) });
-      const items = result.items.map(({ id, transaction_date, budget_id, account_id, direction, counterparty, memo, amount_cents, approval, receipt_ref, dual_sign, expense_kind }) => ({ id, transaction_date, budget_id, account_id, direction, counterparty, memo, amount_cents, approval, receipt_ref, dual_sign, expense_kind }));
+      const result = await store.entry.filter({ scope, ar_staging: { $ne: true } }, { sort: '-transaction_date', limit: 30, ...(cursor ? { cursor } : {}) });
+      const items = result.items.map(({ id, transaction_date, budget_id, account_id, direction, counterparty, memo, amount_cents, approval, receipt_ref, dual_sign, expense_kind, invoice_id }) => ({ id, transaction_date, budget_id, account_id, direction, counterparty, memo, amount_cents, approval, receipt_ref, dual_sign, expense_kind, invoice_id }));
       return Response.json({ items, has_more: result.has_more, next_cursor: result.next_cursor });
     }
     if (!access.mine.canUpdate) return errorResponse('You need update permission to change this ledger.', 403);
@@ -64,6 +68,7 @@ export default async function(req) {
     if (!input) return errorResponse('Check the required fields and select accounts and budgets from this ledger.', 400);
     if (!recordId && type !== 'entry' && await collection.count({ scope }) >= 100) return errorResponse('This ledger can hold up to 100 cost centers and 100 accounts.', 409);
     if (type === 'entry') {
+      if (existing?.invoice_id) return errorResponse('Invoice payments cannot be edited as manual entries.', 409);
       if (existing?.dual_sign) return errorResponse('This entry is locked by dual-sign review.', 409);
       const policy = input.direction === 'Outflow' ? await governancePolicy(entities, scope) : undefined;
       if (policy?.threshold_cents > 0 && input.amount_cents >= policy.threshold_cents && ['Pending Dual-Sign', 'Approved', 'Verified'].includes(input.approval)) {

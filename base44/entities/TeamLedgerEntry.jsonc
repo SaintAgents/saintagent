@@ -78,6 +78,25 @@
         "type": "string"
       },
       "maxItems": 2
+    },
+    "ar_staging": {
+      "type": "boolean"
+    },
+    "invoice_id": {
+      "type": "string"
+    },
+    "payment_key": {
+      "type": "string"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "ACH",
+        "Wire",
+        "Card",
+        "Check",
+        "Stablecoin"
+      ]
     }
   },
   "required": [

@@ -22,7 +22,7 @@ export async function loadLedger() {
     budgets.list({ sort: 'code', limit: 100 }), accounts.list({ sort: 'code', limit: 100 }), budgets.aggregate({ sum: ['budget_cents'] }),
     sums('budget_id', 'Inflow', posted), sums('budget_id', 'Outflow', posted),
     sums('account_id', 'Inflow', ytd), sums('account_id', 'Outflow', ytd),
-    journal.aggregate({ groupBy: 'direction', sum: ['amount_cents'] }),
+    journal.aggregate({ groupBy: 'direction', query: { ar_staging: { $ne: true } }, sum: ['amount_cents'] }),
   ]);
   const asMap = (result, key) => new Map(result.rows.map(row => [row[key], row.sum_amount_cents]));
   const inflows = asMap(projectIn, 'budget_id'), outflows = asMap(projectOut, 'budget_id');

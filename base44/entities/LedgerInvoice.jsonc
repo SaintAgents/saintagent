@@ -1,0 +1,119 @@
+{
+  "name": "LedgerInvoice",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string"
+    },
+    "invoice_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "issuer": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "client_name": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "client_email": {
+      "type": "string",
+      "maxLength": 254
+    },
+    "issue_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "terms": {
+      "type": "string",
+      "enum": [
+        "Due on Receipt",
+        "Net 15",
+        "Net 30",
+        "Net 60"
+      ]
+    },
+    "budget_id": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1500
+    },
+    "line_items": {
+      "type": "array",
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unit_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "line_cents": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "description",
+          "quantity",
+          "unit_cents",
+          "line_cents"
+        ]
+      }
+    },
+    "total_cents": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "balance_cents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "pending_journal_id": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "required": [
+    "scope",
+    "invoice_number",
+    "issuer",
+    "client_name",
+    "issue_date",
+    "due_date",
+    "terms",
+    "budget_id",
+    "account_id",
+    "line_items",
+    "total_cents",
+    "balance_cents"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}
