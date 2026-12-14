@@ -213,7 +213,7 @@ export default function VideoBackgroundToolbar({ theme, onThemeToggle, currentPa
           backdropFilter: 'blur(16px)',
           ...(dragPos
             ? { left: dragPos.left, top: dragPos.top }
-            : { bottom: 16, left: '50%', transform: 'translateX(-50%)' }),
+            : { bottom: 'calc(16px + var(--floating-toolbar-lift, 0px))', left: '50%', transform: 'translateX(-50%)' }),
         }}
       >
         {/* Drag Handle */}
@@ -401,7 +401,7 @@ export default function VideoBackgroundToolbar({ theme, onThemeToggle, currentPa
             backdropFilter: 'blur(16px)',
             ...(dragPos
               ? { left: 'var(--drag-panel-left)', top: 'var(--drag-panel-top)', bottom: 'var(--drag-panel-bottom)', maxHeight: 'var(--drag-panel-height)' }
-              : { bottom: 64, left: '50%', transform: 'translateX(-50%)' }),
+              : { bottom: 'calc(64px + var(--floating-toolbar-lift, 0px))', left: '50%', transform: 'translateX(-50%)' }),
           }}
         >
           <div>
