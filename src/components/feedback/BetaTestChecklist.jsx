@@ -37,7 +37,7 @@ export default function BetaTestChecklist({ userId }) {
   if (query.isPending) return <p role="status">Loading your checklist…</p>;
   if (query.isError) return <div role="alert">Could not load your checklist. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button></div>;
   return <div className="space-y-3">
-    <p className="text-sm">Open pages in a new tab, check them off after testing, and use Notes &amp; report to send an issue privately. Some checks require a specific role, record, or invite.</p>
+    <p className="text-sm">Open pages in a new tab and check them off after testing. Expand Details for instructions, notes, or to report an issue privately. Some checks require a specific role, record, or invite.</p>
     <div className="space-y-1"><p role="status" className="text-sm font-semibold">{complete} of {betaTestItems.length} checks complete ({percent}%)</p><Progress aria-label="Beta test progress" value={percent} /></div>
     {mutation.isError && <p role="alert" className="text-sm">Could not save the checklist change. Please try again.</p>}
     <div className="max-h-[65dvh] space-y-2 overflow-y-auto overscroll-contain pr-1">
