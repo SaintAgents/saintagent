@@ -5,8 +5,9 @@ import useLiveAssistantCall from '@/components/myassistant/useLiveAssistantCall'
 import { useLocation, useNavigate } from 'react-router-dom';
 import { assistantPageIntent, assistantPageLabel } from '@/components/myassistant/assistantPageIntent';
 import AssistantPageApproval from '@/components/myassistant/AssistantPageApproval';
+import AssistantControlReview from '@/components/myassistant/AssistantControlReview';
 
-export default function AssistantConversationMode({ children, onStart, driveEnabled, control, navigationEnabled }) {
+export default function AssistantConversationMode({ children, onStart, driveEnabled, control, navigationEnabled, pageControl }) {
   const [show, setShow] = useState(false);
   const launch = useRef(null);
   const transcript = useRef(null);
@@ -23,7 +24,9 @@ export default function AssistantConversationMode({ children, onStart, driveEnab
   const call = useLiveAssistantCall(text => {
     if (!navigationEnabled) return;
     const intent = assistantPageIntent(text);
+    if (!intent?.destination && pageControl.request(text)) { setProposal(null); setFeedback(''); return; }
     if (!intent) return;
+    pageControl.clear();
     setProposal(null);
     if (intent.review) {
       setFeedback(!driveEnabled ? 'Turn on Take Control to request page navigation.' : !intent.destination ? 'Name a page, for example: “Take control and open Projects.”' : '');
@@ -35,8 +38,8 @@ export default function AssistantConversationMode({ children, onStart, driveEnab
     const log = transcript.current;
     if (log) log.scrollTop = log.scrollHeight;
   }, [call.captions]);
-  function start() { onStart(); setProposal(null); setFeedback(''); setShow(true); void call.start(); }
-  function back() { call.stop('ready'); setShow(false); requestAnimationFrame(() => launch.current?.focus()); }
+  function start() { onStart(); pageControl.clear(); setProposal(null); setFeedback(''); setShow(true); void call.start(); }
+  function back() { pageControl.clear(); call.stop('ready'); setShow(false); requestAnimationFrame(() => launch.current?.focus()); }
   return <>
     <audio ref={call.playback} autoPlay playsInline hidden />
     {!show ? <>
@@ -54,6 +57,7 @@ export default function AssistantConversationMode({ children, onStart, driveEnab
         {call.captions.assistant && <p className="whitespace-pre-wrap break-words"><strong>My Assistant:</strong> {call.captions.assistant}</p>}
       </div>
       {control}
+      {call.status === 'live' && <AssistantControlReview control={pageControl} />}
       {feedback && <p role="status" className="text-sm">{feedback}</p>}
       {call.status === 'live' && driveEnabled && proposal?.key === key && <AssistantPageApproval destination={proposal.destination}
         onApprove={() => openPage(proposal.destination)} onCancel={() => { setProposal(null); setFeedback('Navigation cancelled.'); }} />}

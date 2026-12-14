@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ClipboardList, ArrowLeft, ArrowRight, Send, Loader2, ChevronLeft, AlertCircle } from "lucide-react";
 import { createPageUrl } from "@/utils";
+import { pageSubmitReview } from '@/components/myassistant/currentPageControls';
 
 import IntakeStepIndicator from "@/components/projects/intake/IntakeStepIndicator";
 import IntakeStepBasicInfo from "@/components/projects/intake/IntakeStepBasicInfo";
@@ -223,6 +224,9 @@ export default function ProjectCreate() {
                   size="sm"
                   className="bg-emerald-600 hover:bg-emerald-700"
                   onClick={handleSubmit}
+                  ref={node => { if (node) pageSubmitReview.set(node, Object.entries(formData)
+                    .filter(([, value]) => Array.isArray(value) ? value.length > 0 : Boolean(value))
+                    .map(([key, value]) => [key === 'title' ? 'Project name' : key.replaceAll('_', ' '), /_urls?$/.test(key) && key !== 'website_url' ? 'Attached' : String(value)])); }}
                   disabled={!canProceed() || createMutation.isPending || atProjectLimit}
                 >
                   {createMutation.isPending ? (

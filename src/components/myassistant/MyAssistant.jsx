@@ -28,6 +28,8 @@ import AssistantNavigationReview, { navigationSetting } from '@/components/myass
 import useAssistantView from '@/components/myassistant/useAssistantView';
 import { assistantPageIntent } from '@/components/myassistant/assistantPageIntent';
 import AssistantPageApproval from '@/components/myassistant/AssistantPageApproval';
+import AssistantControlReview from '@/components/myassistant/AssistantControlReview';
+import useAssistantPageControl from '@/components/myassistant/useAssistantPageControl';
 
 const icons = { sparkles: Sparkles, compass: Compass, star: Star, brain: Brain, eye: Eye };
 const accents = { primary: 'border-t-primary', secondary: 'border-t-secondary', accent: 'border-t-accent' };
@@ -64,7 +66,8 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
   const recordHint = /^(MissionDetail|EventDetail|ListingDetail|News|ProjectTrack)$/i.test(currentPage) && /^[\w-]{1,100}$/.test(id || '') ? id : undefined;
   const displayTab = supportOnly || settings.disabled ? 'support' : tab;
   const driveEnabled = settings[navigationSetting] === true && !previewOnly;
-  useEffect(() => { setDriveRequest(null); }, [pageKey, displayTab, driveEnabled]);
+  const pageControl = useAssistantPageControl(driveEnabled, pageKey);
+  useEffect(() => { setDriveRequest(null); pageControl.clear(); }, [pageKey, displayTab, driveEnabled]);
   const field = useRef(null);
   const launcher = useRef(null);
   const focusInput = useRef(false);
@@ -77,7 +80,7 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
     return Object.fromEntries(rows.map(row => [row.kind, row.count]));
   } });
   function show(focus = true) { focusInput.current = focus; setActivated(true); setOpen(true); setTab('chat'); }
-  function close() { setDriveRequest(null); voice.stop(); setOpen(false); requestAnimationFrame(() => launcher.current?.focus()); }
+  function close() { setDriveRequest(null); pageControl.clear(); voice.stop(); setOpen(false); requestAnimationFrame(() => launcher.current?.focus()); }
   useEffect(() => {
     if (!supportOnly && !autoOpened.has(userId)) { autoOpened.add(userId); if (settings.autoOpen && !settings.disabled) show(false); }
   }, [userId, supportOnly]);
@@ -120,6 +123,11 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
     const text = raw.trim();
     if (!text || chat.sending || chat.loading || settings.disabled || supportOnly) return;
     const intent = !previewOnly && !files.length && !selection && assistantPageIntent(text);
+    if (!previewOnly && !files.length && !selection && !intent?.destination && pageControl.request(text)) {
+      setDriveRequest(null); voice.stop(); setInput(''); setTranscriptReady(false);
+      return;
+    }
+    pageControl.clear();
     if (intent) {
       voice.stop(); setInput(''); setTranscriptReady(false);
       if (intent.review) {
@@ -153,13 +161,14 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
       </div>}
       {open && help && !supportOnly && !settings.disabled && <AssistantHelpPrompts onPick={prompt => { setInput(prompt); setHelp(false); show(); requestAnimationFrame(() => field.current?.focus()); }} />}
       <RightSideTabs currentPage={currentPage} readView={getAssistantView} visible={open && displayTab === 'support'} panelOpen={open} onOpen={showSupport} onClose={close} previewOnly={previewOnly} />
-      {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <AssistantConversationMode onStart={voice.stop} driveEnabled={driveEnabled} control={control} navigationEnabled={!previewOnly}>
+      {open && displayTab !== 'support' && (displayTab === 'chat' && !settings.disabled ? bioDraft !== null ? <AssistantBioReview draft={bioDraft} onClose={() => setBioDraft(null)} /> : <AssistantConversationMode onStart={() => { voice.stop(); setDriveRequest(null); }} driveEnabled={driveEnabled} control={control} navigationEnabled={!previewOnly} pageControl={pageControl}>
         <AssistantWalkthrough key={pageKey} page={currentPage} voice={voice}>{control}</AssistantWalkthrough>
         {settings.briefing && <Button className="mx-3 mt-2 self-start" size="sm" disabled={chat.loading || chat.sending} onClick={() => send('Give me a daily briefing on my active objectives, projects and missions, with the next three priorities and any blockers visible in my records.')}>Daily briefing</Button>}
         {!!count.data?.objective && <Button className="mx-3 mt-2 self-start" size="sm" onClick={() => openWork('objective')}>Resume work · {count.data.objective} active</Button>}
         <AssistantMessages chat={chat} greeting={settings.greeting} onPrompt={send} voice={voice} onSupport={() => { voice.stop(); showSupport(); }} onReviewBio={setBioDraft} onSaveObjective={text => openWork('objective', text)} onProtocol={text => openWork('instruction', text)} />
         {driveRequest?.pageKey === pageKey && (driveRequest.hint ? <p role="status" className="px-3 py-2 text-sm">{driveRequest.hint}</p> : driveEnabled && (driveRequest.destination ? <AssistantPageApproval destination={driveRequest.destination}
           onApprove={() => { setDriveRequest(null); navigate(`/${driveRequest.destination}`); }} onCancel={() => setDriveRequest({ pageKey, hint: 'Navigation cancelled.' })} /> : <AssistantNavigationReview key={driveRequest.id} messages={chat.messages} requestId={driveRequest.id} />))}
+        <AssistantControlReview control={pageControl} />
         {voice.voiceError && <p role="alert" className="px-3 text-xs">{voice.voiceError}</p>}
         {!voice.canListen && <p className="px-3 text-xs text-muted-foreground">Dictation is unavailable on this device. You can still type a message.</p>}
         {researchDraft && <div className="shrink-0 space-y-2 border-t p-2 text-xs">

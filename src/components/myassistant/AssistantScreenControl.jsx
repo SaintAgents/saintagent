@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-const explanation = 'Say or type “Take control and open Projects” to get an approval button. Take Control only proposes opening SaintAgent pages. It can’t see your screen, click controls, fill forms, or submit changes. Direct commands like “Open Projects” don’t need Take Control.';
+const explanation = 'Say or type “List page controls”, “Click Next”, “Fill Project Name with Community Garden”, or “Submit for Review”. Take Control matches supported controls on the current page and asks you to approve each action. Hidden, sensitive, and unsupported controls need to be handled manually.';
 
 export default function AssistantScreenControl({ enabled, onToggle }) {
   const [helpOpen, setHelpOpen] = useState(false);
