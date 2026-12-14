@@ -1,4 +1,5 @@
 import React from "react";
+import RecordKeepActions from '@/components/watch/RecordKeepActions';
 import { deepDiveTarget } from '@/components/deepdive/deepDiveTargets';
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -56,7 +57,8 @@ export default function ProjectMiniCard({ project, onClick }) {
     : null;
 
   return (
-    <button {...deepDiveTarget('project', project.id, project.title)} onClick={onClick} className="text-left w-full">
+    <div className="min-w-0">
+    <button type="button" {...deepDiveTarget('project', project.id, project.title)} onClick={onClick} className="text-left w-full">
       <Card className="hover:shadow-md transition-shadow border-slate-200">
         <CardHeader className="pb-2">
           <div className="flex items-start justify-between gap-2">
@@ -171,6 +173,8 @@ export default function ProjectMiniCard({ project, onClick }) {
           <ProjectCardFooter project={project} />
         </CardContent>
       </Card>
-    </button>);
+    </button>
+    <RecordKeepActions type="project" id={project.id} title={project.title} watchAndPinOnly />
+    </div>);
 
 }

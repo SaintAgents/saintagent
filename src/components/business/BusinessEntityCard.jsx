@@ -1,4 +1,5 @@
 import React from 'react';
+import RecordKeepActions from '@/components/watch/RecordKeepActions';
 import { deepDiveTarget } from '@/components/deepdive/deepDiveTargets';
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -116,6 +117,7 @@ export default function BusinessEntityCard({ entity, featured = false }) {
           </div>
           <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-violet-600 transition-colors" />
         </div>
+        <RecordKeepActions type="organization" id={entity.id} title={entity.name} watchAndPinOnly />
       </div>
     </div>
   );

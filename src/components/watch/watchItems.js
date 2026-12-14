@@ -6,6 +6,7 @@ export const types = {
   organization: { entity: 'BusinessEntity5D', page: 'BusinessEntityProfile', label: 'Organization', field: 'business_id' },
   listing: { entity: 'Listing', page: 'ListingDetail', label: 'Listing', field: 'listing_id' },
   mission: { entity: 'Mission', page: 'MissionDetail', label: 'Mission', field: 'mission_id' },
+  circle: { entity: 'Circle', page: 'Circles', param: 'group', label: 'Circle', field: 'circle_id' },
   person: { entity: 'UserProfile', label: 'Person', field: 'profile_id' },
   rights_asset: { entity: 'DRXAsset', label: 'Rights asset', field: 'asset_id' },
   research: { entity: 'WorkspaceReference', label: 'Research card', field: 'research_id' },
@@ -15,7 +16,10 @@ export const typeLabel = type => types[type]?.label || type.replace(/[_-]/g, ' '
 export const watchKey = owner => ['watch-items', owner];
 export const activeWatches = owner => ({ created_by_id: owner, active: true });
 export const itemKey = item => JSON.stringify([item.item_type, item.record_id]);
-export const itemPath = item => types[item.item_type]?.page ? `/${types[item.item_type].page}?id=${encodeURIComponent(item.record_id)}` : safePath(item.route) ? item.route : '';
+export const itemPath = item => {
+  const type = types[item.item_type];
+  return type?.page ? `/${type.page}?${type.param ?? 'id'}=${encodeURIComponent(item.record_id)}` : safePath(item.route) ? item.route : '';
+};
 export const watchDate = date => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date));
 const pending = new Map();
 

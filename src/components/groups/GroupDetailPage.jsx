@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import RecordKeepActions from '@/components/watch/RecordKeepActions';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from "@/lib/utils";
@@ -145,6 +146,7 @@ export default function GroupDetailPage({ circle, user, onBack }) {
       <div className="bg-white border-b px-6 py-3">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-3 text-sm">
           {isMember && <CircleShareLink circleId={circle.id} />}
+          <RecordKeepActions type="circle" id={circle.id} title={circle.name} watchAndPinOnly />
           <span className="flex items-center gap-1.5 text-slate-600">
             <Users className="w-4 h-4" />
             {circle.member_count || 0} members

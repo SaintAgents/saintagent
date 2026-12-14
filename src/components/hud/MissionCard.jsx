@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import RecordKeepActions from '@/components/watch/RecordKeepActions';
 import { deepDiveTarget } from '@/components/deepdive/deepDiveTargets';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,7 @@ export default function MissionCard({ mission, onAction, variant = "default", on
 
   if (variant === "compact") {
     return (
+      <div>
       <div
         {...deepDiveTarget('mission', mission.id, mission.title)}
         className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-violet-50 to-purple-50 border border-violet-100 hover:border-violet-200 cursor-pointer transition-all"
@@ -68,6 +70,8 @@ export default function MissionCard({ mission, onAction, variant = "default", on
           </div>
         </div>
         <ChevronRight className="w-4 h-4 text-slate-400" />
+      </div>
+      <RecordKeepActions type="mission" id={mission.id} title={mission.title} watchAndPinOnly />
       </div>);
 
   }
@@ -192,6 +196,7 @@ export default function MissionCard({ mission, onAction, variant = "default", on
             <Share2 className="w-4 h-4" />
           </Button>
         </div>
+        <RecordKeepActions type="mission" id={mission.id} title={mission.title} watchAndPinOnly />
       </div>
     </div>
     <MissionDetailModal mission={mission} open={detailOpen} onClose={() => setDetailOpen(false)} />

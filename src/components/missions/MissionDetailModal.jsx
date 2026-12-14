@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import RecordKeepActions from '@/components/watch/RecordKeepActions';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from "@/lib/utils";
@@ -314,6 +315,7 @@ export default function MissionDetailModal({ mission, open, onClose }) {
 
         <ScrollArea className="max-h-[calc(90vh-12rem)]">
           <div className="p-6 space-y-6">
+            <RecordKeepActions type="mission" id={mission.id} title={mission.title} watchAndPinOnly />
             {/* Meta Info */}
             <div className="flex items-center gap-4 text-sm text-slate-600">
               {timeLeft && (

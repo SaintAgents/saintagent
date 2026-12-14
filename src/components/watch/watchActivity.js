@@ -1,5 +1,6 @@
 import { base44 } from '@/api/base44Client';
 import { itemKey, itemPath, types } from '@/components/watch/watchItems';
+import { visibleGroupsFilter } from '@/components/groups/myGroupsQuery';
 
 export async function watchActivity(items, email) {
   const byType = new Map();
@@ -16,7 +17,7 @@ export async function watchActivity(items, email) {
   ] };
   const [rows, notifications] = await Promise.all([
     Promise.all([...byType].map(async ([type, ids]) => {
-      const visibility = type === 'person' ? { profile_visibility: 'public' } : type === 'rights_asset' ? { owner_id: email || null } : {};
+      const visibility = type === 'circle' ? visibleGroupsFilter(email) : type === 'person' ? { profile_visibility: 'public' } : type === 'rights_asset' ? { owner_id: email || null } : {};
       const records = await base44.entities[types[type].entity].filter({ id: { $in: ids }, ...visibility }, '-updated_date', ids.length);
       return records.map(record => [itemKey({item_type: type, record_id: record.id}), record.updated_date]);
     })),

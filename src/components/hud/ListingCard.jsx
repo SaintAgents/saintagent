@@ -1,4 +1,5 @@
 import React from 'react';
+import RecordKeepActions from '@/components/watch/RecordKeepActions';
 import { deepDiveTarget } from '@/components/deepdive/deepDiveTargets';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -242,6 +243,7 @@ export default function ListingCard({ listing, onAction, isOwner = false }) {
             {listing.listing_type === 'request' ? 'Offer to Help' : 'Request to Book'}
           </Button>
         </div>
+        <RecordKeepActions type="listing" id={listing.id} title={listing.title} watchAndPinOnly />
       </div>
     </div>
   );

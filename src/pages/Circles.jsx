@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import RecordKeepActions from '@/components/watch/RecordKeepActions';
 import { Link, useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -353,6 +354,7 @@ export default function Circles() {
                       </Button>
                     }
                   </div>
+                  {(isMember || isOwner || circle.visibility === 'public') && <RecordKeepActions type="circle" id={circle.id} title={circle.name} watchAndPinOnly />}
                 </div>
               </div>);
 
