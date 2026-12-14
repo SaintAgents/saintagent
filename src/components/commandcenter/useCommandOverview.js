@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { commandSources } from '@/components/commandcenter/commandSources';
@@ -8,24 +8,45 @@ export function commandDate(value) {
   if (!date || Number.isNaN(+date)) return '';
   return date.toLocaleString(undefined, { month:'short', day:'numeric', ...(value.length === 10 ? {} : { hour:'numeric', minute:'2-digit' }) });
 }
+// Keep a full dashboard load from starting every card's requests at once.
+function createRequestQueue() {
+  const pending = [];
+  let active = 0;
+  function runNext() {
+    while (active < 3 && pending.length) {
+      const { load, resolve, reject } = pending.shift();
+      active++;
+      Promise.resolve().then(load).then(resolve, reject).finally(() => { active--; runNext(); });
+    }
+  }
+  return load => new Promise((resolve, reject) => { pending.push({ load, resolve, reject }); runNext(); });
+}
+
 export function useCommandOverview(user) {
   const client = useQueryClient();
+  const enqueue = useMemo(createRequestQueue, [user.id]);
   const [now,setNow] = useState(() => new Date());
   useEffect(() => { const timer = setInterval(() => setNow(new Date()), 15000); return () => clearInterval(timer); }, []);
   const day = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   const d = { day, now:now.toISOString(), start:new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString(), end:new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).toISOString() };
   const results = useQueries({ queries:commandSources.map(source => ({
     queryKey:['command-overview',user.id,source.id,day], staleTime:60000, retry:false,
-    queryFn:async () => {
+    queryFn:({ signal }) => enqueue(async () => {
+      if (signal.aborted) throw signal.reason;
       const entity = base44.entities[source.entity], filter = source.list(user,d);
+      const previous = client.getQueryData(['command-overview',user.id,source.id,day]);
       const [page,count] = await Promise.allSettled([
         entity.filter(filter,{ sort:source.sort || '-created_date',limit:8 }),
         source.metric || source.id === 'priorities' || source.unreadCount ? entity.count(source.unreadCount?.(user) || source.count?.(user,d) || filter) : Promise.resolve(null),
       ]);
-      return { rows:page.status === 'fulfilled' ? (page.value.items || []).map(source.format) : null,
-        total:count.status === 'fulfilled' && Number.isFinite(count.value) ? count.value : null, more:page.value?.has_more === true };
-    },
-  })) });
+      const items = Array.isArray(page.value) ? page.value : page.value?.items;
+      const failures = [page,count].filter(result => result.status === 'rejected').map(result => result.reason?.status ?? result.reason?.response?.status ?? 0);
+      if (!Array.isArray(items) && page.status === 'fulfilled') failures.push(0);
+      return { rows:Array.isArray(items) ? items.map(source.format) : previous?.rows ?? null,
+        total:count.status === 'fulfilled' ? (Number.isFinite(count.value) ? count.value : null) : previous?.total ?? null,
+        more:Array.isArray(items) ? page.value?.has_more === true : previous?.more === true, failures };
+    }),
+    })) });
   useEffect(() => {
     let timer;
     const stop = base44.entities.Notification.subscribe(event => {

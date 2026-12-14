@@ -26,7 +26,7 @@ const telemetry = ['missions','projects','schedule','priorities','circles','cont
 function Overview({ user }) {
   const root = useRef(null), navigate = useNavigate(), [palette,setPalette] = useState(false);
   const { now,data } = useCommandOverview(user);
-  const profile = useQuery({ queryKey:['myProfile',user.email], queryFn:() => base44.entities.UserProfile.filter({ user_id:user.email },'-updated_date',1), enabled:!!user.email });
+  const profile = useQuery({ queryKey:['myProfile',user.email], queryFn:() => base44.entities.UserProfile.filter({ user_id:user.email },'-updated_date',1), enabled:!!user.email, refetchOnMount:false, refetchOnWindowFocus:false });
   const settings = useCommandLayout(user), { layout,visible,commit } = settings;
   const refresh = useCommandRefresh(user, data, profile);
   const [overviewRadar, setOverviewRadar] = useState(false);
