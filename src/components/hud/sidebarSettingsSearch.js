@@ -12,12 +12,15 @@ export const sidebarSettingsSearch = [
   { id: 'deck-settings', page: 'Settings?tab=deck', label: 'Deck Settings', Icon: Settings, aliases: ['command deck preferences', 'deck layout'] },
 ];
 
+export const betaFeedbackAliases = ['bug', 'debug', 'troubleshoot', 'bug report', 'report a bug', 'troubleshooting'];
+const betaFeedbackPage = { name: 'BetaFeedback', page: 'BetaFeedback', label: 'Beta Feedback', description: 'Report a bug or submit feedback', aliases: betaFeedbackAliases };
+
 export function searchAppPages(pages, query) {
   const settings = sidebarSettingsSearch.map(({ page, label, aliases, description }) => ({ name: page, page, label, aliases, description }));
   const indexed = pages.filter(item => item.name !== 'Profile').map(item => ({
     ...item, page: item.name, aliases: item.name === 'Settings' ? ['profile settings', 'user settings'] : item.aliases,
   }));
-  return searchSidebarPages([...settings, ...indexed], query);
+  return searchSidebarPages([...settings, ...indexed.filter(item => item.page !== betaFeedbackPage.page), betaFeedbackPage], query);
 }
 
 const normalize = value => value.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? '';

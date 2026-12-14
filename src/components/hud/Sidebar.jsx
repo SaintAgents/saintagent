@@ -17,6 +17,7 @@ import FloatingPanel from '@/components/hud/FloatingPanel';
 import { getRPRank, RP_LADDER } from '@/components/reputation/rpUtils';
 import SidebarLeaderboard from '@/components/hud/SidebarLeaderboard';
 import SidebarPageSearch from '@/components/hud/SidebarPageSearch';
+import { betaFeedbackAliases } from '@/components/hud/sidebarSettingsSearch';
 import SidebarNavFooter from '@/components/hud/SidebarNavFooter';
 import DetachedSidebarIcons from '@/components/hud/DetachedSidebarIcons';
 import SidebarQuickAccess from '@/components/hud/SidebarQuickAccess';
@@ -155,7 +156,7 @@ const ALL_NAV_ITEMS = {
   reviewworkflow: { id: 'reviewworkflow', label: 'Review Queue', Icon: ClipboardCheck, page: 'ReviewerWorkflow', hint: 'Your assigned project reviews and guided review workflow' },
   reviewmanager: { id: 'reviewmanager', label: 'Review Manager', Icon: Shield, page: 'ReviewManagerDashboard', hint: 'Assign reviews, monitor progress, and audit reviewer performance', adminOnly: true },
   business5d: { id: 'business5d', label: '5D Business Entities', Icon: Building2, page: 'BusinessEntities', hint: 'Conscious businesses & transformational organizations' },
-  betafeedback: { id: 'betafeedback', label: 'Beta Feedback', Icon: Smile, page: 'BetaFeedback', hint: 'Submit feedback to help improve the platform' },
+  betafeedback: { id: 'betafeedback', label: 'Beta Feedback', Icon: Smile, page: 'BetaFeedback', aliases: betaFeedbackAliases, hint: 'Submit feedback to help improve the platform' },
   marketplace: { id: 'marketplace', label: 'Marketplace', Icon: ShoppingBag, page: 'Marketplace', hint: 'Browse and list services' },
   broadcast: { id: 'broadcast', label: 'Broadcast', Icon: Mic, page: 'Broadcast', hint: 'Live podcasts, town halls & community broadcasts' },
   schedule: { id: 'schedule', label: 'Global Schedule', Icon: Globe, page: 'Schedule', hint: 'View all meetings, events & broadcasts in one place' },

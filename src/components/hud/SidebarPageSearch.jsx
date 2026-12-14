@@ -31,10 +31,10 @@ export default function SidebarPageSearch({ pages, collapsed, onExpand, children
       setQuery('');
     }}>
       <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 z-10 size-4 -translate-y-1/2 text-slate-500" />
-      <Input aria-label="Search pages" placeholder="Search pages…" className="pl-8 pr-8" value={query} autoFocus={focusOnExpand}
+      <Input aria-label="Search pages" placeholder="Search pages…" className={query ? 'pl-8 pr-12' : 'pl-8'} value={query} autoFocus={focusOnExpand}
         onFocus={() => setFocusOnExpand(false)} onChange={(event) => setQuery(event.target.value)}
         onKeyDown={(event) => { if (event.key === 'Escape') setQuery(''); }} />
-      {query && <button type="button" aria-label="Clear page search" className="absolute right-1.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded text-slate-600 hover:bg-accent" onClick={(event) => {
+      {query && <button type="button" aria-label="Clear page search" className="absolute right-0 top-1/2 grid h-full w-11 -translate-y-1/2 place-items-center rounded text-slate-600 hover:bg-accent" onClick={(event) => {
         const input = event.currentTarget.form.elements[0];
         setQuery('');
         input.focus();

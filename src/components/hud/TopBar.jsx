@@ -72,6 +72,7 @@ import SaintBrowser from '../browser/SaintBrowser';
 import AdvancedSearchModal from '../search/AdvancedSearchModal';
 import useMemberSearch, { isMemberDirectoryQuery, memberSearchPath } from '@/components/search/useMemberSearch';
 import { searchAppPages } from '@/components/hud/sidebarSettingsSearch';
+import TopBarSearchResults from '@/components/hud/TopBarSearchResults';
 import RecentPageSearches from '@/components/search/RecentPageSearches';
 import useRecentPageSearches from '@/components/search/useRecentPageSearches';
 import GlobalTimerWidget from './GlobalTimerWidget';
@@ -160,6 +161,7 @@ export default function TopBar({
   const [continuedSearchTab, setContinuedSearchTab] = useState(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const searchRef = useRef(null);
+  const searchInputRef = useRef(null);
   const [currentTheme, setCurrentTheme] = useState('light');
   
   // Sync with prop or observe DOM
@@ -553,44 +555,33 @@ export default function TopBar({
         isCollapsed && "!hidden"
       )} data-no-top style={{ zIndex: 9998 }} {...searchHistory.focusProps}>
         <form onSubmit={event => { searchHistory.remember(searchQuery); handleSearch(event); }}>
-          <div className={cn(
-            "relative transition-all duration-300",
-            searchFocused && "scale-[1.02]"
-          )}>
+          <div className="relative">
             <button
               type="button"
               onClick={() => setAdvancedSearchOpen(true)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 hover:text-violet-600 transition-colors cursor-pointer z-10"
+              className="absolute inset-y-0 left-0 z-10 grid w-11 place-items-center text-muted-foreground hover:text-primary"
               title="Open advanced search"
+              aria-label="Open advanced search"
             >
-              <Search className="w-4 h-4" />
+              <Search className="size-4" />
             </button>
             <input
+              ref={searchInputRef}
               type="text"
+              aria-label="Search SaintAgent"
               placeholder={t(searchFocused || searchQuery ? 'Search people, offers, missions...' : 'Enter deep search...')}
-              className={cn('flex h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 py-1 text-base shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus:bg-white md:text-sm', searchQuery.trim().length >= 3 ? 'pr-16' : 'pr-10')}
+              className={cn('flex h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 py-1 text-base shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus:bg-white md:text-sm', searchQuery.trim().length >= 3 ? 'pr-16' : 'pr-10')}
               value={searchQuery}
-              onChange={(e) => {
-                console.log('[SEARCH] Input changed:', e.target.value);
-                setSearchQuery(e.target.value);
-              }}
-              onFocus={() => {
-                console.log('[SEARCH] Input focused');
-                setSearchFocused(true);
-              }}
-              onBlur={(e) => {
-                console.log('[SEARCH] Input blurred');
-                // Delay hiding to allow clicks on results
-                setTimeout(() => {
-                  setSearchFocused(false);
-                }, 300);
-              }}
+              onChange={event => setSearchQuery(event.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
             />
             {searchQuery.trim().length >= 3 && <Link to={`/Intelligence?objective=${encodeURIComponent(searchQuery.trim().slice(0, 400))}`} onClick={() => { setSearchQuery(''); setShowResults(false); }} className="absolute right-9 top-1/2 -translate-y-1/2 text-primary" title="Research in Saint Intelligence" aria-label="Research in Saint Intelligence"><Sparkles className="h-4 w-4" /></Link>}
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => { setSearchQuery(''); setShowResults(false); }}
+                onClick={() => { setSearchQuery(''); setShowResults(false); searchInputRef.current?.focus({ preventScroll: true }); }}
+                aria-label="Clear search"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
                 <X className="w-4 h-4" />
@@ -600,12 +591,8 @@ export default function TopBar({
         </form>
 
         {/* Inline Results Dropdown - always visible when there's a query */}
-        {searchQuery.length > 0 && !advancedSearchOpen && (
-          <div 
-            className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border-2 border-violet-300 max-h-96 overflow-y-auto"
-            style={{ zIndex: 999999, pointerEvents: 'auto', minHeight: '100px' }}
-            onMouseDown={(e) => e.preventDefault()}
-          >
+        {searchQuery.length > 0 && !advancedSearchOpen && !isCollapsed && !isHidden && (
+          <TopBarSearchResults anchor={searchRef}>
             {browsingMembers ? <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b bg-popover px-3 py-2 text-popover-foreground">
               <span className="text-sm font-semibold">{inlineMemberSearch.isSuccess ? `${inlineMemberSearch.total} members` : 'Members'}</span>
               <Button type="button" variant="outline" size="sm" onClick={() => setAdvancedSearchOpen(true)}>Filter members</Button>
@@ -744,7 +731,7 @@ export default function TopBar({
                 View All Results →
               </button>
             )}
-          </div>
+          </TopBarSearchResults>
         )}
       </div>
 

@@ -169,6 +169,7 @@ export default function RightSideTabs({ currentPage: appPage, readView, visible,
   const [learnMode, setLearnMode] = useState(false);
   const helpScrollRef = useRef(null);
   const helpInputRef = useRef(null);
+  const autoOpening = useRef(false);
 
   const { pathname, search } = useLocation();
   const trackedPage = new URLSearchParams(search).get('page') || pathname.split('/').filter(Boolean).at(-1) || 'CommandDeck';
@@ -208,7 +209,10 @@ export default function RightSideTabs({ currentPage: appPage, readView, visible,
     try {
       if (localStorage.getItem(visitedKey)) return;
       localStorage.setItem(visitedKey, '1');
-      if (!panelOpen) onOpen();
+      if (!panelOpen) {
+        autoOpening.current = true;
+        onOpen();
+      }
     } catch {}
   }, [trackedPage, autoOpenHelp, helpSuppressed, panelOpen, onOpen, previewOnly]);
 
@@ -228,7 +232,10 @@ export default function RightSideTabs({ currentPage: appPage, readView, visible,
     }
   }, [visible, trackedPage, conciergeMode, learnMode, helpMessages.length]);
   useEffect(() => {
-    if (visible && !conciergeMode && !learnMode) helpInputRef.current?.focus({ preventScroll: true });
+    if (!visible) return;
+    const wasAutomatic = autoOpening.current;
+    autoOpening.current = false;
+    if (!wasAutomatic && !conciergeMode && !learnMode) helpInputRef.current?.focus({ preventScroll: true });
   }, [visible, conciergeMode, learnMode]);
 
   // Check if user is asking for a walkthrough
