@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -142,8 +143,8 @@ export default function Testimonials() {
                     size="icon" 
                     variant="ghost" 
                     className="h-7 w-7"
-                    onClick={() => {
-                      if (confirm('Delete this testimonial?')) {
+                    onClick={async () => {
+                      if (await systemConfirm('Delete this testimonial?')) {
                         deleteTestimonialMutation.mutate(t.id);
                       }
                     }}

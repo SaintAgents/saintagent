@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { systemNotice } from '@/components/system/systemDialogs.js';
 import { ChevronDown, ChevronUp, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import AIDashboardCustomizer from '@/components/ai/AIDashboardCustomizer';
@@ -53,7 +54,7 @@ export default function ControlsDeck({
           {isOpen && (
             <>
               <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => {try {localStorage.setItem('cmdColCOrder', JSON.stringify(colCOrder));} catch {}alert('Layout saved!');}} className="group relative z-20 flex items-center gap-3 p-3 rounded-xl bg-black/20 dark:bg-white/15 border border-white/20 dark:border-slate-700 hover:bg-black/30 hover:dark:bg-white/25 hover:border-white/40 shadow-sm hover:shadow-md transition-transform duration-200 ease-out hover:-translate-y-0.5">
+                <button type="button" onClick={() => {try {localStorage.setItem('cmdColCOrder', JSON.stringify(colCOrder));} catch {}systemNotice('Layout saved!');}} className="group relative z-20 flex items-center gap-3 p-3 rounded-xl bg-black/20 dark:bg-white/15 border border-white/20 dark:border-slate-700 hover:bg-black/30 hover:dark:bg-white/25 hover:border-white/40 shadow-sm hover:shadow-md transition-transform duration-200 ease-out hover:-translate-y-0.5">
                   <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/694f3e0401b05e6e8a042002/c38b3c63f_save_light_iconcopy.png" alt="Save" className="w-12 h-12 object-contain drop-shadow" />
                   <div>
                     <div className="text-sm font-semibold text-white dark:text-slate-100 drop-shadow">Save</div>

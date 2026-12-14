@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,7 @@ export default function AssistantCheckpoints({ userId, conversationId, onResume 
     {query.data?.pages.flatMap(page => page.items).map(item => <div className="space-y-1 border-t pt-2" key={item.id}>
       <p className="whitespace-pre-wrap break-words">{item.text}</p>
       <Button size="sm" variant="outline" onClick={() => onResume(item.conversation_id, item.text)}>Resume</Button>{' '}
-      <Button size="sm" variant="ghost" disabled={mutation.isPending} onClick={() => { if (window.confirm('Remove this checkpoint?')) mutation.mutate(item.id); }}>Remove</Button>
+      <Button size="sm" variant="ghost" disabled={mutation.isPending} onClick={async () => { if (await systemConfirm('Remove this checkpoint?')) mutation.mutate(item.id); }}>Remove</Button>
     </div>)}
     {query.hasNextPage && <Button size="sm" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>Load more</Button>}
   </section>;

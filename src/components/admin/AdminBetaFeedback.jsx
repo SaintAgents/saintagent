@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
@@ -422,9 +423,9 @@ export default function AdminBetaFeedback({ viewerRole = 'admin' }) {
                             variant="ghost"
                             size="sm"
                             className="h-8 px-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50"
-                            onClick={(e) => {
+                            onClick={async (e) => {
                               e.stopPropagation();
-                              if (confirm('Delete this feedback?')) {
+                              if (await systemConfirm('Delete this feedback?')) {
                                 deleteMutation.mutate(feedback.id);
                               }
                             }}

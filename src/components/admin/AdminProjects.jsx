@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
@@ -305,7 +306,7 @@ export default function AdminProjects() {
                       className="text-rose-500 hover:text-rose-700 hover:bg-rose-50"
                       onClick={async (e) => {
                         e.stopPropagation();
-                        if (!window.confirm(`Delete "${p.title}"? This cannot be undone.`)) return;
+                        if (!await systemConfirm(`Delete "${p.title}"? This cannot be undone.`)) return;
                         await base44.entities.Project.delete(p.id);
                         qc.invalidateQueries({ queryKey: ["projects"] });
                       }}

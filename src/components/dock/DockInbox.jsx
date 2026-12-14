@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -13,8 +14,8 @@ export default function DockInbox({user, visible}) {
   const unread = useQuery({queryKey:['dock-mail',email,'unread'],enabled:visible && !preview,queryFn:() => base44.entities.Message.count({...mailBox(email,false),is_read:{$ne:true}})});
   const rows = mailboxRows(query);
   async function action(fn) {setBusy(true);setNotice('');try {await fn();await refresh();} catch {setNotice('Could not update your mailbox. Try again.');} finally {setBusy(false);}}
-  function remove(all, msg) {
-    if (!window.confirm(all ? `Remove all messages from your ${tab === 'sent' ? 'Sent' : 'Inbox'} view, including those outside this search?` : 'Remove this message from your view?')) return;
+  async function remove(all, msg) {
+    if (!await systemConfirm(all ? `Remove all messages from your ${tab === 'sent' ? 'Sent' : 'Inbox'} view, including those outside this search?` : 'Remove this message from your view?')) return;
     action(async () => {
       const filter = {...mailBox(email,tab === 'sent'),...(!all && {id:msg.id})};
       let batch;

@@ -1,12 +1,13 @@
 import React from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { credits, hours } from '@/components/timebank/TimeLogForm';
 
 export default function TimeBankHistory({ entries, balance, allowNegative, busy, more, next, run }) {
-  const voidEntry = entry => {
+  const voidEntry = async entry => {
     const deficit = entry.direction === 'given' && entry.credit_cents > 0 ? Math.max(0, entry.credit_cents - balance) : 0;
-    if (!window.confirm(`Void this log? It will remain in history but no longer count toward your totals.${deficit && allowNegative ? ` You’ll owe ${credits(deficit)} time credits.` : ''}`)) return;
+    if (!await systemConfirm(`Void this log? It will remain in history but no longer count toward your totals.${deficit && allowNegative ? ` You’ll owe ${credits(deficit)} time credits.` : ''}`)) return;
     run({ action: 'void', id: entry.id, accepted_deficit: deficit }, 'Log voided. You can add a corrected entry.');
   };
   return <section className="rounded-xl border bg-card p-5">

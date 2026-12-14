@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -359,8 +360,8 @@ export default function TaskDetailModal({ task, open, onClose, currentUser, prof
                           variant="outline" 
                           size="sm" 
                           className="h-8 gap-1 text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
-                          onClick={() => {
-                            if (confirm('Delete this attachment?')) {
+                          onClick={async () => {
+                            if (await systemConfirm('Delete this attachment?')) {
                               deleteAttachmentMutation.mutate(att.id);
                             }
                           }}

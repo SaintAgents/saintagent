@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { icons, links, widgetLabel, widgetLibrary } from '@/components/dock/dockCatalog';
@@ -21,7 +22,7 @@ export default function DockDialogs({ modal, close, prefs, deck, cards, actions,
     {modal === 'drawer' && <div className="grid gap-2">{cards.filter(c => c.place === 'drawer').length === 0 && <p>The Drawer is empty.</p>}{cards.filter(c => c.place === 'drawer').map(c => <div className="flex flex-wrap items-center gap-2 border-b pb-2 text-sm" key={c.id}>
       <strong className="mr-auto">{c.settings.title || widgetLabel(c.type)}</strong><Button size="sm" onClick={() => { actions.restore(c.id); close(); revealCard(c.id); }}>Restore</Button>
       <select aria-label={`Move ${c.type} to deck`} value="" onChange={e => { if(e.target.value) actions.restore(c.id, e.target.value); }}><option value="">Move to…</option>{prefs.decks.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
-      <Button size="sm" variant="outline" onClick={() => { if (window.confirm(`Permanently delete ${c.settings.title || c.type}?`)) actions.remove(c.id); }}>Delete</Button>
+      <Button size="sm" variant="outline" onClick={async () => { if (await systemConfirm(`Permanently delete ${c.settings.title || c.type}?`)) actions.remove(c.id); }}>Delete</Button>
     </div>)}</div>}
     {(modal === 'new' || modal === 'rename') && <form className="grid gap-3" onSubmit={e => {e.preventDefault(); if (name.trim()) { actions.saveDeck(name.trim(),icon,modal,deck.id); close(); }}}>
       <label className="grid gap-1">Deck name <input autoFocus required maxLength={40} className="rounded-md border bg-background p-2" value={name} onChange={e => setName(e.target.value)} /></label>

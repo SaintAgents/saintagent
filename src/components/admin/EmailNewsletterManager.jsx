@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -656,8 +657,8 @@ Return ONLY the formatted content.`;
   };
 
   // Clear all emails
-  const handleClearAll = () => {
-    if (confirm('Clear all email addresses?')) {
+  const handleClearAll = async () => {
+    if (await systemConfirm('Clear all email addresses?')) {
       saveEmailsMutation.mutate([]);
     }
   };
@@ -830,9 +831,9 @@ Return ONLY the formatted content.`;
                             <Badge variant="outline" className="text-[10px] px-1 py-0">{template.category}</Badge>
                           )}
                           <button
-                            onClick={(e) => {
+                            onClick={async (e) => {
                               e.stopPropagation();
-                              if (confirm(`Delete template "${template.name}"?`)) {
+                              if (await systemConfirm(`Delete template "${template.name}"?`)) {
                                 deleteTemplateMutation.mutate(template.id);
                               }
                             }}

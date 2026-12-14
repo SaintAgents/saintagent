@@ -1,4 +1,5 @@
 import React from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import LedgerTable from '@/components/treasury/LedgerTable';
@@ -11,7 +12,7 @@ export default function LedgerSignOffQueue({ team, request, data }) {
   const review = useMutation({ mutationFn: ({ id, action }) => request(action, { recordId: id }), onSuccess: () => client.invalidateQueries({ queryKey: team.queryKey }) });
   const rows = (queue.data?.pages || []).flatMap(page => page.items).map(row => ({ id: row.id, cells: [row.date, row.vendor, data.projects.find(p => p.id === row.budget)?.name || row.budget, data.chart.find(a => a.id === row.account)?.code || row.account, row.memo || '—', money(row.amount), <LedgerDocRefs value={row.receipt} />,  `${row.signatures} / 2`, <div className="flex flex-wrap gap-2">
     {row.canSign && <Button size="sm" disabled={review.isPending} onClick={() => review.mutate({ id: row.id, action: 'sign_dual' })}>Sign</Button>}
-    {row.canReject && <Button size="sm" variant="outline" disabled={review.isPending} onClick={() => { if (window.confirm('Reject this pending ledger entry?')) review.mutate({ id: row.id, action: 'reject_dual' }); }}>Reject</Button>}
+    {row.canReject && <Button size="sm" variant="outline" disabled={review.isPending} onClick={async () => { if (await systemConfirm('Reject this pending ledger entry?')) review.mutate({ id: row.id, action: 'reject_dual' }); }}>Reject</Button>}
     {!row.canSign && !row.canReject && 'View only'}
   </div>] }));
   return <div className="space-y-3 border-t border-border pt-4">

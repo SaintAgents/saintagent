@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -350,8 +351,8 @@ function WorkflowList({ workflows, onEdit, onToggle, onDelete, onDuplicate, onVi
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    onClick={() => {
-                      if (confirm('Delete this workflow?')) onDelete(workflow.id);
+                    onClick={async () => {
+                      if (await systemConfirm('Delete this workflow?')) onDelete(workflow.id);
                     }}
                     className="text-red-500 hover:text-red-600 hover:bg-red-50"
                   >

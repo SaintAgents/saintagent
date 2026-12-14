@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import LinkTreeContent from '@/components/publicprofile/LinkTreeContent';
@@ -18,9 +19,18 @@ export default function LinkTreeForm({ saved, profile, business, user, onSaved }
   useEffect(() => {
     if (!dirty) return;
     const unload = event => { event.preventDefault(); event.returnValue = ''; };
-    const leave = event => { const link = event.target.closest?.('a[href]'); if (link && link.target !== '_blank' && !event.ctrlKey && !event.metaKey && !event.shiftKey && new URL(link.href).origin === window.location.origin && link.href !== window.location.href && !window.confirm('Leave without saving your LinkTree changes?')) { event.preventDefault(); event.stopPropagation(); } };
+    let active = true, replaying = false;
+    const leave = async event => {
+      const link = event.target.closest?.('a[href]');
+      if (replaying || !link || link.target === '_blank' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || new URL(link.href).origin !== window.location.origin || link.href === window.location.href) return;
+      event.preventDefault(); event.stopPropagation();
+      if (await systemConfirm('Leave without saving your LinkTree changes?') && active && link.isConnected) {
+        replaying = true;
+        try { link.click(); } finally { replaying = false; }
+      }
+    };
     window.addEventListener('beforeunload', unload); document.addEventListener('click', leave, true);
-    return () => { window.removeEventListener('beforeunload', unload); document.removeEventListener('click', leave, true); };
+    return () => { active = false; window.removeEventListener('beforeunload', unload); document.removeEventListener('click', leave, true); };
   }, [dirty]);
   function importProfile() {
     const socials = Object.fromEntries(Object.entries(profile.social_links || {}).filter(([key, value]) => typeof value === 'string' && value && !key.endsWith('_label')));

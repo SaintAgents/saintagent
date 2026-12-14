@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm, systemError, systemNotice, systemPrompt } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -131,8 +132,8 @@ export default function UserManagement({ viewerRole = 'admin' }) {
       return new Date(b.created_date) - new Date(a.created_date);
     });
 
-  const handleChangeRole = (profile, newRole) => {
-    if (confirm(`Change ${profile.display_name}'s role to ${newRole}?`)) {
+  const handleChangeRole = async (profile, newRole) => {
+    if (await systemConfirm(`Change ${profile.display_name}'s role to ${newRole}?`)) {
       updateProfileMutation.mutate({
         id: profile.id,
         data: { leader_tier: newRole }
@@ -143,7 +144,7 @@ export default function UserManagement({ viewerRole = 'admin' }) {
   const handleAdjustGGG = async (profile, amount) => {
     const direction = amount >= 0 ? 'CREDIT' : 'DEBIT';
     const absAmount = Math.abs(amount);
-    const reason = window.prompt('Reason for this GGG adjustment (required):')?.trim();
+    const reason = (await systemPrompt('Reason for this GGG adjustment (required):'))?.trim();
     if (!reason) return;
     try {
       const { data } = await base44.functions.invoke('walletEngine', {
@@ -154,9 +155,9 @@ export default function UserManagement({ viewerRole = 'admin' }) {
       await queryClient.invalidateQueries({ queryKey: ['wallet', profile.user_id] });
       // Update selectedUser state to reflect change immediately
       setSelectedUser(prev => prev ? { ...prev, ggg_balance: data?.wallet?.available_balance ?? prev.ggg_balance } : null);
-      alert(`✓ GGG ${direction === 'CREDIT' ? 'added' : 'removed'}: ${absAmount.toFixed(6)}\nNew balance: ${data?.wallet?.available_balance?.toFixed(6) || 'updated'}`);
+      systemNotice(`✓ GGG ${direction === 'CREDIT' ? 'added' : 'removed'}: ${absAmount.toFixed(6)}\nNew balance: ${data?.wallet?.available_balance?.toFixed(6) || 'updated'}`);
     } catch (err) {
-      alert('Error adjusting GGG: ' + (err.message || 'Unknown error'));
+      systemError('Error adjusting GGG: ' + (err.message || 'Unknown error'));
     }
   };
 
@@ -173,9 +174,9 @@ export default function UserManagement({ viewerRole = 'admin' }) {
     });
   };
 
-  const handleChangeUserRole = (newRole) => {
+  const handleChangeUserRole = async (newRole) => {
     if (!userRecord) return;
-    if (confirm(`Change user role to ${newRole}?`)) {
+    if (await systemConfirm(`Change user role to ${newRole}?`)) {
       updateUserMutation.mutate({ id: userRecord.id, data: { role: newRole } });
     }
   };
@@ -183,7 +184,7 @@ export default function UserManagement({ viewerRole = 'admin' }) {
   const handleDeleteProfile = async () => {
     if (!selectedUser) return;
     const freedSA = selectedUser.sa_number;
-    if (confirm('Delete this UserProfile? This cannot be undone.' + (freedSA ? ` SA#${freedSA} will be returned to the unassigned pool.` : ''))) {
+    if (await systemConfirm('Delete this UserProfile? This cannot be undone.' + (freedSA ? ` SA#${freedSA} will be returned to the unassigned pool.` : ''))) {
       // Clear SA number before delete to track it as unassigned
       if (freedSA && !freedSA.startsWith('Demo')) {
         await base44.entities.UserProfile.update(selectedUser.id, { sa_number: null });
@@ -199,7 +200,7 @@ export default function UserManagement({ viewerRole = 'admin' }) {
   const handleDeleteUser = async () => {
     if (!userRecord) return;
     const freedSA = selectedUser?.sa_number;
-    if (confirm('Delete this user account? This will remove login access and their directory profile.' + (freedSA ? ` SA#${freedSA} will be returned to the unassigned pool.` : ''))) {
+    if (await systemConfirm('Delete this user account? This will remove login access and their directory profile.' + (freedSA ? ` SA#${freedSA} will be returned to the unassigned pool.` : ''))) {
       await base44.entities.User.delete(userRecord.id);
       // Also remove from the directory by deleting their UserProfile if present
       if (selectedUser?.id) {
@@ -215,7 +216,7 @@ export default function UserManagement({ viewerRole = 'admin' }) {
   const handlePurgeData = async () => {
     const email = selectedUser?.user_id;
     if (!email) return;
-    if (!confirm("Permanently delete this user's messages and notifications?")) return;
+    if (!await systemConfirm("Permanently delete this user's messages and notifications?")) return;
     const [msgsOut, msgsIn, notifs] = await Promise.all([
     base44.entities.Message.filter({ from_user_id: email }, '-created_date', 1000),
     base44.entities.Message.filter({ to_user_id: email }, '-created_date', 1000),
@@ -944,8 +945,8 @@ export default function UserManagement({ viewerRole = 'admin' }) {
                                       size="icon" 
                                       variant="ghost" 
                                       className="h-6 w-6"
-                                      onClick={() => {
-                                        if (confirm('Delete this testimonial?')) {
+                                      onClick={async () => {
+                                        if (await systemConfirm('Delete this testimonial?')) {
                                           deleteTestimonialMutation.mutate(t.id);
                                         }
                                       }}
@@ -1023,8 +1024,8 @@ export default function UserManagement({ viewerRole = 'admin' }) {
                                       size="icon" 
                                       variant="ghost" 
                                       className="h-6 w-6"
-                                      onClick={() => {
-                                        if (confirm('Delete this testimonial?')) {
+                                      onClick={async () => {
+                                        if (await systemConfirm('Delete this testimonial?')) {
                                           deleteTestimonialMutation.mutate(t.id);
                                         }
                                       }}

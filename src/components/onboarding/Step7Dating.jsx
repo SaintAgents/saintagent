@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemError, systemNotice } from '@/components/system/systemDialogs.js';
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -322,13 +323,13 @@ export default function Step7Dating({ data = {}, onChange, onUpdate, onComplete,
             let gallery = (prof.gallery_images || []).slice(0,5);
             for (const file of files) {
               if (gallery.length >= 5) break;
-              if (file.size > 5 * 1024 * 1024) { alert('Each file must be under 5MB'); continue; }
-              if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { alert('Only JPG, PNG, WEBP'); continue; }
+              if (file.size > 5 * 1024 * 1024) { await systemError('Each file must be under 5MB'); continue; }
+              if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { await systemError('Only JPG, PNG, WEBP'); continue; }
               const { file_url } = await base44.integrations.Core.UploadFile({ file });
               gallery = [...gallery, file_url].slice(0,5);
             }
             await base44.entities.UserProfile.update(prof.id, { gallery_images: gallery });
-            alert('Photos uploaded');
+            systemNotice('Photos uploaded');
           }}
           className="block"
         />

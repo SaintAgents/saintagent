@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -247,8 +248,8 @@ export default function AdminProposalsPanel() {
                         <Pencil className="w-4 h-4 text-slate-500" />
                       </Button>
                       <Button size="icon" variant="ghost" title="Delete"
-                        onClick={() => {
-                          if (confirm('Delete this proposal and all its votes?')) {
+                        onClick={async () => {
+                          if (await systemConfirm('Delete this proposal and all its votes?')) {
                             deleteMutation.mutate(proposal.id);
                           }
                         }}>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useDockWriting } from '@/components/dock/DockWritingStore';
 
 export default function DockScratchpad() {
@@ -13,7 +14,7 @@ export default function DockScratchpad() {
         try { await navigator.clipboard.writeText(draft); setStatus('Draft copied.'); }
         catch { setStatus('Could not copy. Select the draft and copy it manually.'); }
       }}>Copy draft</button>
-      <button type="button" disabled={!draft} onClick={() => { if (window.confirm('Clear this scratchpad draft?')) { saveDraft(''); setStatus('Draft cleared.'); } }}>Clear draft</button>
+      <button type="button" disabled={!draft} onClick={async () => { if (await systemConfirm('Clear this scratchpad draft?')) { saveDraft(''); setStatus('Draft cleared.'); } }}>Clear draft</button>
     </div>
     {draftError && <p role="alert">Could not save in this browser. Copy your draft before leaving.</p>}
     <p role="status">{status || (!draftError && draft ? 'Saved in this browser.' : '')}</p>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
@@ -180,7 +181,7 @@ export default function AdminBroadcastTab() {
                     {b.live_stream_url && (
                       <Button size="sm" variant="ghost" onClick={() => window.open(b.live_stream_url, '_blank')}><ExternalLink className="w-4 h-4" /></Button>
                     )}
-                    <Button size="sm" variant="ghost" className="text-rose-500 hover:text-rose-600 hover:bg-rose-50" onClick={() => { if (confirm('Delete this broadcast?')) deleteMutation.mutate(b.id); }}>
+                    <Button size="sm" variant="ghost" className="text-rose-500 hover:text-rose-600 hover:bg-rose-50" onClick={async () => { if (await systemConfirm('Delete this broadcast?')) deleteMutation.mutate(b.id); }}>
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>

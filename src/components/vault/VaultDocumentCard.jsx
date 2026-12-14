@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { Download, FileText, Share2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +22,7 @@ export default function VaultDocumentCard({ doc, user, open, changed }) {
   const [busy,setBusy] = useState(false), [error,setError] = useState('');
   const editable = canEditDocument(doc,user), url = safeFileUrl(doc.file_url);
   async function remove() {
-    if (busy || !window.confirm(`Delete “${doc.title}” from the vault?`)) return;
+    if (busy || !await systemConfirm(`Delete “${doc.title}” from the vault?`)) return;
     setBusy(true); setError('');
     try { await base44.entities.HubDocument.delete(doc.id); changed(); }
     catch { setError('Could not delete this document.'); }

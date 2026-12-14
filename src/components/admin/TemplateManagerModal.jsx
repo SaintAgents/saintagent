@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -479,8 +480,8 @@ export default function TemplateManagerModal({ open, onOpenChange, onSelectTempl
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      if (confirm(`Delete "${selectedTemplate.name}"?`)) {
+                    onClick={async () => {
+                      if (await systemConfirm(`Delete "${selectedTemplate.name}"?`)) {
                         deleteTemplateMutation.mutate(selectedTemplate.id);
                       }
                     }}

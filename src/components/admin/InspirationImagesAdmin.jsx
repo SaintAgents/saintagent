@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -38,7 +39,7 @@ export default function InspirationImagesAdmin() {
     {images.isError && <p role="alert">Could not load images. <Button variant="outline" onClick={() => images.refetch()}>Retry</Button></p>}
     {!!rows.length && <ul className="divide-y border-y">{rows.map(image => <li key={image.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
       <div className="min-w-0 break-words"><p className="font-medium">{image.display_order}. {image.alt_text}</p>{image.caption && <p className="text-sm text-muted-foreground">{image.caption}</p>}</div>
-      <div className="flex gap-2"><Button size="sm" variant="outline" disabled={change.isPending || editing !== null} onClick={() => select(image)}>Edit</Button><Button size="sm" variant="outline" disabled={change.isPending || editing !== null} onClick={() => { if (window.confirm(`Remove “${image.alt_text}” from Inspiration?`)) { select(null); change.mutate({ image, remove: true }); } }}>Remove</Button></div>
+      <div className="flex gap-2"><Button size="sm" variant="outline" disabled={change.isPending || editing !== null} onClick={() => select(image)}>Edit</Button><Button size="sm" variant="outline" disabled={change.isPending || editing !== null} onClick={async () => { if (await systemConfirm(`Remove “${image.alt_text}” from Inspiration?`)) { select(null); change.mutate({ image, remove: true }); } }}>Remove</Button></div>
     </li>)}</ul>}
     {images.hasNextPage && <Button variant="outline" disabled={images.isFetching} onClick={() => images.fetchNextPage()}>{images.isFetchingNextPage ? 'Loading…' : 'Load more'}</Button>}
   </section>;

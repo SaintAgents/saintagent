@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useProjectRoster } from '@/components/projects/useProjectRoster';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -64,8 +65,8 @@ function UpdateCard({ update, currentUserEmail, onEdit, onDelete }) {
               <Edit2 className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={() => {
-                if (confirm('Delete this update?')) onDelete?.(update.id);
+              onClick={async () => {
+                if (await systemConfirm('Delete this update?')) onDelete?.(update.id);
               }}
               className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
               title="Delete update"

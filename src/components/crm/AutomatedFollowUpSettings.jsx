@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -186,8 +187,8 @@ export default function AutomatedFollowUpSettings({ currentUserId }) {
                           variant="ghost"
                           size="icon"
                           className="text-red-600 hover:text-red-700"
-                          onClick={() => {
-                            if (confirm('Delete this workflow?')) {
+                          onClick={async () => {
+                            if (await systemConfirm('Delete this workflow?')) {
                               deleteWorkflowMutation.mutate(workflow.id);
                             }
                           }}

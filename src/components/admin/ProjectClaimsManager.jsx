@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemError } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -117,7 +118,7 @@ export default function ProjectClaimsManager() {
 
   const handleReject = async () => {
     if (!reviewingClaim || !adminReason.trim()) {
-      alert('Please provide a reason for rejection');
+      systemError('Please provide a reason for rejection');
       return;
     }
     setProcessing(true);

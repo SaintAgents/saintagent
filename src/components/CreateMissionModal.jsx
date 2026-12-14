@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { systemError } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -218,7 +219,7 @@ export default function CreateMissionModal({ open, onClose, prefillData, editMis
     },
     onError: (err) => {
       console.error('Failed to save mission:', err);
-      alert('Failed to save mission. Please try again.');
+      systemError('Failed to save mission. Please try again.');
     }
   });
 

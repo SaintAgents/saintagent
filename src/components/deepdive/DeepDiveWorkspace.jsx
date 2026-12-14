@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import ResearchBrowser from '@/components/deepdive/ResearchBrowser';
@@ -49,8 +50,8 @@ export default function DeepDiveWorkspace({ request, onAssistant }) {
       <DeepDiveReport key={report.id || run.submittedAt} {...{report,owner,busy,branch}} onOpenStudy={id => openSaved.mutate(id)} onParent={() => openSaved.mutate(report.parent_id)} />
       {!report.id && <Button type="button" disabled={busy} onClick={() => save.mutate(report)}>{save.isPending ? 'Saving…' : 'Save to Research Library'}</Button>}
       {save.isError && !report.id && <p role="alert">Could not save this investigation. Try again.</p>}
-      {onAssistant && <Button type="button" variant="outline" disabled={busy} onClick={() => {
-        if (!report.id && !window.confirm('This investigation is not saved. Close Deep Dive and open a draft in My Assistant anyway?')) return;
+      {onAssistant && <Button type="button" variant="outline" disabled={busy} onClick={async () => {
+        if (!report.id && !await systemConfirm('This investigation is not saved. Close Deep Dive and open a draft in My Assistant anyway?')) return;
         onAssistant(researchFollowup(report));
       }}>Discuss this report with My Assistant</Button>}
     </div>}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AssistantContextControls from '@/components/myassistant/AssistantContextControls';
 import AssistantBioReview from '@/components/myassistant/AssistantBioReview';
@@ -133,7 +134,7 @@ export default function MyAssistant({ userId, currentPage, supportOnly = false, 
     <AssistantWindow title={title} icon={Icon} accent={accents[settings.accent] || accents.primary} open={open} onClose={() => { setHelp(false); close(); }} onMinimize={close} settings={settings} change={saveSettings} fullControls={!supportOnly} userId={userId} offerDaily={displayTab === 'chat'} onHelp={() => { if (!settings.disabled) show(false); setHelp(value => !value); }} onSetup={goToSetup}>
       {!supportOnly && <div className="flex shrink-0 flex-wrap items-center gap-1 border-b px-3 py-2">
         {[['chat', 'Chat'], ['support', 'Saint Support'], ['history', 'History'], ['work', 'Saved Work'], ['actions', 'Actions']].filter(([id]) => !settings.disabled || id === 'support').map(([id, label]) => <Button size="sm" variant={tab === id ? 'default' : 'ghost'} className="aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-current" aria-pressed={tab === id} key={id} onClick={() => { if (id === 'work') openWork('objective'); else { if (id === 'chat') setActivated(true); setTab(id); } if (id !== 'chat') voice.stop(); }}>{label}</Button>)}
-        {tab === 'chat' && !settings.disabled && bioDraft === null && <Button size="sm" variant="ghost" disabled={chat.sending || chat.loading} onClick={() => { if (window.confirm('Start a new conversation? Saved work and history will stay available.')) { chat.reset(); setInput(''); setSelected(null); setFiles([]); setFileError(''); setTranscriptReady(false); voice.stop(); } }}>New chat</Button>}
+        {tab === 'chat' && !settings.disabled && bioDraft === null && <Button size="sm" variant="ghost" disabled={chat.sending || chat.loading} onClick={async () => { if (await systemConfirm('Start a new conversation? Saved work and history will stay available.')) { chat.reset(); setInput(''); setSelected(null); setFiles([]); setFileError(''); setTranscriptReady(false); voice.stop(); } }}>New chat</Button>}
         {settings.disabled && <Button size="sm" variant="ghost" onClick={goToSetup}>Assistant Setup</Button>}
       </div>}
       {open && help && !supportOnly && !settings.disabled && <AssistantHelpPrompts onPick={prompt => { setInput(prompt); setHelp(false); show(); requestAnimationFrame(() => field.current?.focus()); }} />}

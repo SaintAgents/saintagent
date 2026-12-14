@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -301,8 +302,8 @@ export default function DealDetailModal({ deal, onClose, currentUser, profile, a
                       <Button 
                         variant="outline" 
                         className="w-full gap-2 text-red-600 hover:bg-red-50"
-                        onClick={() => {
-                          if (confirm('Are you sure you want to delete this deal?')) {
+                        onClick={async () => {
+                          if (await systemConfirm('Are you sure you want to delete this deal?')) {
                             deleteMutation.mutate();
                           }
                         }}

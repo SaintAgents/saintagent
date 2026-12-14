@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import GuideMissionHandoff from '@/components/guide/GuideMissionHandoff';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -30,7 +31,7 @@ export default function GuideSavedPlans({ owner, selected, select }) {
         {references.length !== plan.references.length && <p role="status" className="text-sm">Some sources are no longer accessible and won’t appear in the plan.</p>}
         <GuidePlanEditor key={selected} initial={{...plan,references:references.map(({kind,id}) => ({kind,id}))}} owner={owner} links={references} onDirty={dirty => setDirtyId(dirty ? selected : null)} onSave={record => client.setQueryData([...planKey(owner),'detail',selected], previous => ({...previous,plan:{...previous.plan,...record}}))} />
         <GuideMissionHandoff key={`mission-${selected}`} plan={plan} owner={owner} dirty={dirtyId === selected || detail.isFetching} />
-        <Button type="button" variant="outline" disabled={remove.isPending} onClick={() => { if (window.confirm('Delete this private plan?')) remove.mutate(plan.id); }}>Delete plan</Button>
+        <Button type="button" variant="outline" disabled={remove.isPending} onClick={async () => { if (await systemConfirm('Delete this private plan?')) remove.mutate(plan.id); }}>Delete plan</Button>
         {remove.isError && <p role="alert">Could not delete the plan.</p>}
       </>}
     </> : list.isPending ? <p role="status">Loading plans…</p> : list.isError && !rows.length ? <p role="alert">Could not load plans. <button type="button" className="underline" onClick={() => list.refetch()}>Retry</button></p> : !rows.length ? <p className="text-sm">Action plans approved in My Guide appear here.</p> : <>

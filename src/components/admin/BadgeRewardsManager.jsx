@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -396,8 +397,8 @@ export default function BadgeRewardsManager() {
     }
   };
   
-  const handleDelete = (id) => {
-    if (confirm('Delete this badge definition?')) {
+  const handleDelete = async (id) => {
+    if (await systemConfirm('Delete this badge definition?')) {
       deleteMutation.mutate(id);
     }
   };

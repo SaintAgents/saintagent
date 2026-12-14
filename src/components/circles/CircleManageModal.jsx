@@ -1,4 +1,5 @@
 import React from "react";
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -136,7 +137,7 @@ export default function CircleManageModal({ open, onOpenChange, circle, currentU
 
             {isOwner && (
               <div className="pt-2">
-                <Button variant="destructive" className="w-full rounded-xl" disabled={busy} onClick={() => { if (window.confirm(`Delete ${circle.name}? This cannot be undone.`)) deleteMutation.mutate(); }}>Delete Circle</Button>
+                <Button variant="destructive" className="w-full rounded-xl" disabled={busy} onClick={async () => { if (await systemConfirm(`Delete ${circle.name}? This cannot be undone.`)) deleteMutation.mutate(); }}>Delete Circle</Button>
               </div>
             )}
           </div>

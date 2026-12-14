@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useDockWriting } from '@/components/dock/DockWritingStore';
 
 export default function DockClipboardHistory() {
@@ -13,7 +14,7 @@ export default function DockClipboardHistory() {
     <p>Keep up to 30 text clips in this browser. Capture saves selected page text you copy in SaintAgent. It skips form fields and doesn’t record Copy buttons or copies from other apps. Paste below to save those clips.</p>
     <div className="flex flex-wrap gap-2">
       <button type="button" aria-pressed={capture} onClick={() => setCapture(!capture)}>{capture ? 'Pause capture' : 'Enable capture'}</button>
-      <button type="button" disabled={!history.length} onClick={() => { if (window.confirm('Clear all saved clipboard clips?')) { saveHistory([]); setStatus('History cleared.'); } }}>Clear history</button>
+      <button type="button" disabled={!history.length} onClick={async () => { if (await systemConfirm('Clear all saved clipboard clips?')) { saveHistory([]); setStatus('History cleared.'); } }}>Clear history</button>
     </div>
     <input value="" onChange={() => {}} aria-label="Paste a clip to save" placeholder="Paste a clip here to save it" onPaste={event => {
       event.preventDefault();

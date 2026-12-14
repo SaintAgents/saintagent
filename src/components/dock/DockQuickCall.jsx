@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import DockDirectory from '@/components/dock/DockDirectory';
 import DockConferenceRooms from '@/components/dock/DockConferenceRooms';
 import { openMember } from '@/components/dock/useDockDirectory';
@@ -23,7 +24,7 @@ export default function DockQuickCall({user, visible, settings, save}) {
         <button aria-label={`Remove ${f.name} from favorites`} onClick={() => save({callFavorites:favorites.filter(x => x !== f)})}>Remove</button>
       </div>;
     })}
-    {invite && <button onClick={() => { if (window.confirm('Close this call panel and disconnect if connected?')) setInvite(null); }}>Close call panel</button>}
+    {invite && <button onClick={async () => { if (await systemConfirm('Close this call panel and disconnect if connected?')) setInvite(null); }}>Close call panel</button>}
     <div className="flex gap-2">{['members','contacts'].map(value => <button key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>{value === 'members' ? 'Members' : 'My CRM contacts'}</button>)}</div>
     <DockDirectory key={tab} user={user} visible={visible} contacts={tab === 'contacts'} action={(row,name) => {
       const contact = tab === 'contacts', id = contact ? row.id : row.user_id;

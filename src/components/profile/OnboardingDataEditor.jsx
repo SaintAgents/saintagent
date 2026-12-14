@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemError } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
@@ -126,7 +127,7 @@ export default function OnboardingDataEditor({ profile, desires, hopes, intentio
       setIsEditing(false);
     } catch (err) {
       console.error('Failed to save profile details:', err);
-      alert('Failed to save some changes. Please try again.');
+      systemError('Failed to save some changes. Please try again.');
     } finally {
       setIsSaving(false);
     }

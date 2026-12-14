@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // Only replay single-segment app page names, never query strings, commands, or auth routes.
@@ -31,6 +32,6 @@ export default function DockMacro({settings, save}) {
     </form>}
     {play && <><p role="status">Replaying {play.name}: {play.index}/{play.steps.length}</p><button onClick={() => {setPlay(null);setNotice('Replay stopped.');}}>Stop replay</button></>}
     {!macros.length && <p>No saved macros.</p>}
-    {macros.map(macro => <div key={macro.id} className="flex flex-wrap items-center gap-2"><strong className="mr-auto">{macro.name} · {macro.steps.length} steps</strong><button disabled={!!(record || draft || play)} onClick={() => {const steps=macro.steps.filter(allowed);if (steps.length) {setNotice('');setPlay({name:macro.name,steps,index:0});}}}>Replay</button><button disabled={!!(record || draft || play)} onClick={() => {if (window.confirm(`Delete ${macro.name}?`)) save({macros:macros.filter(item => item.id !== macro.id)});}}>Delete</button></div>)}
+    {macros.map(macro => <div key={macro.id} className="flex flex-wrap items-center gap-2"><strong className="mr-auto">{macro.name} · {macro.steps.length} steps</strong><button disabled={!!(record || draft || play)} onClick={() => {const steps=macro.steps.filter(allowed);if (steps.length) {setNotice('');setPlay({name:macro.name,steps,index:0});}}}>Replay</button><button disabled={!!(record || draft || play)} onClick={async () => {if (await systemConfirm(`Delete ${macro.name}?`)) save({macros:macros.filter(item => item.id !== macro.id)});}}>Delete</button></div>)}
   </div>;
 }

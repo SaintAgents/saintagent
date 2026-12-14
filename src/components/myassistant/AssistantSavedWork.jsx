@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -19,7 +20,7 @@ export default function AssistantSavedWork({ userId, onResume, initialKind: kind
   return <div className="space-y-3 p-4 text-sm">
     <h3 className="font-semibold">{kind === 'memory' ? 'Teach your assistant' : kind === 'objective' ? 'In Progress' : 'Protocols'}</h3>
     <p>{kind === 'memory' ? 'Save only what you want the assistant to remember. Clearing memories does not delete conversations.' : kind === 'instruction' ? 'Active instructions guide future replies, but do not grant permissions or approve actions.' : 'Review and save agreed next steps here to resume later.'}</p>
-    {kind === 'memory' && !!items.data?.pages[0]?.items.length && <Button size="sm" variant="outline" disabled={mutation.isPending} onClick={() => { if (window.confirm('Clear all saved memories? This does not delete past chats.')) mutation.mutate({ clearMemories: true }, { onSuccess: clear }); }}>Clear all memories</Button>}
+    {kind === 'memory' && !!items.data?.pages[0]?.items.length && <Button size="sm" variant="outline" disabled={mutation.isPending} onClick={async () => { if (await systemConfirm('Clear all saved memories? This does not delete past chats.')) mutation.mutate({ clearMemories: true }, { onSuccess: clear }); }}>Clear all memories</Button>}
     <form className="space-y-2" onSubmit={e => { e.preventDefault(); if (text.trim() && text.length <= 2000 && !mutation.isPending) mutation.mutate({ id: editing, patch: { text: text.trim() } }, { onSuccess: clear }); }}>
       <Textarea aria-label={kind === 'instruction' ? 'Standing instruction' : kind === 'memory' ? 'Memory' : 'Objective'} value={text} onChange={e => setText(e.target.value)} />
       {text.length > 2000 && <p role="alert">Shorten this to 2,000 characters before saving.</p>}
@@ -39,7 +40,7 @@ export default function AssistantSavedWork({ userId, onResume, initialKind: kind
         {kind === 'objective' && item.status !== 'complete' && <Button size="sm" onClick={() => onResume(item.text)}>Resume</Button>}
         {kind === 'objective' && <Button size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: item.id, patch: { status: item.status === 'complete' ? 'active' : 'complete' } })}>{item.status === 'complete' ? 'Reopen' : 'Mark complete'}</Button>}
         <Button size="sm" disabled={mutation.isPending} onClick={() => { setEditing(item.id); setText(item.text); }}>Edit</Button>
-        <Button size="sm" disabled={mutation.isPending} onClick={() => { if (window.confirm(`Remove this ${kind}?`)) mutation.mutate({ id: item.id, remove: true }, { onSuccess: () => { if (editing === item.id) clear(); } }); }}>Remove</Button>
+        <Button size="sm" disabled={mutation.isPending} onClick={async () => { if (await systemConfirm(`Remove this ${kind}?`)) mutation.mutate({ id: item.id, remove: true }, { onSuccess: () => { if (editing === item.id) clear(); } }); }}>Remove</Button>
       </div>
     </div>)}
     {items.hasNextPage && <Button size="sm" disabled={items.isFetchingNextPage} onClick={() => items.fetchNextPage()}>Load more</Button>}

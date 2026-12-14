@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { systemConfirm } from '@/components/system/systemDialogs.js';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -214,8 +215,8 @@ export default function GGGRulesManager() {
     });
   };
 
-  const handleDelete = (ruleId) => {
-    if (confirm('Delete this GGG reward rule?')) {
+  const handleDelete = async (ruleId) => {
+    if (await systemConfirm('Delete this GGG reward rule?')) {
       deleteRuleMutation.mutate(ruleId);
     }
   };
@@ -258,8 +259,8 @@ export default function GGGRulesManager() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['gggRules'] })
   });
 
-  const handleSeedAllRules = () => {
-    if (!confirm('This will create all default GGG rules from the matrix. Continue?')) return;
+  const handleSeedAllRules = async () => {
+    if (!await systemConfirm('This will create all default GGG rules from the matrix. Continue?')) return;
     seedRulesMutation.mutate();
   };
 
