@@ -18,19 +18,20 @@ export default function LinkTreeForm({ saved, profile, business, user, onSaved }
   const path = treePath(profile.id, business);
   useEffect(() => {
     if (!dirty) return;
-    const unload = event => { event.preventDefault(); event.returnValue = ''; };
-    let active = true, replaying = false;
+    let active = true, replaying = false, replayTimer;
+    const unload = event => { if (!replaying) { event.preventDefault(); event.returnValue = ''; } };
     const leave = async event => {
       const link = event.target.closest?.('a[href]');
       if (replaying || !link || link.target === '_blank' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || new URL(link.href).origin !== window.location.origin || link.href === window.location.href) return;
       event.preventDefault(); event.stopPropagation();
       if (await systemConfirm('Leave without saving your LinkTree changes?') && active && link.isConnected) {
         replaying = true;
-        try { link.click(); } finally { replaying = false; }
+        link.click();
+        replayTimer = setTimeout(() => { replaying = false; }, 0);
       }
     };
     window.addEventListener('beforeunload', unload); document.addEventListener('click', leave, true);
-    return () => { active = false; window.removeEventListener('beforeunload', unload); document.removeEventListener('click', leave, true); };
+    return () => { active = false; clearTimeout(replayTimer); window.removeEventListener('beforeunload', unload); document.removeEventListener('click', leave, true); };
   }, [dirty]);
   function importProfile() {
     const socials = Object.fromEntries(Object.entries(profile.social_links || {}).filter(([key, value]) => typeof value === 'string' && value && !key.endsWith('_label')));
