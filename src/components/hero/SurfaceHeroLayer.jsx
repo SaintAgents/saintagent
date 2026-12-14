@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import SurfaceHeroImage from '@/components/hero/SurfaceHeroImage';
 import { heroMedia, heroThemeMatches, isBackgroundVideoHidden, isConfiguredHeroImageHidden, useSurfaceHeroes } from '@/components/hero/surfaceHeroSettings';
 
 export function SurfaceMedia({ config, className = 'absolute inset-0 -z-10', theme, opacity }) {
@@ -25,7 +26,7 @@ export function SurfaceMedia({ config, className = 'absolute inset-0 -z-10', the
       if (!current && !outgoing && (!rotating || i !== (active + 1) % media.length)) return null;
       const vars = { objectFit: config.fit, objectPosition: config.position, filter: `${theme === 'hacker' && !image ? 'var(--hacker-video-filter) ' : ''}blur(${config.blur}px)`, transform: config.blur > 0 ? 'scale(1.05)' : undefined, opacity: current ? 1 : 0, transition: `opacity ${fade}ms ease`, zIndex: outgoing ? 1 : 0 };
       const classes = 'surface-hero-media absolute inset-0 h-full w-full';
-      return image ? <img key={item.url} src={item.url} alt="" className={classes} style={vars} /> : <video key={item.url} src={item.url} autoPlay={current} loop muted={!current || config.muted !== false} playsInline preload={current ? 'auto' : 'metadata'} className={classes} style={vars} ref={node => {
+      return image ? <SurfaceHeroImage key={item.file_uri || item.url} item={item} className={classes} style={vars} /> : <video key={item.url} src={item.url} autoPlay={current} loop muted={!current || config.muted !== false} playsInline preload={current ? 'auto' : 'metadata'} className={classes} style={vars} ref={node => {
         if (!node) return;
         node.playbackRate = config.speed;
         if (current && node.paused) node.play().catch(() => {});
