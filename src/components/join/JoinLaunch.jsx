@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 
-const launch = '2027-01-12T10:27:00-07:00';
+const launch = '2027-01-11T10:27:00-07:00';
 const milestones = [10_000, 100_000, 1_000_000];
 const clock = [['Days', 86400, Infinity], ['Hours', 3600, 24], ['Minutes', 60, 60], ['Seconds', 1, 60]];
 const remaining = () => Math.max(0, Math.ceil((Date.parse(launch) - Date.now()) / 1000));
@@ -30,7 +30,7 @@ export default function JoinLaunch() {
   return <section aria-labelledby="join-launch-title" className="mx-auto max-w-4xl px-6 pb-16 text-center">
     <div className="rounded-3xl border border-sidebar-border bg-sidebar px-4 py-8 text-sidebar-foreground sm:px-10 sm:py-10">
       <h2 id="join-launch-title" className="font-heading text-3xl font-bold">{seconds ? 'Countdown to Full Launch' : 'Full Launch'}</h2>
-      <p className="mt-2 text-sm"><time dateTime={launch}>January 12, 2027 at 10:27 a.m. Mountain Time</time></p>
+      <p className="mt-2 text-sm"><time dateTime={launch}>January 11, 2027 at 10:27 a.m. Mountain Time</time></p>
       {seconds > 0 && <div role="timer" aria-live="off" className="mx-auto mt-6 grid max-w-lg grid-cols-4 gap-2 sm:gap-3">
         {clock.map(([label, unit, cycle]) => <div key={label} className="rounded-lg border border-sidebar-border bg-sidebar-accent py-3">
           <span className="block text-xl font-bold tabular-nums sm:text-3xl">{String(Math.floor(seconds / unit) % cycle).padStart(2, '0')}</span>
