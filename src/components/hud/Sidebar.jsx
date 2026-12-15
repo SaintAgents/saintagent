@@ -1164,7 +1164,7 @@ export default function Sidebar({
     )} data-sidebar data-sidebar-collapsed={isCollapsed ? '' : undefined}>
       {!isCollapsed && onResize && <SidebarResizeHandle width={width} onResize={onResize} onDraggingChange={onResizeDraggingChange} />}
       {/* Logo */}
-      <div data-sidebar-brand className={cn("flex items-center justify-between py-2 border-b border-slate-100", isCollapsed ? "px-px" : "px-2")}>
+      <div data-sidebar-brand className={cn("flex items-center justify-between py-2 border-b border-slate-100", isCollapsed ? "px-px md:max-lg:grid md:max-lg:justify-center md:max-lg:justify-items-center" : "px-2")}>
         <Button
           type="button"
           variant="ghost"
@@ -1180,7 +1180,7 @@ export default function Sidebar({
         </Button>
         <div
           data-sidebar-logo
-          className="mr-auto flex min-w-0 items-center gap-2 cursor-pointer"
+          className={cn("mr-auto flex min-w-0 items-center gap-2 cursor-pointer", isCollapsed && "md:max-lg:mr-0")}
           onClick={() => {
             if (isCollapsed) {
               onToggle?.();
@@ -1200,7 +1200,7 @@ export default function Sidebar({
             <span className="truncate font-bold text-xl text-slate-900">SaintAgent</span>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className={cn("flex shrink-0 items-center gap-1", isCollapsed && "md:max-lg:hidden")}>
           {!isCollapsed && !isTourPreview() && <Button variant="ghost" size="icon" title="Configure side navigation background" aria-label="Configure side navigation background" onClick={() => openSurfaceHero('sidebar', 'Side navigation')}><ImageIcon aria-hidden="true" /></Button>}
           {!isCollapsed && (
             <Button 
