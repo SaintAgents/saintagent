@@ -9,7 +9,7 @@ export default function BetaTestChecklistRow({ item, entry = {}, saving, save })
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
   const detailsId = useId();
-  return <div className={`space-y-2 border-t py-2 ${item.depth === 2 ? 'pl-6' : ''}`}>
+  return <div className="space-y-2 rounded-md border bg-card py-2 pl-3 pr-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <label className="flex min-w-0 items-center gap-2 text-sm font-medium">
         <Checkbox checked={!!entry.completed} disabled={saving} onCheckedChange={checked => { save(item.id, { completed: checked === true }).catch(() => {}); }} />
@@ -23,7 +23,6 @@ export default function BetaTestChecklistRow({ item, entry = {}, saving, save })
       </div>
     </div>
     <div id={detailsId} hidden={!open}>
-      {item.hint && <p className="mb-2 text-sm text-muted-foreground">{item.hint}</p>}
       {opened && <BetaTestItemEditor {...{ item, entry, save, saving }} />}
     </div>
   </div>;

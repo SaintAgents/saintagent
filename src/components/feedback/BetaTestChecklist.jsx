@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import BetaTestChecklistRow from '@/components/feedback/BetaTestChecklistRow';
-import { betaTestGroups, betaTestItems } from '@/components/feedback/betaTestPages';
+import { betaTestItems } from '@/components/feedback/betaTestPages';
 
 export default function BetaTestChecklist({ userId }) {
   const client = useQueryClient();
@@ -33,18 +33,15 @@ export default function BetaTestChecklist({ userId }) {
   const entries = query.data || {};
   const complete = betaTestItems.filter(item => entries[item.id]?.completed).length;
   const percent = Math.round(complete / betaTestItems.length * 100);
-  const row = (item, group) => <BetaTestChecklistRow key={item.id} item={group ? { ...item, reportLabel: item.reportLabel || `${group.label} / ${item.label}` } : item} entry={entries[item.id]} saving={mutation.isPending} save={(id, patch) => mutation.mutateAsync({ id, patch })} />;
+  const save = (id, patch) => mutation.mutateAsync({ id, patch });
   if (query.isPending) return <p role="status">Loading your checklist…</p>;
   if (query.isError) return <div role="alert">Could not load your checklist. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button></div>;
   return <div className="space-y-3">
-    <p className="text-sm">Open pages in a new tab and check them off after testing. Expand Details for instructions, notes, or to report an issue privately. Some checks require a specific role, record, or invite.</p>
+    <p className="text-sm">Open each page in a new tab and check it off after testing. Use Details to save notes or report an issue privately.</p>
     <div className="space-y-1"><p role="status" className="text-sm font-semibold">{complete} of {betaTestItems.length} checks complete ({percent}%)</p><Progress aria-label="Beta test progress" value={percent} /></div>
     {mutation.isError && <p role="alert" className="text-sm">Could not save the checklist change. Please try again.</p>}
     <div className="max-h-[65dvh] space-y-2 overflow-y-auto overscroll-contain pr-1">
-      {betaTestGroups.map(group => <details key={group.id} className="rounded-md border bg-card px-3">
-        <summary className="cursor-pointer py-2 font-medium">{group.label} <span className="text-sm text-muted-foreground">({[group, ...group.children].filter(item => entries[item.id]?.completed).length}/{1 + group.children.length})</span></summary>
-        {row(group)}{group.children.map(item => row(item, group))}
-      </details>)}
+      {betaTestItems.map(item => <BetaTestChecklistRow key={item.id} item={item} entry={entries[item.id]} saving={mutation.isPending} save={save} />)}
     </div>
   </div>;
 }
