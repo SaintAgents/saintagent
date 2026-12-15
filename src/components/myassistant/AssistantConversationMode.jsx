@@ -7,7 +7,7 @@ import { assistantPageIntent, assistantPageLabel } from '@/components/myassistan
 import AssistantPageApproval from '@/components/myassistant/AssistantPageApproval';
 import AssistantControlReview from '@/components/myassistant/AssistantControlReview';
 
-export default function AssistantConversationMode({ children, onStart, driveEnabled, control, navigationEnabled, pageControl }) {
+export default function AssistantConversationMode({ children, onStart, driveEnabled, control, navigationEnabled, pageControl, compact }) {
   const [show, setShow] = useState(false);
   const launch = useRef(null);
   const transcript = useRef(null);
@@ -43,11 +43,11 @@ export default function AssistantConversationMode({ children, onStart, driveEnab
   return <>
     <audio ref={call.playback} autoPlay playsInline hidden />
     {!show ? <>
-      <div className="shrink-0 px-3 py-2">
+      {!compact && <div className="shrink-0 px-3 py-2">
         <Button ref={launch} type="button" className="h-11 w-full justify-start" onClick={start} title="Start a live voice conversation with My Assistant">
           <Speech className="!size-5" aria-hidden="true" /> Live voice chat
         </Button>
-      </div>
+      </div>}
       {children}
     </> : <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
       <h3 className="flex items-center gap-2 font-semibold"><Speech className="size-5" aria-hidden="true" /> Live conversation</h3>

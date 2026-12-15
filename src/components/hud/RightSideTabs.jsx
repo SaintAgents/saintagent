@@ -136,7 +136,7 @@ PLATFORM KNOWLEDGE:
 
 Always guide users to explore features and complete their profiles for better matches. Encourage community participation and conscious connection.`;
 
-export default function RightSideTabs({ currentPage: appPage, readView, visible, panelOpen, onOpen, onClose, previewOnly = false }) {
+export default function RightSideTabs({ currentPage: appPage, readView, visible, panelOpen, onOpen, onClose, previewOnly = false, suppressAutoOpen = false }) {
   const [capturing, setCapturing] = useState(false);
 
   const handleScreenCapture = async () => {
@@ -204,7 +204,7 @@ export default function RightSideTabs({ currentPage: appPage, readView, visible,
 
   // On desktop, open Support on the first visit unless the shared panel is already open.
   useEffect(() => {
-    if (previewOnly || !autoOpenHelp || helpSuppressed || window.innerWidth < 768 || !PAGE_CONTEXT[trackedPage]) return;
+    if (suppressAutoOpen || previewOnly || !autoOpenHelp || helpSuppressed || window.innerWidth < 768 || !PAGE_CONTEXT[trackedPage]) return;
     const visitedKey = `visited_page_${trackedPage}`;
     try {
       if (localStorage.getItem(visitedKey)) return;
@@ -214,7 +214,7 @@ export default function RightSideTabs({ currentPage: appPage, readView, visible,
         onOpen();
       }
     } catch {}
-  }, [trackedPage, autoOpenHelp, helpSuppressed, panelOpen, onOpen, previewOnly]);
+  }, [trackedPage, autoOpenHelp, helpSuppressed, panelOpen, onOpen, previewOnly, suppressAutoOpen]);
 
   // Focus input when help opens and set initial greeting with page context
   useEffect(() => {

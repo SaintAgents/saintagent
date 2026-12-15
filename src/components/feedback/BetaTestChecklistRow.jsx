@@ -16,7 +16,7 @@ export default function BetaTestChecklistRow({ item, entry = {}, saving, save })
         {item.label}
       </label>
       <div className="flex flex-wrap items-center gap-2">
-        <Link to={item.path} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm underline" aria-label={`Open ${item.label} in a new tab`}>Open <ExternalLink aria-hidden="true" className="size-3" /></Link>
+        <Link to={{ pathname: item.path, search: '?betaTest=1' }} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm underline" aria-label={`Open ${item.label} in a new tab`}>Open <ExternalLink aria-hidden="true" className="size-3" /></Link>
         <Button type="button" size="sm" variant="ghost" aria-expanded={open} aria-controls={detailsId} aria-label={`${open ? 'Collapse' : 'Expand'} ${item.label} details`} onClick={() => { setOpened(true); setOpen(!open); }}>
           {open ? 'Collapse' : 'Details'} {open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
         </Button>

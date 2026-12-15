@@ -32,6 +32,7 @@ export async function buildAssistantMessage(text, context) {
   const intent = assistantWorkflowIntent(text);
   const contextData = { page: context.page, route: context.route, view: context.view, memberContext, recordHint: context.recordHint, selectedText: context.selectedText,
     workflowHelp: { intent, screenControl: context.driveRequestId ? 'navigation_only' : 'disabled', requestId: context.driveRequestId },
+    ...(context.betaTest ? { activity: 'The member is beta testing this page and may want help reviewing behavior or drafting a report. Do not assume a test passed or failed without evidence.' } : {}),
     ...(documentAnalysis ? { document: { names: context.files.map(file => file.name), analysis: documentAnalysis.slice(0, 20000), truncated: documentAnalysis.length > 20000 } } : {}) };
   return `[SaintAgent context] ${JSON.stringify(contextData)}\n${text}`;
 }

@@ -77,6 +77,7 @@ const AuthenticatedApp = () => {
   const [showFallback, setShowFallback] = React.useState(false);
 
   const isPublic = isPublicPath(location.pathname);
+  const betaTest = new URLSearchParams(location.search).get('betaTest') === '1';
 
   // For protected pages: safety timeout + redirect if no user
   React.useEffect(() => {
@@ -91,12 +92,12 @@ const AuthenticatedApp = () => {
       const sharedCircle = /^\/circles\/?$/i.test(location.pathname) && new URLSearchParams(location.search).has('group');
       const commandCenter = /^\/mycommandcenter\/?$/i.test(location.pathname);
       const conferenceInvite = /^\/conferenceportal\/?$/i.test(location.pathname) && new URLSearchParams(location.search).has('call');
-      window.location.replace(sharedCircle || commandCenter || conferenceInvite ? `/login?${new URLSearchParams({ returnTo: location.pathname + location.search })}` : '/Join' + location.search);
+      window.location.replace(sharedCircle || commandCenter || conferenceInvite || betaTest ? `/login?${new URLSearchParams({ returnTo: location.pathname + location.search })}` : '/Join' + location.search);
     }
-  }, [isPublic, isLoadingAuth, user, authError?.type, location.pathname, location.search]);
+  }, [isPublic, betaTest, isLoadingAuth, user, authError?.type, location.pathname, location.search]);
 
-  // Public pages render immediately
-  if (isPublic) {
+  // Public pages render immediately; signed-in testers also get their tools.
+  if (isPublic && (!betaTest || !user)) {
     return <AppRoutes />;
   }
 
@@ -132,10 +133,11 @@ const AuthenticatedApp = () => {
   const dockPreview = tourPreview && new URLSearchParams(location.search).get('tourView') === 'dock';
   const dockDisabled = embedded || (tourPreview && !dockPreview) || /^\/(g3dex|gggcrypto)\/?$/i.test(location.pathname);
   const page = location.pathname.split('/').filter(Boolean)[0] || 'CommandDeck';
+  const betaTestKey = betaTest && !embedded && !tourPreview ? location.key : null;
   return <GoldFlakeProvider key={user.id} user={user} disabled={embedded || tourPreview}>
     {!embedded && !tourPreview && user.email && <SessionPresence userId={user.email} />}
-    <DockDeck key={user.id} user={user} disabled={dockDisabled} preview={dockPreview}><AppRoutes /></DockDeck>
-    {!embedded && <MyAssistant key={user.id} userId={user.id} currentPage={page} previewOnly={tourPreview} supportOnly={tourPreview || /^(g3dex|gggcrypto)$/i.test(page)} />}
+    <DockDeck key={user.id} user={user} disabled={dockDisabled || isPublic} preview={dockPreview} betaTestKey={betaTestKey}><AppRoutes /></DockDeck>
+    {!embedded && <MyAssistant key={user.id} userId={user.id} currentPage={page} previewOnly={tourPreview} betaTestKey={betaTestKey} supportOnly={tourPreview || (!betaTestKey && /^(g3dex|gggcrypto)$/i.test(page))} />}
   </GoldFlakeProvider>;
 };
 

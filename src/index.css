@@ -1068,6 +1068,34 @@ input, textarea, [contenteditable='true'] { -webkit-user-select: text; user-sele
     max-width: calc(100vw - var(--assistant-x) - env(safe-area-inset-right, 0px)) !important;
   }
 }
+/* Beta review tools stay separate from the standard dock and assistant layout. */
+html:root [data-beta-test-notes] {
+  inset: auto auto calc(5rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+  z-index: 10003;
+  width: min(19rem, calc(100vw - 2rem));
+  max-height: min(27rem, calc(100dvh - 10rem));
+}
+[data-beta-test-notes] textarea {
+  width: 100%;
+  padding: .5rem;
+  border: 1px solid var(--readable-border);
+  background: var(--readable-control);
+  color: var(--readable-text);
+}
+[data-beta-test-notes] form button { padding: .25rem .5rem; border-width: 1px; }
+html:root #sa-assistant-panel[data-assistant-compact] {
+  height: min(26rem, 62dvh) !important;
+}
+@media (min-width: 768px) {
+  html:root #sa-assistant-panel[data-assistant-compact] { width: min(23rem, 45vw) !important; }
+}
+@media (max-width: 767px) {
+  html:root [data-beta-test-notes] {
+    inset: calc(3.5rem + env(safe-area-inset-top, 0px)) max(.75rem, env(safe-area-inset-right, 0px)) auto auto;
+    max-height: min(14rem, 29dvh);
+  }
+  html:root #sa-assistant-panel[data-assistant-compact] { height: min(23rem, 46dvh) !important; }
+}
 #sa-assistant-panel[data-assistant-takeover] {
   inset: var(--assistant-top) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important;
   min-height: 0;

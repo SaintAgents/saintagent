@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-export default function useQuickNotes(value, save) {
+export default function useQuickNotes(value, save, startNew) {
   const notes = Array.isArray(value) ? value : value?.trim() ? [{ id: 'original', text: value }] : [];
-  const [selection, setSelection] = useState(null);
+  const [selection, setSelection] = useState(startNew ? '' : null);
   const [drafts, setDrafts] = useState({});
   const selected = selection === null ? notes[0] : notes.find(note => note.id === selection);
   const id = selected?.id ?? '';
