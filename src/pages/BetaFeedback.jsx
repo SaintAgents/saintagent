@@ -15,6 +15,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import BackButton from '@/components/hud/BackButton';
 import BetaFeedbackModal from '@/components/feedback/BetaFeedbackModal';
 import BetaTestTools from '@/components/feedback/BetaTestTools';
+import { useAuth } from '@/lib/AuthContext';
 
 const BETA_HERO_IMAGE = "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/694f3e0401b05e6e8a042002/5924f334a_gemini-25-flash-image_A_playful_futuristic_feedback_space_inside_Saint_Agents_World_where_creativity_a-2.jpg";
 
@@ -39,10 +40,7 @@ export default function BetaFeedback() {
   const [expandedFeedback, setExpandedFeedback] = useState(null);
   const [newComment, setNewComment] = useState('');
 
-  const { data: currentUser, isPending: loadingUser } = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me()
-  });
+  const { user: currentUser, isLoadingAuth: loadingUser } = useAuth();
 
   const { data: profiles } = useQuery({
     queryKey: ['myProfile', currentUser?.email],
@@ -240,7 +238,7 @@ export default function BetaFeedback() {
         </Card>
 
         <div className="mb-4 flex justify-center">
-          <BetaTestTools userId={currentUser?.id} loadingUser={loadingUser} />
+          <BetaTestTools userId={currentUser?.id} loadingUser={loadingUser} canOpenAdmin={currentUser?.role === 'admin' || currentUser?.role === 'coordinator'} />
         </div>
 
         {/* Submit CTA */}

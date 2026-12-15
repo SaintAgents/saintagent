@@ -12,7 +12,7 @@ export const sidebarSettingsSearch = [
   { id: 'deck-settings', page: 'Settings?tab=deck', label: 'Deck Settings', Icon: Settings, aliases: ['command deck preferences', 'deck layout'] },
 ];
 
-export const betaFeedbackAliases = ['bug', 'debug', 'troubleshoot', 'bug report', 'report a bug', 'troubleshooting'];
+export const betaFeedbackAliases = ['bug', 'debug', 'troubleshoot', 'bug report', 'report a bug', 'troubleshooting', 'beta test checklist', 'checklist'];
 const betaFeedbackPage = { name: 'BetaFeedback', page: 'BetaFeedback', label: 'Beta Feedback', description: 'Report a bug or submit feedback', aliases: betaFeedbackAliases };
 
 export function searchAppPages(pages, query) {

@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import BetaTestChecklistRow from '@/components/feedback/BetaTestChecklistRow';
 import { betaTestItems } from '@/components/feedback/betaTestPages';
 
-export default function BetaTestChecklist({ userId }) {
+export default function BetaTestChecklist({ userId, canOpenAdmin }) {
   const client = useQueryClient();
   const queue = useRef(Promise.resolve());
   const key = ['beta-test-checklist', userId];
@@ -31,17 +31,18 @@ export default function BetaTestChecklist({ userId }) {
     return operation;
   } });
   const entries = query.data || {};
-  const complete = betaTestItems.filter(item => entries[item.id]?.completed).length;
-  const percent = Math.round(complete / betaTestItems.length * 100);
+  const items = canOpenAdmin ? betaTestItems : betaTestItems.filter(item => item.id !== 'Admin');
+  const complete = items.filter(item => entries[item.id]?.completed).length;
+  const percent = Math.round(complete / items.length * 100);
   const save = (id, patch) => mutation.mutateAsync({ id, patch });
   if (query.isPending) return <p role="status">Loading your checklist…</p>;
   if (query.isError) return <div role="alert">Could not load your checklist. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button></div>;
   return <div className="space-y-3">
     <p className="text-sm">Open each page in a new tab and check it off after testing. Use Details to save notes or report an issue privately.</p>
-    <div className="space-y-1"><p role="status" className="text-sm font-semibold">{complete} of {betaTestItems.length} checks complete ({percent}%)</p><Progress aria-label="Beta test progress" value={percent} /></div>
+    <div className="space-y-1"><p role="status" className="text-sm font-semibold">{complete} of {items.length} checks complete ({percent}%)</p><Progress aria-label="Beta test progress" value={percent} /></div>
     {mutation.isError && <p role="alert" className="text-sm">Could not save the checklist change. Please try again.</p>}
     <div className="max-h-[65dvh] space-y-2 overflow-y-auto overscroll-contain pr-1">
-      {betaTestItems.map(item => <BetaTestChecklistRow key={item.id} item={item} entry={entries[item.id]} saving={mutation.isPending} save={save} />)}
+      {items.map(item => <BetaTestChecklistRow key={item.id} item={item} entry={entries[item.id]} saving={mutation.isPending} save={save} />)}
     </div>
   </div>;
 }

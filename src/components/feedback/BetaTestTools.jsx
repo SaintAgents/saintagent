@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import BetaTestChecklist from '@/components/feedback/BetaTestChecklist';
 import BetaTestReportView from '@/components/feedback/BetaTestReportView';
 
-export default function BetaTestTools({ userId, loadingUser }) {
+export default function BetaTestTools({ userId, loadingUser, canOpenAdmin }) {
   const [params, setParams] = useSearchParams();
   const reportId = params.get('testReport');
   return <>
@@ -21,7 +21,7 @@ export default function BetaTestTools({ userId, loadingUser }) {
           <DialogTitle>Beta Test Checklist</DialogTitle>
           <DialogDescription>Track which pages you’ve checked and report anything that isn’t working.</DialogDescription>
         </div>
-        {userId ? <BetaTestChecklist key={userId} userId={userId} /> : loadingUser ? <p role="status">Loading your account…</p> : <p role="alert">Could not load your account. Refresh the page to try again.</p>}
+        {userId ? <BetaTestChecklist key={userId} userId={userId} canOpenAdmin={canOpenAdmin} /> : loadingUser ? <p role="status">Loading your account…</p> : <p role="alert">Could not load your account. Refresh the page to try again.</p>}
       </DialogContent>
     </Dialog>
   </>;
