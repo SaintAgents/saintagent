@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import BetaTestScreenshot from '@/components/feedback/BetaTestScreenshot';
+import BetaTestReportReview from '@/components/feedback/BetaTestReportReview';
 import { Button } from '@/components/ui/button';
 
 export default function BetaTestReportView({ reportId, onClose }) {
@@ -12,6 +13,7 @@ export default function BetaTestReportView({ reportId, onClose }) {
       <p className="text-sm text-muted-foreground">Reported by {report.data.reporter_name} · {new Date(report.data.created_date).toLocaleString()}</p>
       <p className="whitespace-pre-wrap break-words">{report.data.notes}</p>
       <BetaTestScreenshot uri={report.data.screenshot_uri} />
+      <BetaTestReportReview report={report.data} />
     </>}
   </section>;
 }

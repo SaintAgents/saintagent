@@ -26,6 +26,22 @@
     "screenshot_uri": {
       "type": "string",
       "maxLength": 2048
+    },
+    "review_status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "reviewed",
+        "fixed",
+        "ready_for_retest"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "green",
+        "purple"
+      ],
+      "default": "new"
     }
   },
   "required": [
