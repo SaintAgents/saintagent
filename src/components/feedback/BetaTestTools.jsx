@@ -12,7 +12,7 @@ export default function BetaTestTools({ userId, loadingUser, canOpenAdmin }) {
     {userId && reportId && <BetaTestReportView key={reportId} reportId={reportId} onClose={() => { const next = new URLSearchParams(params); next.delete('testReport'); setParams(next, { replace: true }); }} />}
     <Dialog>
       <DialogTrigger asChild>
-        <Button type="button" className="mt-3 min-h-11 px-4" variant="secondary">
+        <Button type="button" data-beta-checklist-trigger className="mt-3 min-h-11 px-4" variant="secondary">
           <HelpCircle aria-hidden="true" /> Beta Test Checklist
         </Button>
       </DialogTrigger>
