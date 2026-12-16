@@ -20,7 +20,8 @@ export default function AssistantWindow({ title, icon: Icon, accent, open, onClo
     window.addEventListener('resize', resetPosition);
     return () => window.removeEventListener('resize', resetPosition);
   }, [open, hasPosition]);
-  const placed = !compact && !full && position;
+  useEffect(() => setPosition(null), [compact]);
+  const placed = !full && position;
   const toggleFull = () => setFull(value => !value);
   const closeWindow = () => { setFull(false); setPosition(null); onClose(); };
   return createPortal(<section id="sa-assistant-panel" ref={panel} role="dialog" aria-label={title} data-readable-surface data-managed-position
@@ -28,7 +29,11 @@ export default function AssistantWindow({ title, icon: Icon, accent, open, onClo
     data-assistant-compact={compact ? '' : undefined}
     data-assistant-opacity={fullControls && !full && !compact ? '' : undefined}
     className={`fixed ${open ? 'flex' : 'hidden'} session-record-block min-h-0 flex-col overflow-hidden ${fullControls && settings.frameless ? 'border-0 shadow-none' : 'border shadow-2xl'} ${full ? '' : 'h-[35rem] rounded-xl md:h-[36rem] md:w-[27rem]'}`}
-    style={{ '--assistant-opacity': settings.opacity / 100, ...(placed ? { '--assistant-x': `${position.x}px`, '--assistant-y': `${position.y}px`, width: position.width, height: position.height } : {}) }}>
+    style={{ '--assistant-opacity': settings.opacity / 100, ...(placed ? {
+      '--assistant-x': `${placed.x}px`, '--assistant-y': `${placed.y}px`,
+      '--assistant-width': placed.width == null ? undefined : `${placed.width}px`,
+      '--assistant-height': placed.height == null ? undefined : `${placed.height}px`,
+    } : {}) }}>
     <div className={`flex shrink-0 items-center gap-1 px-2 py-2 ${fullControls && settings.frameless ? '' : `border-t-4 border-b ${accent}`}`}>
       <div className={`flex min-w-0 flex-1 items-center gap-2 ${!full ? 'md:cursor-move md:touch-none' : ''}`}
         onPointerDown={e => {
@@ -42,7 +47,7 @@ export default function AssistantWindow({ title, icon: Icon, accent, open, onClo
           const start = drag.current;
           if (start?.id !== e.pointerId) return;
           const rect = panel.current.getBoundingClientRect();
-          setPosition(previous => ({ ...previous, x: Math.max(0, Math.min(document.documentElement.clientWidth - rect.width, e.clientX - start.dx)), y: Math.max(0, Math.min(window.innerHeight - rect.height, e.clientY - start.dy)) }));
+          setPosition({ width: rect.width, height: rect.height, x: Math.max(0, Math.min(document.documentElement.clientWidth - rect.width, e.clientX - start.dx)), y: Math.max(0, Math.min(window.innerHeight - rect.height, e.clientY - start.dy)) });
         }}><Icon className="size-4 shrink-0" /><h2 className="truncate text-sm font-semibold">{title}</h2></div>
       {fullControls && !compact ? <>
         {open && !settings.disabled && <AssistantGreeting settings={settings} userId={userId} offerDaily={offerDaily} />}
@@ -56,6 +61,6 @@ export default function AssistantWindow({ title, icon: Icon, accent, open, onClo
     </div>
     {full && fullControls && <AssistantTakeoverLinks onNavigate={closeWindow} />}
     {children}
-    {open && !full && !compact && <AssistantResizeHandles panel={panel} onResize={setPosition} />}
+    {open && !full && <AssistantResizeHandles panel={panel} compact={compact} onResize={setPosition} />}
   </section>, document.body);
 }

@@ -1031,6 +1031,7 @@ input, textarea, [contenteditable='true'] { -webkit-user-select: text; user-sele
 #sa-assistant-panel {
   --assistant-top: calc(3.5rem + env(safe-area-inset-top, 0px));
   --assistant-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  position: fixed;
   inset: auto max(.75rem, env(safe-area-inset-right, 0px)) var(--assistant-bottom) max(.75rem, env(safe-area-inset-left, 0px)) !important;
   z-index: 10002 !important;
   transform: none !important;
@@ -1039,6 +1040,11 @@ input, textarea, [contenteditable='true'] { -webkit-user-select: text; user-sele
 }
 #sa-assistant-panel::before { display: none; }
 #sa-assistant-panel button[data-assistant-resize] {
+  position: absolute;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -1059,13 +1065,6 @@ input, textarea, [contenteditable='true'] { -webkit-user-select: text; user-sele
     inset: auto max(4rem, env(safe-area-inset-right, 0px)) var(--assistant-bottom) auto !important;
     min-height: min(18rem, calc(100dvh - var(--assistant-top) - var(--assistant-bottom)));
     max-width: calc(100vw - max(4rem, env(safe-area-inset-right, 0px))) !important;
-  }
-  #sa-assistant-panel[data-assistant-positioned] {
-    --assistant-placed-top: clamp(var(--assistant-top), var(--assistant-y), max(var(--assistant-top), calc(100dvh - 4rem - env(safe-area-inset-bottom, 0px))));
-    inset: var(--assistant-placed-top) auto auto var(--assistant-x) !important;
-    min-height: min(18rem, calc(100dvh - var(--assistant-placed-top) - env(safe-area-inset-bottom, 0px)));
-    max-height: calc(100dvh - var(--assistant-placed-top) - env(safe-area-inset-bottom, 0px)) !important;
-    max-width: calc(100vw - var(--assistant-x) - env(safe-area-inset-right, 0px)) !important;
   }
 }
 /* Keep the checklist label bright on its dark button surface. */
@@ -1101,6 +1100,16 @@ html:root #sa-assistant-panel[data-assistant-compact] {
     max-height: min(14rem, 29dvh);
   }
   html:root #sa-assistant-panel[data-assistant-compact] { height: min(23rem, 46dvh) !important; }
+}
+/* A dragged edge sets the geometry, overriding the floating mode's defaults. */
+html:root #sa-assistant-panel[data-assistant-positioned] {
+  --assistant-placed-top: clamp(var(--assistant-top), var(--assistant-y), max(var(--assistant-top), calc(100dvh - 4rem - env(safe-area-inset-bottom, 0px))));
+  inset: var(--assistant-placed-top) auto auto var(--assistant-x) !important;
+  width: var(--assistant-width, 27rem) !important;
+  height: var(--assistant-height, 36rem) !important;
+  min-height: 0;
+  max-height: calc(100dvh - var(--assistant-placed-top) - env(safe-area-inset-bottom, 0px)) !important;
+  max-width: calc(100vw - var(--assistant-x) - env(safe-area-inset-right, 0px)) !important;
 }
 #sa-assistant-panel[data-assistant-takeover] {
   inset: var(--assistant-top) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important;

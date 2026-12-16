@@ -8,28 +8,31 @@ const handles = {
 };
 const clamp = (value, low, high) => Math.max(low, Math.min(value, high));
 
-export default function AssistantResizeHandles({ panel, onResize }) {
+export default function AssistantResizeHandles({ panel, compact, onResize }) {
   const bounds = useRef(null), gesture = useRef(null);
   function resize(edge, rect, dx, dy) {
     const viewport = document.documentElement;
-    const inset = window.getComputedStyle(bounds.current);
-    const limit = { top: parseFloat(inset.top), left: parseFloat(inset.left), right: viewport.clientWidth - parseFloat(inset.right), bottom: window.innerHeight - parseFloat(inset.bottom) };
+    const limit = bounds.current.getBoundingClientRect();
     const rem = parseFloat(window.getComputedStyle(viewport).fontSize);
-    const left = edge.includes('left') ? clamp(rect.left + dx, limit.left, rect.right - Math.min(20 * rem, rect.right - limit.left)) : rect.left;
-    const right = edge.includes('right') ? clamp(rect.right + dx, rect.left + Math.min(20 * rem, limit.right - rect.left), limit.right) : rect.right;
-    const top = edge.includes('top') ? clamp(rect.top + dy, limit.top, rect.bottom - Math.min(18 * rem, rect.bottom - limit.top)) : rect.top;
-    const bottom = edge.includes('bottom') ? clamp(rect.bottom + dy, rect.top + Math.min(18 * rem, limit.bottom - rect.top), limit.bottom) : rect.bottom;
+    const smallWindow = compact || viewport.clientWidth < 768;
+    const minWidth = Math.min((smallWindow ? 16 : 20) * rem, rect.width);
+    const minHeight = Math.min((smallWindow ? 12 : 18) * rem, rect.height);
+    const left = edge.includes('left') ? clamp(rect.left + dx, limit.left, rect.right - minWidth) : rect.left;
+    const right = edge.includes('right') ? clamp(rect.right + dx, rect.left + minWidth, limit.right) : rect.right;
+    const top = edge.includes('top') ? clamp(rect.top + dy, limit.top, rect.bottom - minHeight) : rect.top;
+    const bottom = edge.includes('bottom') ? clamp(rect.bottom + dy, rect.top + minHeight, limit.bottom) : rect.bottom;
     onResize({ x: left, y: top, width: right - left, height: bottom - top });
   }
-  return <div className="hidden md:contents">
+  return <>
     <div ref={bounds} aria-hidden="true" className="pointer-events-none invisible fixed left-[env(safe-area-inset-left,0px)] right-[env(safe-area-inset-right,0px)] top-[var(--assistant-top)] bottom-[env(safe-area-inset-bottom,0px)]" />
     {Object.entries(handles).map(([edge, placement]) => <button key={edge} type="button" data-assistant-resize
-      className={`absolute z-10 touch-none ${placement}`} aria-label={`Resize assistant from ${edge}`} tabIndex={edge.includes(' ') ? -1 : 0}
+      className={`absolute z-50 touch-none ${placement}`} aria-label={`Resize assistant from ${edge}`} tabIndex={edge.includes(' ') ? -1 : 0}
       onPointerDown={e => {
         if (e.button !== 0 || gesture.current) return;
         e.preventDefault();
         gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, rect: panel.current.getBoundingClientRect() };
         e.currentTarget.setPointerCapture(e.pointerId);
+        window.base44NativeBridge?.haptics?.impact('light');
       }}
       onPointerMove={e => {
         const start = gesture.current;
@@ -42,5 +45,5 @@ export default function AssistantResizeHandles({ panel, onResize }) {
         if (!(dx && /left|right/.test(edge)) && !(dy && /top|bottom/.test(edge))) return;
         e.preventDefault(); resize(edge, panel.current.getBoundingClientRect(), dx, dy);
       }} />)}
-  </div>;
+  </>;
 }
