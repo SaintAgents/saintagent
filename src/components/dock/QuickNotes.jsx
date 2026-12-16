@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import QuickNotesList from '@/components/dock/QuickNotesList';
 import useQuickNotes from '@/components/dock/useQuickNotes';
 
-export default function QuickNotes({ value = '', save, open, startNew = false }) {
-  const { notes, id, draft, setDraft, canSave, select, saveNote, deleteNote } = useQuickNotes(value, save, startNew);
+export default function QuickNotes({ value = '', save, open, startNew = false, draftReader }) {
+  const { notes, id, draft, setDraft, canSave, select, saveNote, deleteNote, collectDrafts } = useQuickNotes(value, save, startNew);
+  useImperativeHandle(draftReader, () => ({ collectDrafts }), [collectDrafts]);
   const [listening, setListening] = useState(false), [error, setError] = useState('');
   const active = useRef(null), editor = useRef(null);
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;

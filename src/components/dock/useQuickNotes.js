@@ -38,5 +38,12 @@ export default function useQuickNotes(value, save, startNew) {
     setSelection(remaining[0]?.id ?? '');
   }
 
-  return { notes, id, draft, setDraft, canSave, select: setSelection, saveNote, deleteNote };
+  function collectDrafts() {
+    const hasChanges = Object.entries(drafts).some(([key, text]) => text.trim() && text !== notes.find(note => note.id === key)?.text);
+    if (!hasChanges) return undefined;
+    const updated = notes.map(note => drafts[note.id]?.trim() ? { ...note, text: drafts[note.id] } : note);
+    return drafts['']?.trim() ? [{ id: crypto.randomUUID(), text: drafts[''] }, ...updated] : updated;
+  }
+
+  return { notes, id, draft, setDraft, canSave, select: setSelection, saveNote, deleteNote, collectDrafts };
 }

@@ -6,10 +6,11 @@ function fit(left, top, { width, height }) {
   return { left: clamp(left, clientWidth - width), top: clamp(top, clientHeight - height) };
 }
 
-export default function useBetaNotesDrag() {
+export default function useBetaNotesDrag(enabled) {
   const panel = useRef(null), gesture = useRef(null);
   const [position, setPosition] = useState(null);
   useLayoutEffect(() => {
+    if (!enabled) return;
     const element = panel.current;
     const keepInView = () => {
       const rect = element.getBoundingClientRect();
@@ -23,7 +24,7 @@ export default function useBetaNotesDrag() {
     observer.observe(element);
     window.addEventListener('resize', keepInView);
     return () => { observer.disconnect(); window.removeEventListener('resize', keepInView); };
-  }, []);
+  }, [enabled]);
 
   const handle = {
     onPointerDown(event) {
